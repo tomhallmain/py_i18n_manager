@@ -14,6 +14,7 @@ import os
 from typing import Optional
 
 from utils.logging_setup import get_logger
+from utils.translations import _
 
 logger = get_logger("file_structure_manager")
 
@@ -395,7 +396,10 @@ class FileStructureManager:
             if missing_files:
                 found_discrepancies = True
                 logger.warning(
-                    f"Locale {locale} is missing {len(missing_files)} files present in default locale:"
+                    _("Locale {0} is missing {1} files present in default locale:").format(
+                        locale,
+                        len(missing_files),
+                    )
                 )
                 for missing_file in missing_files:
                     rel_path = os.path.relpath(missing_file, project_root).replace("\\", "/")
@@ -404,7 +408,10 @@ class FileStructureManager:
             if extra_files:
                 found_discrepancies = True
                 logger.info(
-                    f"Locale {locale} has {len(extra_files)} extra files not in default locale:"
+                    _("Locale {0} has {1} extra files not in default locale:").format(
+                        locale,
+                        len(extra_files),
+                    )
                 )
                 for extra_file in extra_files:
                     rel_path = os.path.relpath(extra_file, project_root).replace("\\", "/")

@@ -63,7 +63,7 @@ class ProjectListItem(QWidget):
 class RecentProjectsDialog(SmartDialog):
     """Dialog for selecting from recent projects.
     
-    TODO: Add functionality to run check status on the 10 most recent directories and display
+    TODO: Add functionality to run check status on the recent project directories and display
     colored status indicators next to each project:
     - Green: All translations up to date
     - Yellow: Has missing translations

@@ -640,7 +640,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         reply = QMessageBox.question(
             self,
             _("Remove rule"),
-            _("Remove this rule?\n\n{name}").format(name=name),
+            _("Remove this rule?\n\n{0}").format(name),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -695,7 +695,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             QMessageBox.information(
                 self,
                 _("Custom rules"),
-                _("Reported {n} finding(s). (Detailed table UI can be added later.)").format(n=n),
+                _("Reported {0} finding(s). (Detailed table UI can be added later.)").format(n),
             )
 
     def _disconnect_heuristic_worker(self) -> None:
@@ -1155,7 +1155,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         if len(selected) <= 2:
             line.setText(", ".join(selected))
             return
-        line.setText(_("{n} selected").format(n=len(selected)))
+        line.setText(_("{0} selected").format(len(selected)))
 
     def _sync_filter_options_from_rows(self) -> None:
         locales: set[str] = set()
@@ -1217,13 +1217,14 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             selected_filter = ""
         if not path:
             return
+        # Same labels as the table's header row; the cells below are copied from that table.
         headers = [
-            "Key",
-            "Locales",
-            "Default locale value",
-            "Locale value",
-            "Signal",
-            "Detail",
+            _("Key"),
+            _("Locales"),
+            _("Default locale value"),
+            _("Locale value"),
+            _("Signal"),
+            _("Detail"),
         ]
         try:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -1239,12 +1240,13 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             QMessageBox.information(
                 self,
                 _("Export TSV"),
-                _("Exported {n} row(s) to:\n{path}").format(
-                    n=self._heuristic_table.rowCount(), path=path
+                _("Exported {0} row(s) to:\n{1}").format(
+                    self._heuristic_table.rowCount(),
+                    path,
                 ),
             )
         except Exception as e:
-            QMessageBox.warning(self, _("Export TSV"), _("Could not export TSV:\n{err}").format(err=str(e)))
+            QMessageBox.warning(self, _("Export TSV"), _("Could not export TSV:\n{0}").format(str(e)))
 
     def _on_unicode_highlight_help(self) -> None:
         QMessageBox.information(

@@ -223,7 +223,7 @@ class QualityReviewExclusionsDialog(SmartDialog):
         reply = QMessageBox.question(
             self,
             _("Remove exclusion"),
-            _("Stop excluding this msgid?\n\n{mid}").format(mid=msgid),
+            _("Stop excluding this msgid?\n\n{0}").format(msgid),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -256,7 +256,7 @@ class QualityReviewExclusionsDialog(SmartDialog):
             QMessageBox.warning(
                 self,
                 _("Invalid pattern"),
-                _("Regex error: {err}").format(err=str(e)),
+                _("Regex error: {0}").format(str(e)),
             )
             return
         if pattern in self._latin_ignore_patterns:
@@ -284,7 +284,7 @@ class QualityReviewExclusionsDialog(SmartDialog):
         reply = QMessageBox.question(
             self,
             _("Remove pattern"),
-            _("Stop ignoring this regex pattern?\n\n{pat}").format(pat=pattern),
+            _("Stop ignoring this regex pattern?\n\n{0}").format(pattern),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )

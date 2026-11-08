@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 
 from utils.logging_setup import get_logger
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger(__name__)
 
@@ -150,7 +151,10 @@ class LLM:
         self._result = None
         self._exception = None
         self._thread = None
-        logger.info(f"Using LLM model: {self.model_name} (state: {self.state_key})")
+        logger.info(_("Using LLM model: {0} (state: {1})").format(
+            self.model_name,
+            self.state_key,
+        ))
 
     @classmethod
     def _get_failure_count_for_state(cls, state_key):
@@ -279,28 +283,38 @@ class LLM:
                 # Reset LLM failure count on success
                 self.reset_failure_count()
             else:
-                raise LLMResponseException("LLM response is invalid!")
+                raise LLMResponseException(_("LLM response is invalid!"))
             return result
         except HTTPError as e:
             self.increment_failure_count()
             if e.code == 429:
                 message = self._build_http_error_message(
-                    "Rate limited by the LLM provider (HTTP 429).", e, include_retry_after=True
+                    _("Rate limited by the LLM provider (HTTP 429)."), e, include_retry_after=True
                 )
-                logger.error(f"Rate limited by LLM provider (model {self.model_name}): {message}")
+                logger.error(_("Rate limited by LLM provider (model {0}): {1}").format(
+                    self.model_name,
+                    message,
+                ))
                 raise LLMRateLimitException(message) from e
             if e.code == 403:
                 message = self._build_http_error_message(
-                    "Forbidden by the LLM provider (HTTP 403).", e
+                    _("Forbidden by the LLM provider (HTTP 403)."), e
                 )
-                logger.error(f"Forbidden by LLM provider (model {self.model_name}): {message}")
+                logger.error(_("Forbidden by LLM provider (model {0}): {1}").format(
+                    self.model_name,
+                    message,
+                ))
                 raise LLMForbiddenException(message) from e
-            logger.error(f"Failed to generate LLM response: {e}")
-            raise LLMResponseException(f"Failed to generate LLM response: {e}")
+            logger.error(_("Failed to generate LLM response: {0}").format(e))
+            raise LLMResponseException(_("Failed to generate LLM response: {0}").format(
+                e,
+            ))
         except Exception as e:
-            logger.error(f"Failed to generate LLM response: {e}")
+            logger.error(_("Failed to generate LLM response: {0}").format(e))
             self.increment_failure_count()  # Increment on LLM failure
-            raise LLMResponseException(f"Failed to generate LLM response: {e}")
+            raise LLMResponseException(_("Failed to generate LLM response: {0}").format(
+                e,
+            ))
 
     @staticmethod
     def _build_http_error_message(prefix: str, error: HTTPError, include_retry_after: bool = False) -> str:
@@ -323,7 +337,9 @@ class LLM:
         if include_retry_after:
             retry_after = error.headers.get("Retry-After") if error.headers else None
             if retry_after:
-                parts.append(f"Retry after {retry_after} seconds.")
+                parts.append(_("Retry after {0} seconds.").format(
+                    retry_after,
+                ))
         return " ".join(parts)
 
     def generate_response_async(self, query, timeout=DEFAULT_TIMEOUT, context=None, system_prompt=None,
@@ -383,12 +399,16 @@ class LLM:
 
         # Handle the result
         if self._exception:
-            logger.error(f"Failed to generate LLM response: {self._exception}")
+            logger.error(_("Failed to generate LLM response: {0}").format(
+                self._exception,
+            ))
             if isinstance(self._exception, LLMBatchStoppingException):
                 # Re-raise as-is so callers can distinguish "should stop" failures (rate limit,
                 # forbidden/subscription) from other failures; wrapping it below would lose that.
                 raise self._exception
-            raise LLMResponseException(f"Failed to generate LLM response: {self._exception}")
+            raise LLMResponseException(_("Failed to generate LLM response: {0}").format(
+                self._exception,
+            ))
         
         return self._result
 

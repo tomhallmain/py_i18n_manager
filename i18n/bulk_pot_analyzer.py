@@ -9,6 +9,7 @@ from .i18n_manager import I18NManager
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.subprocess_flags import NO_CONSOLE_WINDOW
+from utils.translations import _
 
 logger = get_logger("bulk_pot_analyzer")
 
@@ -184,7 +185,10 @@ class BulkPotAnalyzer:
             logger.debug(f"Running status check for project: {project_path}")
             results = manager.manage_translations()
             if not results.action_successful:
-                logger.warning(f"Failed to load translations for project {project_path}: {results.error_message}")
+                logger.warning(_("Failed to load translations for project {0}: {1}").format(
+                    project_path,
+                    results.error_message,
+                ))
                 return None
                 
             logger.debug(f"Successfully loaded project {project_path}: {len(manager.translations)} translations, {len(manager.locales)} locales")
@@ -192,7 +196,10 @@ class BulkPotAnalyzer:
             return manager
             
         except Exception as e:
-            logger.error(f"Error creating manager for project {project_path}: {e}")
+            logger.error(_("Error creating manager for project {0}: {1}").format(
+                project_path,
+                e,
+            ))
             return None
     
     def _get_git_status(self, project_path: str) -> GitStatus:
@@ -222,7 +229,10 @@ class BulkPotAnalyzer:
             )
             
             if result.returncode != 0:
-                logger.warning(f"Git status failed for {project_path}: {result.stderr}")
+                logger.warning(_("Git status failed for {0}: {1}").format(
+                    project_path,
+                    result.stderr,
+                ))
                 return GitStatus.ERROR
             
             # Check if there are any changes
@@ -232,10 +242,15 @@ class BulkPotAnalyzer:
                 return GitStatus.CLEAN
                 
         except subprocess.TimeoutExpired:
-            logger.warning(f"Git status timeout for {project_path}")
+            logger.warning(_("Git status timeout for {0}").format(
+                project_path,
+            ))
             return GitStatus.ERROR
         except Exception as e:
-            logger.warning(f"Error checking git status for {project_path}: {e}")
+            logger.warning(_("Error checking git status for {0}: {1}").format(
+                project_path,
+                e,
+            ))
             return GitStatus.ERROR
     
     def analyze_project(self, project_path: str) -> ProjectAnalysisResult:
@@ -248,7 +263,10 @@ class BulkPotAnalyzer:
             ProjectAnalysisResult: Analysis results for the project
         """
         project_name = os.path.basename(project_path)
-        logger.info(f"Analyzing project: {project_name} ({project_path})")
+        logger.info(_("Analyzing project: {0} ({1})").format(
+            project_name,
+            project_path,
+        ))
         
         result = ProjectAnalysisResult(
             project_path=project_path,
@@ -263,7 +281,7 @@ class BulkPotAnalyzer:
             # Create manager for the project
             manager = self._get_or_create_manager(project_path)
             if not manager:
-                result.error_message = "Failed to create project manager"
+                result.error_message = _("Failed to create project manager")
                 return result
             
             # Get base file path using the manager's locale directory
@@ -277,7 +295,9 @@ class BulkPotAnalyzer:
             manager.translations.clear()
             results = manager.manage_translations()
             if not results.action_successful:
-                result.error_message = f"Failed to reload translations: {results.error_message}"
+                result.error_message = _("Failed to reload translations: {0}").format(
+                    results.error_message,
+                )
                 return result
             
             # Analyze missing translations
@@ -303,10 +323,20 @@ class BulkPotAnalyzer:
             analysis_time = datetime.now()
             self._save_analysis_time(project_path, analysis_time)
             
-            logger.info(f"Analysis complete for {project_name}: {result.missing_translations_count} missing translations across {len(result.locales_with_missing)} locales")
+            logger.info(_(
+                "Analysis complete for {0}: {1} "
+                "missing translations across {2} locales"
+            ).format(
+                project_name,
+                result.missing_translations_count,
+                len(result.locales_with_missing),
+            ))
             
         except Exception as e:
-            logger.error(f"Error analyzing project {project_name}: {e}")
+            logger.error(_("Error analyzing project {0}: {1}").format(
+                project_name,
+                e,
+            ))
             result.error_message = str(e)
         
         return result
@@ -317,11 +347,11 @@ class BulkPotAnalyzer:
         Returns:
             List[ProjectAnalysisResult]: List of analysis results for each project
         """
-        logger.info("Starting bulk analysis of all projects")
+        logger.info(_("Starting bulk analysis of all projects"))
         
         projects = self.get_available_projects()
         if not projects:
-            logger.warning("No projects available for analysis")
+            logger.warning(_("No projects available for analysis"))
             return []
         
         results = []
@@ -340,7 +370,13 @@ class BulkPotAnalyzer:
         # Sort results: projects with missing translations first, then by project name
         results.sort(key=lambda r: (not r.has_missing_translations, r.project_name.lower()))
         
-        logger.info(f"Bulk analysis complete: {len(results)} projects analyzed, {skipped_count} projects skipped (cached)")
+        logger.info(_(
+            "Bulk analysis complete: {0} projects analyzed, {1} "
+            "projects skipped (cached)"
+        ).format(
+            len(results),
+            skipped_count,
+        ))
         return results
     
     def clear_cache(self):
@@ -365,7 +401,10 @@ class BulkPotAnalyzer:
             # Remove cached analysis time
             return self.settings_manager.save_project_setting(project_path, 'last_bulk_analysis_time', None)
         except Exception as e:
-            logger.error(f"Error clearing cache for project {project_path}: {e}")
+            logger.error(_("Error clearing cache for project {0}: {1}").format(
+                project_path,
+                e,
+            ))
             return False
     
     def force_analyze_project(self, project_path: str) -> ProjectAnalysisResult:

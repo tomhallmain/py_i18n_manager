@@ -51,6 +51,7 @@ from .yaml_parser_utils import (
     merge_dotted_keys_into_locale_file,
     remove_dotted_keys_from_locale_file,
 )
+from utils.translations import _
 
 logger = get_logger("i18n_tasks_sync")
 
@@ -153,9 +154,12 @@ def run_i18n_tasks_missing(project_root: str) -> tuple[bool, str]:
     if not bundle_exe:
         return (
             False,
-            "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory is on PATH "
-            "for this process, set I18N_MANAGER_PATH_EXTRA to that bin directory (prepended for this command only), "
-            "or set I18N_MANAGER_BUNDLE to the bundle executable path.",
+            _(
+                "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory "
+                "is on PATH for this process, set I18N_MANAGER_PATH_EXTRA to that bin "
+                "directory (prepended for this command only), or set I18N_MANAGER_BUNDLE "
+                "to the bundle executable path."
+            ),
         )
     cmd = [bundle_exe, "exec", "i18n-tasks", "missing"]
     env = _bundle_subprocess_env()
@@ -173,11 +177,13 @@ def run_i18n_tasks_missing(project_root: str) -> tuple[bool, str]:
             errors="replace",
         )
     except subprocess.TimeoutExpired:
-        return False, "i18n-tasks missing timed out after 10 minutes."
+        return False, _("i18n-tasks missing timed out after 10 minutes.")
     except FileNotFoundError:
         return (
             False,
-            f"Could not execute {bundle_exe!r}. Check I18N_MANAGER_BUNDLE and PATH.",
+            _("Could not execute {0!r}. Check I18N_MANAGER_BUNDLE and PATH.").format(
+                bundle_exe,
+            ),
         )
     except Exception as e:
         return False, str(e)
@@ -214,7 +220,9 @@ def run_i18n_tasks_missing(project_root: str) -> tuple[bool, str]:
     if tail and len(tail) > 2500:
         tail = tail[:2500] + "\n... (truncated)"
     msg = (
-        f"i18n-tasks missing failed (exit {completed.returncode})."
+        _("i18n-tasks missing failed (exit {0}).").format(
+            completed.returncode,
+        )
         + (f"\n{tail}" if tail else "")
     )
     return False, msg
@@ -535,9 +543,12 @@ def run_i18n_tasks_unused(project_root: str) -> tuple[bool, str]:
     if not bundle_exe:
         return (
             False,
-            "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory is on PATH "
-            "for this process, set I18N_MANAGER_PATH_EXTRA to that bin directory (prepended for this command only), "
-            "or set I18N_MANAGER_BUNDLE to the bundle executable path.",
+            _(
+                "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory "
+                "is on PATH for this process, set I18N_MANAGER_PATH_EXTRA to that bin "
+                "directory (prepended for this command only), or set I18N_MANAGER_BUNDLE "
+                "to the bundle executable path."
+            ),
         )
     cmd = [bundle_exe, "exec", "i18n-tasks", "unused", "-f", "keys"]
     env = _bundle_subprocess_env()
@@ -555,11 +566,13 @@ def run_i18n_tasks_unused(project_root: str) -> tuple[bool, str]:
             errors="replace",
         )
     except subprocess.TimeoutExpired:
-        return False, "i18n-tasks unused timed out after 10 minutes."
+        return False, _("i18n-tasks unused timed out after 10 minutes.")
     except FileNotFoundError:
         return (
             False,
-            f"Could not execute {bundle_exe!r}. Check I18N_MANAGER_BUNDLE and PATH.",
+            _("Could not execute {0!r}. Check I18N_MANAGER_BUNDLE and PATH.").format(
+                bundle_exe,
+            ),
         )
     except Exception as e:
         return False, str(e)
@@ -593,7 +606,9 @@ def run_i18n_tasks_unused(project_root: str) -> tuple[bool, str]:
     tail = combined if combined else err or out
     if tail and len(tail) > 2500:
         tail = tail[:2500] + "\n... (truncated)"
-    msg = f"i18n-tasks unused failed (exit {completed.returncode})." + (f"\n{tail}" if tail else "")
+    msg = _("i18n-tasks unused failed (exit {0}).").format(
+        completed.returncode,
+    ) + (f"\n{tail}" if tail else "")
     return False, msg
 
 
@@ -605,8 +620,10 @@ def sync_base_from_unused(project_root: str) -> SyncBaseFromUnusedResult:
     if not RUAMEL_AVAILABLE:
         return SyncBaseFromUnusedResult(
             False,
-            "ruamel.yaml is required for preserving YAML formatting when removing keys. "
-            "Install ruamel.yaml (see requirements.txt).",
+            _(
+                "ruamel.yaml is required for preserving YAML formatting when removing "
+                "keys. Install ruamel.yaml (see requirements.txt)."
+            ),
         )
 
     ok, output = run_i18n_tasks_unused(project_root)
@@ -618,13 +635,15 @@ def sync_base_from_unused(project_root: str) -> SyncBaseFromUnusedResult:
     if not config_path:
         return SyncBaseFromUnusedResult(
             False,
-            "Could not find config/i18n-tasks.yml or config/i18n-tasks.yaml under the project root.",
+            _("Could not find config/i18n-tasks.yml or config/i18n-tasks.yaml under the project root."),
         )
 
     try:
         cfg = load_i18n_tasks_config(config_path)
     except Exception as e:
-        return SyncBaseFromUnusedResult(False, f"Failed to load i18n-tasks config: {e}")
+        return SyncBaseFromUnusedResult(False, _("Failed to load i18n-tasks config: {0}").format(
+            e,
+        ))
 
     strip_locales = merge_locale_prefixes_for_unused_strip(cfg.locales, raw_keys)
     keys = normalize_and_dedupe_unused_keys(raw_keys, strip_locales)
@@ -637,7 +656,9 @@ def sync_base_from_unused(project_root: str) -> SyncBaseFromUnusedResult:
     if not to_remove:
         msg = ""
         if skipped_dynamic:
-            msg = f"Skipped removing {skipped_dynamic} key(s) (dynamic prefix heuristic)."
+            msg = _("Skipped removing {0} key(s) (dynamic prefix heuristic).").format(
+                skipped_dynamic,
+            )
         return SyncBaseFromUnusedResult(True, msg, 0, 0, skipped_dynamic, 0)
 
     by_file_locale: dict[tuple[str, str], list[str]] = defaultdict(list)
@@ -646,7 +667,7 @@ def sync_base_from_unused(project_root: str) -> SyncBaseFromUnusedResult:
         rel0 = path_for_key_pattern_router(key, cfg.base_locale, cfg.data_write)
         if not rel0:
             unrouted += 1
-            logger.warning("No data.write rule matched key %r; skipping.", key)
+            logger.warning(_("No data.write rule matched key {0!r}; skipping.").format(key))
             continue
         for locale in cfg.locales:
             rel = path_for_key_pattern_router(key, locale, cfg.data_write)
@@ -665,14 +686,21 @@ def sync_base_from_unused(project_root: str) -> SyncBaseFromUnusedResult:
             total_removed += removed
             total_not_found += not_found
         except Exception as e:
-            logger.error("Failed removing keys from %s (%s): %s", rel, loc, e, exc_info=True)
+            logger.error(_("Failed removing keys from {0} ({1}): {2}").format(rel, loc, e), exc_info=True)
             return SyncBaseFromUnusedResult(False, f"{rel} ({loc}): {e}")
 
     msg_parts: list[str] = []
     if total_removed or total_not_found or skipped_dynamic or unrouted:
         msg_parts.append(
-            f"Removed {total_removed} key occurrence(s), {total_not_found} not found in file, "
-            f"{skipped_dynamic} skipped (dynamic), {unrouted} unrouted."
+            _(
+                "Removed {0} key occurrence(s), {1} not found "
+                "in file, {2} skipped (dynamic), {3} unrouted."
+            ).format(
+                total_removed,
+                total_not_found,
+                skipped_dynamic,
+                unrouted,
+            )
         )
     return SyncBaseFromUnusedResult(
         True,
@@ -693,8 +721,10 @@ def sync_base_from_missing(project_root: str) -> SyncBaseFromMissingResult:
     if not RUAMEL_AVAILABLE:
         return SyncBaseFromMissingResult(
             False,
-            "ruamel.yaml is required for preserving YAML formatting when adding keys. "
-            "Install ruamel.yaml (see requirements.txt).",
+            _(
+                "ruamel.yaml is required for preserving YAML formatting when adding "
+                "keys. Install ruamel.yaml (see requirements.txt)."
+            ),
         )
 
     ok, output = run_i18n_tasks_missing(project_root)
@@ -706,18 +736,22 @@ def sync_base_from_missing(project_root: str) -> SyncBaseFromMissingResult:
     if not config_path:
         return SyncBaseFromMissingResult(
             False,
-            "Could not find config/i18n-tasks.yml or config/i18n-tasks.yaml under the project root.",
+            _("Could not find config/i18n-tasks.yml or config/i18n-tasks.yaml under the project root."),
         )
 
     try:
         cfg = load_i18n_tasks_config(config_path)
     except Exception as e:
-        return SyncBaseFromMissingResult(False, f"Failed to load i18n-tasks config: {e}")
+        return SyncBaseFromMissingResult(False, _("Failed to load i18n-tasks config: {0}").format(
+            e,
+        ))
 
     if cfg.router and cfg.router != "pattern_router":
         logger.warning(
-            "i18n-tasks router is %r (expected 'pattern_router'); routing may not match i18n-tasks.",
-            cfg.router,
+            _(
+                "i18n-tasks router is {0!r} (expected 'pattern_router'); "
+                "routing may not match i18n-tasks."
+            ).format(cfg.router),
         )
 
     keys_all: list[str] = []
@@ -739,7 +773,7 @@ def sync_base_from_missing(project_root: str) -> SyncBaseFromMissingResult:
         rel = path_for_key_pattern_router(key, cfg.base_locale, cfg.data_write)
         if not rel:
             unrouted += 1
-            logger.warning("No data.write rule matched key %r; skipping.", key)
+            logger.warning(_("No data.write rule matched key {0!r}; skipping.").format(key))
             continue
         by_file.setdefault(rel, []).append(key)
 
@@ -751,14 +785,20 @@ def sync_base_from_missing(project_root: str) -> SyncBaseFromMissingResult:
             total_added += a
             total_skip += s
         except Exception as e:
-            logger.error("Failed merging keys into %s: %s", rel, e, exc_info=True)
+            logger.error(_("Failed merging keys into {0}: {1}").format(rel, e), exc_info=True)
             return SyncBaseFromMissingResult(False, f"{rel}: {e}")
 
     msg = ""
     if total_added or total_skip or unrouted:
         msg = (
-            f"Added {total_added} key(s), skipped {total_skip} already present, "
-            f"{unrouted} unrouted."
+            _(
+                "Added {0} key(s), skipped {1} already present, "
+                "{2} unrouted."
+            ).format(
+                total_added,
+                total_skip,
+                unrouted,
+            )
         )
     return SyncBaseFromMissingResult(
         True,

@@ -10,6 +10,7 @@ from ..i18n_manager_base import I18NManagerBase
 from ..translation_manager_results import LocaleStatus, TranslationAction, TranslationManagerResults
 from utils.logging_setup import get_logger
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger("java_i18n_manager")
 
@@ -51,9 +52,9 @@ class JavaI18NManager(I18NManagerBase):
         for candidate in candidates:
             if os.path.isdir(candidate):
                 rel = os.path.relpath(candidate, self._directory)
-                logger.info(f"Using Java locale directory: {rel}")
+                logger.info(_("Using Java locale directory: {0}").format(rel))
                 return rel
-        logger.info("No Java locale directory found. Defaulting to src/main/resources")
+        logger.info(_("No Java locale directory found. Defaulting to src/main/resources"))
         return os.path.join("src", "main", "resources")
 
     def set_directory(self, directory: str):
@@ -452,7 +453,7 @@ class JavaI18NManager(I18NManagerBase):
             elif action == TranslationAction.GENERATE_POT:
                 if not self.generate_pot_file():
                     results.action_successful = False
-                    results.extend_error_message("Failed to generate Java base properties file")
+                    results.extend_error_message(_("Failed to generate Java base properties file"))
 
             if action == TranslationAction.CHECK_STATUS:
                 self.apply_latest_translation_file_mtime(results)
@@ -460,7 +461,7 @@ class JavaI18NManager(I18NManagerBase):
             results.determine_action_successful()
             return results
         except Exception as exc:
-            logger.error(f"Error in Java manager: {exc}", exc_info=True)
+            logger.error(_("Error in Java manager: {0}").format(exc), exc_info=True)
             results.action_successful = False
             results.error_message = str(exc)
             return results
@@ -483,7 +484,9 @@ class JavaI18NManager(I18NManagerBase):
                 f.write("# Base translations for Java ResourceBundle\n")
             return True
         except Exception as exc:
-            logger.error(f"Failed generating Java base properties: {exc}", exc_info=True)
+            logger.error(_("Failed generating Java base properties: {0}").format(
+                exc,
+            ), exc_info=True)
             return False
 
     def create_mo_files(self, results: TranslationManagerResults):
@@ -508,11 +511,16 @@ class JavaI18NManager(I18NManagerBase):
                     self._persist_bundle_file(file_path, locale, entries, bundle_id)
                 self.written_locales.add(locale)
             except Exception as exc:
-                logger.error(f"Failed writing Java translations for {locale}: {exc}", exc_info=True)
+                logger.error(_("Failed writing Java translations for {0}: {1}").format(
+                    locale,
+                    exc,
+                ), exc_info=True)
                 results.failed_locales.append(locale)
 
         if results.failed_locales:
-            results.extend_error_message(f"Failed to write properties files for locales: {results.failed_locales}")
+            results.extend_error_message(_("Failed to write properties files for locales: {0}").format(
+                results.failed_locales,
+            ))
         else:
             results.po_files_updated = True
             results.updated_locales = sorted(locales_to_write)
@@ -529,7 +537,7 @@ class JavaI18NManager(I18NManagerBase):
         results = {}
         literal_pattern = re.compile(r'"([^"\n]{3,})"')
 
-        for root, _, files in os.walk(project_dir):
+        for root, _dirs, files in os.walk(project_dir):
             for file_name in files:
                 if not file_name.endswith((".java", ".kt")):
                     continue
@@ -552,7 +560,10 @@ class JavaI18NManager(I18NManagerBase):
                     if strings:
                         results[os.path.relpath(file_path, project_dir)] = strings
                 except Exception as exc:
-                    logger.warning(f"Error scanning file {file_path}: {exc}")
+                    logger.warning(_("Error scanning file {0}: {1}").format(
+                        file_path,
+                        exc,
+                    ))
         return results
 
     def check_translations_changed(self, include_stale_translations: bool = False) -> bool:

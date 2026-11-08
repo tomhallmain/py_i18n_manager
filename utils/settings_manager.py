@@ -10,12 +10,16 @@ if TYPE_CHECKING:
 from utils.app_paths import SETTINGS_PATH_ENV, env_override, user_data_path
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
+from utils.translations import _
 from utils.utils import Utils
 
 logger = get_logger("settings_manager")
 
 class SettingsManager:
-    MAX_RECENT_PROJECTS = 10
+    # Fallback cap for the recent projects list; the config key
+    # ui.recent_projects.max_items overrides it. The bulk POT and cross-project
+    # analyzers run over this whole list, so the cap also bounds their scope.
+    DEFAULT_MAX_RECENT_PROJECTS = 30
     DEFAULT_LLM_CJK_REJECT_THRESHOLD_PERCENTAGE = 30
 
     # Default model for one-locale-at-a-time requests (mirrors lib.llm.LLM's own default).
@@ -96,7 +100,7 @@ class SettingsManager:
                 with open(self.settings_file, "w", encoding="utf-8") as f:
                     json.dump(settings, f, indent=4)
         except Exception as e:
-            logger.warning("Could not migrate settings schema: %s", e)
+            logger.warning(_("Could not migrate settings schema: {0}").format(e))
 
     def load_last_project(self) -> Optional[str]:
         """Load the last selected project path from settings.
@@ -119,15 +123,24 @@ class SettingsManager:
         except Exception:
             return None
 
+    def max_recent_projects(self) -> int:
+        """Cap on the recent projects list: config ui.recent_projects.max_items if a
+        positive int, else DEFAULT_MAX_RECENT_PROJECTS."""
+        from utils.config import config_manager
+        value = config_manager.get("ui.recent_projects.max_items")
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            return value
+        return self.DEFAULT_MAX_RECENT_PROJECTS
+
     def _fill_recent_projects_to_max(self, existing_valid: list[str], settings: dict) -> list[str]:
-        """Merge stored recent paths with last_project and project_settings, up to MAX_RECENT_PROJECTS.
+        """Merge stored recent paths with last_project and project_settings, up to max_recent_projects().
 
         Order: last_project first (if valid and not already placed), then existing list order,
         then other paths from project_settings by last_bulk_analysis_time (newest first).
         """
         out: list[str] = []
         seen: set[str] = set()
-        max_n = self.MAX_RECENT_PROJECTS
+        max_n = self.max_recent_projects()
 
         last = settings.get("last_project")
         if last and Utils.exists_with_retry(last):
@@ -180,7 +193,7 @@ class SettingsManager:
                 valid_projects = self._fill_recent_projects_to_max(valid_before, settings)
                 merged = valid_projects != valid_before
 
-                # Persist when we pruned invalid entries or merged in paths to reach up to MAX_RECENT_PROJECTS
+                # Persist when we pruned invalid entries or merged in paths to reach up to max_recent_projects()
                 if len(valid_before) != len(recent_projects) or merged:
                     settings['recent_projects'] = valid_projects
                     with open(self.settings_file, 'w') as f:
@@ -215,15 +228,14 @@ class SettingsManager:
             # Add to front
             recent_projects.insert(0, project_path)
             
-            # Limit to MAX_RECENT_PROJECTS
-            recent_projects = recent_projects[:self.MAX_RECENT_PROJECTS]
+            recent_projects = recent_projects[:self.max_recent_projects()]
             
             settings['recent_projects'] = recent_projects
             
             with open(self.settings_file, 'w') as f:
                 json.dump(settings, f, indent=4)
         except Exception as e:
-            logger.warning("Could not save last project / recent projects: %s", e)
+            logger.warning(_("Could not save last project / recent projects: {0}").format(e))
             
     def remove_project(self, project_path):
         """Remove a project from recent projects list.
@@ -283,7 +295,11 @@ class SettingsManager:
             return project_config.get(key, default)
             
         except Exception as e:
-            logger.error(f"Error getting project setting {key} for {project_path}: {e}")
+            logger.error(_("Error getting project setting {0} for {1}: {2}").format(
+                key,
+                project_path,
+                e,
+            ))
             return default
             
     def save_project_setting(self, project_path: str, key: str, value: Any) -> bool:
@@ -320,7 +336,11 @@ class SettingsManager:
             return True
             
         except Exception as e:
-            logger.error(f"Error saving project setting {key} for {project_path}: {e}")
+            logger.error(_("Error saving project setting {0} for {1}: {2}").format(
+                key,
+                project_path,
+                e,
+            ))
             return False
             
     def get_project_default_locale(self, project_path: str) -> str:
@@ -672,7 +692,7 @@ class SettingsManager:
             with open(self.settings_file, 'w') as f:
                 json.dump(settings, f, indent=4)
         except Exception as e:
-            logger.error(f"Error saving intro details: {e}")
+            logger.error(_("Error saving intro details: {0}").format(e))
 
     def get_llm_prompt_template(self, project_path: Optional[str] = None) -> str:
         """Get the LLM prompt template, with project override if available.
@@ -740,7 +760,11 @@ class SettingsManager:
             return True
 
         except Exception as e:
-            logger.error(f"Error clearing project setting {key} for {project_path}: {e}")
+            logger.error(_("Error clearing project setting {0} for {1}: {2}").format(
+                key,
+                project_path,
+                e,
+            ))
             return False
 
     def clear_project_llm_prompt_template(self, project_path: str) -> bool:
@@ -1039,14 +1063,23 @@ Return only the JSON object, no additional text."""
         """
         if multi_locale:
             return [
-                {"name": "{source_locale}", "description": "Source language code (e.g., 'en')"},
-                {"name": "{target_locales}", "description": "Comma-separated target locale codes (e.g., 'es, fr, de') - also the required JSON keys in the response"},
-                {"name": "{source_text}", "description": "The text to be translated"},
-                {"name": "{context}", "description": "Optional context about the translation (key info when different from text)"},
+                {"name": "{source_locale}", "description": _("Source language code (e.g., 'en')")},
+                {"name": "{target_locales}", "description": _(
+                    "Comma-separated target locale codes (e.g., 'es, fr, de') - also the "
+                    "required JSON keys in the response"
+                )},
+                {"name": "{source_text}", "description": _("The text to be translated")},
+                {"name": "{context}", "description": _(
+                    "Optional context about the translation (key info when different from "
+                    "text)"
+                )},
             ]
         return [
-            {"name": "{source_locale}", "description": "Source language code (e.g., 'en')"},
-            {"name": "{target_locale}", "description": "Target language code (e.g., 'es', 'fr')"},
-            {"name": "{source_text}", "description": "The text to be translated"},
-            {"name": "{context}", "description": "Optional context about the translation (key info when different from text)"},
+            {"name": "{source_locale}", "description": _("Source language code (e.g., 'en')")},
+            {"name": "{target_locale}", "description": _("Target language code (e.g., 'es', 'fr')")},
+            {"name": "{source_text}", "description": _("The text to be translated")},
+            {"name": "{context}", "description": _(
+                "Optional context about the translation (key info when different from "
+                "text)"
+            )},
         ]

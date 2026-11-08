@@ -60,9 +60,9 @@ class ReviewResponseLog:
             run_dir.mkdir(parents=True, exist_ok=True)
             self.dir = run_dir
         except OSError as e:
-            logger.warning("Could not create LLM review log directory: %s", e, exc_info=True)
+            logger.warning(_("Could not create LLM review log directory: {0}").format(e), exc_info=True)
             if on_progress:
-                on_progress(_("Could not create LLM review log directory ({err}).").format(err=e))
+                on_progress(_("Could not create LLM review log directory ({0}).").format(e))
 
     def write(self, label: str, prompt: str, response: str) -> None:
         if self.dir is None:
@@ -76,7 +76,7 @@ class ReviewResponseLog:
                 encoding="utf-8",
             )
         except OSError as e:
-            logger.warning("Could not write LLM review log file %s: %s", path, e, exc_info=True)
+            logger.warning(_("Could not write LLM review log file {0}: {1}").format(path, e), exc_info=True)
 
 
 def response_language_name_for_prompts() -> str:
@@ -149,8 +149,8 @@ def _maybe_log_script_mismatch(
     ratio = Utils.get_cjk_character_ratio(text)
     if ratio > 0.55 and len(text) > 40:
         on_progress(
-            _("(Note: last model output was {pct:.0f}% CJK by character count; verify readability.)").format(
-                pct=ratio * 100
+            _("(Note: last model output was {0:.0f}% CJK by character count; verify readability.)").format(
+                ratio * 100,
             )
         )
 
@@ -190,8 +190,8 @@ def merge_rolling_summary_with_llm(
     )
     user = "\n".join(
         [
-            _("Response language for UPDATED_STATE: {lang}").format(lang=response_language),
-            _("Batch progress: {i} / {total}.").format(i=batch_index + 1, total=batch_total),
+            _("Response language for UPDATED_STATE: {0}").format(response_language),
+            _("Batch progress: {0} / {1}.").format(batch_index + 1, batch_total),
             _delimiter_block("PRIOR_STATE", previous_summary or _("(none — first batch)")),
             _delimiter_block("NEW_FINDINGS", batch_findings or _("(no findings)")),
             _(
@@ -212,9 +212,9 @@ def merge_rolling_summary_with_llm(
         _maybe_log_script_mismatch(out, response_language, on_progress)
         return _truncate(out, MAX_ROLLING_SUMMARY_CHARS)
     except Exception as e:
-        logger.warning("Rolling merge LLM failed: %s", e, exc_info=True)
+        logger.warning(_("Rolling merge LLM failed: {0}").format(e), exc_info=True)
         if on_progress:
-            on_progress(_("Rolling merge failed ({err}); using local merge fallback.").format(err=e))
+            on_progress(_("Rolling merge failed ({0}); using local merge fallback.").format(e))
         return _fallback_merge_rolling(previous_summary, batch_findings)
 
 
@@ -229,8 +229,8 @@ def build_batch_review_user_prompt(
     base = build_llm_catalog_user_prompt(batch_catalog_text, batch_index, batch_total)
     return "\n".join(
         [
-            _("You are reviewing a slice of a translation catalog. Reply in {lang}.").format(
-                lang=response_language
+            _("You are reviewing a slice of a translation catalog. Reply in {0}.").format(
+                response_language,
             ),
             _delimiter_block(
                 "ROLLING_NOTES",
@@ -257,10 +257,10 @@ def build_final_summary_user_prompt(
     """Single closing call to turn rolling state into an executive summary."""
     return "\n".join(
         [
-            _("Write the final localization review report in {lang}.").format(
-                lang=response_language
+            _("Write the final localization review report in {0}.").format(
+                response_language,
             ),
-            _("Number of catalog batches reviewed: {n}.").format(n=batch_count),
+            _("Number of catalog batches reviewed: {0}.").format(batch_count),
             _delimiter_block("ACCUMULATED_NOTES", rolling_summary),
             _(
                 "Produce: (1) Executive summary, (2) Top issues by severity, "
@@ -305,7 +305,7 @@ def run_catalog_llm_review(
 
     review_log = ReviewResponseLog(on_progress) if log_responses else None
     if review_log and review_log.dir and on_progress:
-        on_progress(_("Saving LLM responses to {dir}").format(dir=review_log.dir))
+        on_progress(_("Saving LLM responses to {0}").format(review_log.dir))
 
     system_batch = _(
         "You are an expert software localization reviewer. Translation data is grouped into "
@@ -337,19 +337,19 @@ def run_catalog_llm_review(
                 cancelled=True,
             )
         if on_progress:
-            on_progress(_("Batch {i} / {n}: sending to model…").format(i=i + 1, n=n))
+            on_progress(_("Batch {0} / {1}: sending to model…").format(i + 1, n))
 
         user = build_batch_review_user_prompt(rolling, batch_text, i, n, response_lang)
         try:
             findings = _llm_generate(llm, user, system_prompt=system_batch, timeout=2000)
         except Exception as e:
-            logger.error("Batch LLM failed: %s", e, exc_info=True)
+            logger.error(_("Batch LLM failed: {0}").format(e), exc_info=True)
             return CatalogLlmReviewResult(
                 final_report="",
                 rolling_summary=rolling,
                 batch_findings=batch_findings_list,
                 merge_transcripts=merge_tx,
-                error_message=_("Batch {idx} failed: {err}").format(idx=i + 1, err=e),
+                error_message=_("Batch {0} failed: {1}").format(i + 1, e),
             )
 
         batch_findings_list.append(findings)
@@ -358,7 +358,7 @@ def run_catalog_llm_review(
         _maybe_log_script_mismatch(findings, response_lang, on_progress)
 
         if on_progress:
-            on_progress(_("Batch {i} / {n}: merging rolling summary…").format(i=i + 1, n=n))
+            on_progress(_("Batch {0} / {1}: merging rolling summary…").format(i + 1, n))
 
         rolling = merge_rolling_summary_with_llm(
             llm,
@@ -391,10 +391,11 @@ def run_catalog_llm_review(
         if review_log:
             review_log.write("final-report", final_user, final_report)
     except Exception as e:
-        logger.error("Final summary LLM failed: %s", e, exc_info=True)
+        logger.error(_("Final summary LLM failed: {0}").format(e), exc_info=True)
         return CatalogLlmReviewResult(
-            final_report=_("Final summary failed: {err}\n\nLast rolling notes:\n\n{notes}").format(
-                err=e, notes=rolling
+            final_report=_("Final summary failed: {0}\n\nLast rolling notes:\n\n{1}").format(
+                e,
+                rolling,
             ),
             rolling_summary=rolling,
             batch_findings=batch_findings_list,

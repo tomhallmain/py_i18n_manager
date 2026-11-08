@@ -23,6 +23,7 @@ except Exception:
 from unittest.mock import patch
 
 from test_utils import isolated_settings_and_cache_env
+from utils.translations import _
 
 
 class TestSanitizeExportText:
@@ -156,8 +157,8 @@ class TestExportOutstandingToTsv:
 
         tsv_lines = out_path.read_text(encoding="utf-8").splitlines()
         headers = tsv_lines[0].split("\t")
-        assert headers[0] == "Translation Key"
-        assert headers[3] == "Missing"
+        assert headers[0] == _("Translation Key")
+        assert headers[3] == _("Missing")
         row = tsv_lines[1].split("\t")
         assert row[0] == "farewell"
         assert row[1] == "Bye"
@@ -165,7 +166,7 @@ class TestExportOutstandingToTsv:
 
         md_text = md_path.read_text(encoding="utf-8")
         assert "farewell" in md_text
-        assert "Missing locales: es" in md_text
+        assert _("Missing locales: {0}").format("es") in md_text
 
     def test_default_save_path_is_under_the_project_directory(self, tmp_path):
         from ui.translation_windows.outstanding_items import tsv_export

@@ -118,7 +118,7 @@ class TestLoadData(_OutstandingItemsWindowTestBase):
             self.window.table.horizontalHeaderItem(i).text()
             for i in range(self.window.table.columnCount())
         ]
-        assert headers == ["Translation Key", "es"]
+        assert headers == [_("Translation Key"), "es"]
 
     def test_combine_yes_prefills_outstanding_from_existing_and_resolves_it(self):
         existing = _make_group("existing.key", {"en": "Save", "es": "Guardar"})

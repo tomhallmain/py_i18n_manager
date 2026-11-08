@@ -212,16 +212,16 @@ class BaseTranslationWindow(SmartWindow):
             except Exception as e:
                 if attempt == 0:
                     continue
-                logger.error("Translation failed for %s → %s: %s", key, locale, e)
+                logger.error(_("Translation failed for {0} → {1}: {2}").format(key, locale, e))
 
     def confirm_delete_translation_group(self, key_display: str) -> bool:
         """Show confirmation dialog before deleting a translation group."""
         reply = QMessageBox.warning(
             self,
             _("Delete Translation Key"),
-            _("Delete translation key \"{key_display}\" from all locales?\n\n"
+            _("Delete translation key \"{0}\" from all locales?\n\n"
               "This will remove the key from written translation files on save/update.").format(
-                key_display=key_display
+                key_display,
             ),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,

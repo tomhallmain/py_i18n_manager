@@ -79,7 +79,7 @@ class ReplaceKeyWindow(BaseTranslationWindow):
         layout = QVBoxLayout(self)
 
         info_label = QLabel(
-            _("Replacing key: {key}").format(key=_key_display(self.old_key))
+            _("Replacing key: {0}").format(_key_display(self.old_key))
         )
         info_label.setStyleSheet("font-weight: bold;")
         layout.addWidget(info_label)
@@ -182,9 +182,9 @@ class ReplaceKeyWindow(BaseTranslationWindow):
                 self,
                 _("Replace Key"),
                 _(
-                    "A translation key with this text already exists (\"{key}\"). Choose a "
+                    "A translation key with this text already exists (\"{0}\"). Choose a "
                     "different key, or edit that key directly instead."
-                ).format(key=_key_display(new_key)),
+                ).format(_key_display(new_key)),
             )
             return
 
@@ -192,10 +192,10 @@ class ReplaceKeyWindow(BaseTranslationWindow):
             self,
             _("Confirm Replace"),
             _(
-                "Replace key \"{old}\" with \"{new}\"?\n\n"
+                "Replace key \"{0}\" with \"{1}\"?\n\n"
                 "The old key and its translations will be removed; the values shown above will "
                 "be saved under the new key."
-            ).format(old=_key_display(self.old_key), new=_key_display(new_key)),
+            ).format(_key_display(self.old_key), _key_display(new_key)),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )

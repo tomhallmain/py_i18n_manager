@@ -10,6 +10,7 @@ from .translation_manager_results import TranslationAction
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger("cross_project_analyzer")
 
@@ -146,7 +147,10 @@ class CrossProjectAnalyzer:
             logger.debug(f"Running status check for project: {project_path}")
             results = manager.manage_translations(action=TranslationAction.CHECK_STATUS)
             if not results.action_successful:
-                logger.warning(f"Failed to load translations for project {project_path}: {results.error_message}")
+                logger.warning(_("Failed to load translations for project {0}: {1}").format(
+                    project_path,
+                    results.error_message,
+                ))
                 return None
                 
             logger.debug(f"Successfully loaded project {project_path}: {len(manager.translations)} translations, {len(manager.locales)} locales")
@@ -154,7 +158,10 @@ class CrossProjectAnalyzer:
             return manager
             
         except Exception as e:
-            logger.error(f"Error creating manager for project {project_path}: {e}")
+            logger.error(_("Error creating manager for project {0}: {1}").format(
+                project_path,
+                e,
+            ))
             return None
     
     def analyze_project_pair(self, source_project: str, target_project: str, 
@@ -169,7 +176,10 @@ class CrossProjectAnalyzer:
         Returns:
             CrossProjectAnalysis: Analysis results with found matches
         """
-        logger.info(f"Analyzing translation matches from {source_project} to {target_project}")
+        logger.info(_("Analyzing translation matches from {0} to {1}").format(
+            source_project,
+            target_project,
+        ))
         
         
         # Check default locale compatibility first (before creating managers)
@@ -191,7 +201,10 @@ class CrossProjectAnalyzer:
         target_manager = self._get_or_create_manager(target_project)
         
         if not source_manager or not target_manager:
-            logger.warning(f"Could not create managers - source: {source_manager is not None}, target: {target_manager is not None}")
+            logger.warning(_("Could not create managers - source: {0}, target: {1}").format(
+                source_manager is not None,
+                target_manager is not None,
+            ))
             return CrossProjectAnalysis(source_project, target_project)
         
         logger.debug(f"Source project: {len(source_manager.translations)} translations, {len(source_manager.locales)} locales")
@@ -281,7 +294,14 @@ class CrossProjectAnalyzer:
         filtered_groups = [group for group in msgid_groups.values() if group.fillable_locales_count > 0]
         analysis.msgid_groups = filtered_groups
         
-        logger.info(f"Found {len(all_matches)} total matches, {len(missing_matches)} missing translations out of {analysis.total_analyzed} analyzed")
+        logger.info(_(
+            "Found {0} total matches, {1} missing translations out of "
+            "{2} analyzed"
+        ).format(
+            len(all_matches),
+            len(missing_matches),
+            analysis.total_analyzed,
+        ))
         logger.info(f"Created {len(filtered_groups)} msgid groups with fillable translations (filtered from {len(msgid_groups)} total groups)")
         return analysis
     
@@ -400,14 +420,16 @@ class CrossProjectAnalyzer:
         
         if not matches_to_apply:
             if apply_all_matches:
-                logger.info("No matches to apply")
+                logger.info(_("No matches to apply"))
             else:
-                logger.info("No missing translations to apply")
+                logger.info(_("No missing translations to apply"))
             return {}
         
         target_manager = self._get_or_create_manager(analysis.target_project)
         if not target_manager:
-            logger.error(f"Could not load target project manager for {analysis.target_project}")
+            logger.error(_("Could not load target project manager for {0}").format(
+                analysis.target_project,
+            ))
             return {}
         
         applied_changes = {}
@@ -426,16 +448,23 @@ class CrossProjectAnalyzer:
                 if not dry_run:
                     # Apply the translation
                     target_group.add_translation(match.target_locale, match.source_translation)
-                    logger.info(f"Applied translation: {match}")
+                    logger.info(_("Applied translation: {0}").format(
+                        match,
+                    ))
                 else:
-                    logger.info(f"Would apply translation: {match}")
+                    logger.info(_("Would apply translation: {0}").format(
+                        match,
+                    ))
                 
                 # Track changes by locale
                 if match.target_locale not in applied_changes:
                     applied_changes[match.target_locale] = 0
                 applied_changes[match.target_locale] += 1
             else:
-                logger.error(f"Could not find target key {match.target_key} in target project {target_manager._directory}")
+                logger.error(_("Could not find target key {0} in target project {1}").format(
+                    match.target_key,
+                    target_manager._directory,
+                ))
         
         if not dry_run and applied_changes:
             # Write PO files for affected locales
@@ -446,7 +475,9 @@ class CrossProjectAnalyzer:
             )
             
             if not results.action_successful:
-                logger.error(f"Failed to write PO files after applying translations: {results.error_message}")
+                logger.error(_("Failed to write PO files after applying translations: {0}").format(
+                    results.error_message,
+                ))
         
         return applied_changes
     
@@ -470,12 +501,16 @@ class CrossProjectAnalyzer:
         # This is done once at the highest level to avoid regenerating for each project pair
         target_manager = self._get_or_create_manager(target_project)
         if not target_manager:
-            logger.warning(f"Could not create manager for target project {target_project}")
+            logger.warning(_("Could not create manager for target project {0}").format(
+                target_project,
+            ))
             return []  # Return empty list if manager creation fails
             
         # Generate POT file for the target project
         if not target_manager.generate_pot_file():
-            logger.warning(f"Failed to generate POT file for target project {target_project}")
+            logger.warning(_("Failed to generate POT file for target project {0}").format(
+                target_project,
+            ))
             return []  # Return empty list if POT generation fails
         
         available_projects = self.get_available_projects()

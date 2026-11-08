@@ -107,18 +107,25 @@ def ask_combine_duplicates(parent, existing_to_outstanding_count, outstanding_du
 
     message_parts = []
     if existing_to_outstanding_count > 0:
-        message_parts.append(f"{existing_to_outstanding_count} match(es) between existing translations and outstanding translations")
+        message_parts.append(_(
+            "{0} match(es) between existing translations and outstanding "
+            "translations"
+        ).format(
+            existing_to_outstanding_count,
+        ))
     if outstanding_duplicates_count > 0:
-        message_parts.append(f"{outstanding_duplicates_count} duplicate value group(s) in outstanding translations")
+        message_parts.append(_("{0} duplicate value group(s) in outstanding translations").format(
+            outstanding_duplicates_count,
+        ))
 
-    message = (
-        f"Found {total_matches} duplicate translation value(s) in the default locale:\n\n"
-        f"{' | '.join(message_parts)}\n\n"
+    message = _(
+        "Found {0} duplicate translation value(s) in the default locale:\n\n"
+        "{1}\n\n"
         "Would you like to combine these translations to avoid re-translation?\n\n"
         "- Yes: Pre-fill from existing translations and group duplicates (one row per value)\n"
         "- No: Open without combining; show all outstanding items\n"
         "- Cancel: Do not open Outstanding Translations"
-    )
+    ).format(total_matches, " | ".join(message_parts))
 
     msgbox = QMessageBox(parent)
     msgbox.setWindowTitle(_("Combine Duplicate Translations?"))
@@ -183,7 +190,7 @@ class DuplicatePrefillState:
             return
         notice_label.setText(
             _(
-                "Pending duplicate-prefill updates: {count}. These may include keys not currently visible in the table and will be saved."
-            ).format(count=count)
+                "Pending duplicate-prefill updates: {0}. These may include keys not currently visible in the table and will be saved."
+            ).format(count)
         )
         notice_label.show()

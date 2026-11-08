@@ -52,7 +52,7 @@ class BulkAnalysisWorker(QThread):
             self.analysis_complete.emit(results)
             
         except Exception as e:
-            logger.error(f"Error in bulk analysis worker: {e}")
+            logger.error(_("Error in bulk analysis worker: {0}").format(e))
             import traceback
             logger.error(f"Traceback: {traceback.format_exc()}")
             self.error.emit(str(e))

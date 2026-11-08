@@ -5,6 +5,7 @@ from pathlib import Path
 from utils.app_paths import CONFIG_DIR_ENV, env_override, resource_path, user_data_path
 from utils.logging_setup import get_logger
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger("config")
 
@@ -25,7 +26,9 @@ class ConfigManager:
             system_locale = Utils.get_default_user_language()
             if system_locale:
                 self.set('translation.default_locale', system_locale)
-                logger.info(f"Using system language '{system_locale}' as default locale")
+                logger.info(_("Using system language '{0}' as default locale").format(
+                    system_locale,
+                ))
         
     def load_config(self):
         """Load configuration from files, merging user config with defaults."""
@@ -36,7 +39,7 @@ class ConfigManager:
                 with open(self.default_config_path, 'r') as f:
                     default_config = json.load(f)
             except Exception as e:
-                logger.warning(f"Could not load default config: {e}")
+                logger.warning(_("Could not load default config: {0}").format(e))
         
         # Load user config if it exists
         user_config = {}
@@ -45,7 +48,7 @@ class ConfigManager:
                 with open(self.user_config_path, 'r') as f:
                     user_config = json.load(f)
             except Exception as e:
-                logger.warning(f"Could not load user config: {e}")
+                logger.warning(_("Could not load user config: {0}").format(e))
         
         # Merge configs, user config takes precedence
         return self.merge_configs(default_config, user_config)
@@ -71,7 +74,7 @@ class ConfigManager:
             self.config = self.load_config()  # Reload config
             return True
         except Exception as e:
-            logger.error(f"Error saving user config: {e}")
+            logger.error(_("Error saving user config: {0}").format(e))
             return False
     
     def get(self, key, default=None):

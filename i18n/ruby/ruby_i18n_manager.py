@@ -129,7 +129,7 @@ class RubyI18NManager(I18NManagerBase):
         config_locales_dir = os.path.join(self._directory, "config", "locales")
         
         if os.path.isdir(config_locales_dir):
-            logger.info("Using 'config/locales' directory structure (Rails i18n)")
+            logger.info(_("Using 'config/locales' directory structure (Rails i18n)"))
             return "config/locales"
         
         # Fallback: check for locale or locales at root (for non-Rails Ruby projects)
@@ -137,15 +137,15 @@ class RubyI18NManager(I18NManagerBase):
         locales_dir = os.path.join(self._directory, "locales")
         
         if os.path.isdir(locales_dir):
-            logger.info("Using 'locales' directory structure")
+            logger.info(_("Using 'locales' directory structure"))
             return "locales"
         
         if os.path.isdir(locale_dir):
-            logger.info("Using 'locale' directory structure")
+            logger.info(_("Using 'locale' directory structure"))
             return "locale"
         
         # Default to config/locales for Rails projects
-        logger.info("No locale directory found. Defaulting to 'config/locales' directory structure")
+        logger.info(_("No locale directory found. Defaulting to 'config/locales' directory structure"))
         return "config/locales"
 
     def set_directory(self, directory):
@@ -268,7 +268,12 @@ class RubyI18NManager(I18NManagerBase):
                 ensure_ruby_yaml_safe_mapping_keys(quoted_data)
                 ryaml.dump(quoted_data, stream)
         except Exception as e:
-            logger.warning(f"Could not preserve comments with ruamel.yaml: {e}, falling back to PyYAML")
+            logger.warning(_(
+                "Could not preserve comments with ruamel.yaml: {0}, falling back to "
+                "PyYAML"
+            ).format(
+                e,
+            ))
             return pyyaml_dump(data, stream, **kwargs)
 
     def _apply_pending_deletions_to_locale_data(self, locale_data, locale_key) -> None:
@@ -395,12 +400,15 @@ class RubyI18NManager(I18NManagerBase):
                     # Populate self.locales from the parsed YAML files
                     # Only include actual locale directories (subdirectories), sorted
                     self.locales = sorted(list(yaml_files_by_locale.keys()))
-                    logger.info(f"Populated {len(self.locales)} locales from YAML files: {self.locales}")
+                    logger.info(_("Populated {0} locales from YAML files: {1}").format(
+                        len(self.locales),
+                        self.locales,
+                    ))
                     
                     # Check for file structure discrepancies (logging handled by file structure manager)
                     self.check_file_structure_parity()
                 else:
-                    logger.warning("No locale directory found, cannot parse YAML files")
+                    logger.warning(_("No locale directory found, cannot parse YAML files"))
             
             self._populate_translation_statistics(results, action)
 
@@ -416,7 +424,7 @@ class RubyI18NManager(I18NManagerBase):
             elif action == TranslationAction.GENERATE_POT:
                 if not self.generate_pot_file():
                     results.action_successful = False
-                    results.extend_error_message("Failed to generate base translation structure")
+                    results.extend_error_message(_("Failed to generate base translation structure"))
 
             if action == TranslationAction.CHECK_STATUS:
                 self.apply_latest_translation_file_mtime(results)
@@ -427,7 +435,7 @@ class RubyI18NManager(I18NManagerBase):
         except Exception as e:
             results.action_successful = False
             results.error_message = str(e)
-            logger.error(f"Error in manage_translations: {e}", exc_info=True)
+            logger.error(_("Error in manage_translations: {0}").format(e), exc_info=True)
             return results
 
     def get_po_file_path(self, locale):
@@ -600,7 +608,10 @@ class RubyI18NManager(I18NManagerBase):
                             if value is not None and (isinstance(value, list) or value):
                                 self.translations[translation_key].add_translation(default_locale, value)
                 except Exception as e:
-                    logger.warning(f"Error parsing YAML file {yaml_file}: {e}")
+                    logger.warning(_("Error parsing YAML file {0}: {1}").format(
+                        yaml_file,
+                        e,
+                    ))
         
         # Second pass: parse all other locales
         for locale, yaml_files in yaml_files_by_locale.items():
@@ -636,7 +647,10 @@ class RubyI18NManager(I18NManagerBase):
                                 if value is not None and (isinstance(value, list) or value):
                                     self.translations[group.key].add_translation(locale, value)
                 except Exception as e:
-                    logger.warning(f"Error parsing YAML file {yaml_file}: {e}")
+                    logger.warning(_("Error parsing YAML file {0}: {1}").format(
+                        yaml_file,
+                        e,
+                    ))
         
         logger.debug(f"Parsed {len(self.translations)} translation keys")
     
@@ -772,9 +786,12 @@ class RubyI18NManager(I18NManagerBase):
     def write_new_files(self, PO_files):
         for PO in PO_files:
             locale = self._get_po_locale(PO)
-            logger.info(f"Writing new file {locale} to {PO}")
+            logger.info(_("Writing new file {0} to {1}").format(
+                locale,
+                PO,
+            ))
             # print() reaches the status pane when this runs inside a TranslationWorker task.
-            print(_("Writing new file {locale} to {path}").format(locale=locale, path=PO))
+            print(_("Writing new file {0} to {1}").format(locale, PO))
             self.write_po_file(PO, locale)
 
     def write_po_files(self, modified_locales: set[str], results: TranslationManagerResults):
@@ -809,19 +826,28 @@ class RubyI18NManager(I18NManagerBase):
             if self.write_locale_yaml_files(locale):
                 successful_updates.append(locale)
                 self.written_locales.add(locale)
-                logger.info(f"Successfully wrote YAML files for locale {locale}")
+                logger.info(_("Successfully wrote YAML files for locale {0}").format(
+                    locale,
+                ))
             else:
                 results.failed_locales.append(locale)
-                logger.error(f"Failed to write YAML files for locale {locale}")
+                logger.error(_("Failed to write YAML files for locale {0}").format(
+                    locale,
+                ))
                     
         if results.failed_locales:
-            results.extend_error_message(f"Failed to write YAML files for locales: {results.failed_locales}")
+            results.extend_error_message(_("Failed to write YAML files for locales: {0}").format(
+                results.failed_locales,
+            ))
             
         # Set flag if any files were successfully updated
         if successful_updates:
             results.po_files_updated = True
             results.updated_locales = successful_updates
-            logger.info(f"Successfully updated YAML files for {len(successful_updates)} locales: {successful_updates}")
+            logger.info(_("Successfully updated YAML files for {0} locales: {1}").format(
+                len(successful_updates),
+                successful_updates,
+            ))
 
         # Clear deletion queue only when all requested locales succeeded.
         if successful_updates and not results.failed_locales:
@@ -903,9 +929,11 @@ class RubyI18NManager(I18NManagerBase):
                 po.save(po_file)
                 logger.debug("Successfully saved PO file")
             except Exception as e:
-                logger.error(f"Error saving PO file: {e}")
-                logger.error(f"File path: {po_file}")
-                logger.error(f"Number of entries: {translation_count}")
+                logger.error(_("Error saving PO file: {0}").format(e))
+                logger.error(_("File path: {0}").format(po_file))
+                logger.error(_("Number of entries: {0}").format(
+                    translation_count,
+                ))
                 raise
             
             logger.debug(f"Wrote {translation_count} translations to PO file")
@@ -918,7 +946,10 @@ class RubyI18NManager(I18NManagerBase):
                 self._purge_stale_translations()
                 
         except Exception as e:
-            logger.error(f"Failed to write PO file for locale {locale}: {e}")
+            logger.error(_("Failed to write PO file for locale {0}: {1}").format(
+                locale,
+                e,
+            ))
             raise
 
     def _purge_stale_translations(self):
@@ -1103,7 +1134,10 @@ msgstr ""
                                 normalized_file_path = os.path.normpath(file_path).replace('\\', '/')
                                 logger.debug(f"Loaded existing content from {normalized_file_path}")
                         except Exception as e:
-                            logger.warning(f"Could not load existing content from {file_path}: {e}")
+                            logger.warning(_("Could not load existing content from {0}: {1}").format(
+                                file_path,
+                                e,
+                            ))
                     elif self._file_structure_manager.has_original_content(file_path):
                         # Use original content from default locale file if available
                         file_metadata[file_path]['original_content'] = self._file_structure_manager.get_original_content(file_path)
@@ -1155,7 +1189,10 @@ msgstr ""
                                 normalized_target = os.path.normpath(target_file).replace('\\', '/')
                                 logger.debug(f"Loaded existing content from {normalized_target} for structure parity")
                             except Exception as e:
-                                logger.warning(f"Could not load existing content from {target_file}: {e}")
+                                logger.warning(_("Could not load existing content from {0}: {1}").format(
+                                    target_file,
+                                    e,
+                                ))
                         
                         # Populate with all translations that belong to this file (from default locale)
                         # This ensures all keys from default locale file are present in target locale file
@@ -1180,10 +1217,23 @@ msgstr ""
                         files_created_for_parity.append(target_file)
                 
                 if files_created_for_parity:
-                    logger.info(f"Ensured file structure parity for locale {locale}: created/updated {len(files_created_for_parity)} files to match default locale")
+                    logger.info(_(
+                        "Ensured file structure parity for locale {0}: created/updated "
+                        "{1} files to match default locale"
+                    ).format(
+                        locale,
+                        len(files_created_for_parity),
+                    ))
             
             if not translations_by_file:
-                logger.warning(f"No translations to write for locale {locale} (skipped {skipped_no_value} with no value, {skipped_not_in_base} not in base)")
+                logger.warning(_(
+                    "No translations to write for locale {0} (skipped "
+                    "{1} with no value, {2} not in base)"
+                ).format(
+                    locale,
+                    skipped_no_value,
+                    skipped_not_in_base,
+                ))
                 return True
 
             # Apply explicit key deletions to each file payload before writing.
@@ -1195,7 +1245,13 @@ msgstr ""
                             deleted_count += 1
                 if deleted_count:
                     logger.info(
-                        f"Applied {deleted_count} queued key deletions while writing locale {locale}"
+                        _(
+                            "Applied {0} queued key deletions while writing locale "
+                            "{1}"
+                        ).format(
+                            deleted_count,
+                            locale,
+                        )
                     )
                 else:
                     logger.debug(f"No queued key deletions matched while writing locale {locale}")
@@ -1253,13 +1309,26 @@ msgstr ""
                 empty_values_written += count_empty_values(file_data)
             
             if empty_values_written > 0:
-                logger.info(f"Successfully wrote {len(translations_by_file)} YAML files for locale {locale} ({empty_values_written} empty values written)")
+                logger.info(_(
+                    "Successfully wrote {0} YAML files for locale {1} "
+                    "({2} empty values written)"
+                ).format(
+                    len(translations_by_file),
+                    locale,
+                    empty_values_written,
+                ))
             else:
-                logger.info(f"Successfully wrote {len(translations_by_file)} YAML files for locale {locale}")
+                logger.info(_("Successfully wrote {0} YAML files for locale {1}").format(
+                    len(translations_by_file),
+                    locale,
+                ))
             return True
             
         except Exception as e:
-            logger.error(f"Error writing YAML files for locale {locale}: {e}", exc_info=True)
+            logger.error(_("Error writing YAML files for locale {0}: {1}").format(
+                locale,
+                e,
+            ), exc_info=True)
             return False
     
     def _determine_yaml_file_path(self, key: str, locale_dir: str) -> str:
@@ -1357,9 +1426,12 @@ msgstr ""
         if not bundle_exe:
             return (
                 False,
-                "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory is on PATH "
-                "for this process, set I18N_MANAGER_PATH_EXTRA to that bin directory (prepended for this command only), "
-                "or set I18N_MANAGER_BUNDLE to the bundle executable path.",
+                _(
+                    "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory "
+                    "is on PATH for this process, set I18N_MANAGER_PATH_EXTRA to that bin "
+                    "directory (prepended for this command only), or set I18N_MANAGER_BUNDLE "
+                    "to the bundle executable path."
+                ),
             )
         project_root = self._get_project_root()
         cmd = [bundle_exe, "exec", "i18n-tasks", "add-missing"]
@@ -1378,11 +1450,13 @@ msgstr ""
                 errors="replace",
             )
         except subprocess.TimeoutExpired:
-            return False, "i18n-tasks timed out after 10 minutes."
+            return False, _("i18n-tasks timed out after 10 minutes.")
         except FileNotFoundError:
             return (
                 False,
-                f"Could not execute {bundle_exe!r}. Check I18N_MANAGER_BUNDLE and PATH.",
+                _("Could not execute {0!r}. Check I18N_MANAGER_BUNDLE and PATH.").format(
+                    bundle_exe,
+                ),
             )
         except Exception as e:
             return False, str(e)
@@ -1391,7 +1465,9 @@ msgstr ""
         err = (completed.stderr or "").strip()
         combined = "\n".join(x for x in (out, err) if x)
         if completed.returncode != 0:
-            return False, combined or f"Exit code {completed.returncode}"
+            return False, combined or _("Exit code {0}").format(
+                completed.returncode,
+            )
         return True, combined
 
     def generate_pot_file(self):
@@ -1413,18 +1489,22 @@ msgstr ""
             project_root = self._get_project_root()
             gemfile = os.path.join(project_root, "Gemfile")
             if os.path.isfile(gemfile):
-                logger.info("Syncing locale YAML from i18n-tasks (missing + unused, pattern_router)")
+                logger.info(_("Syncing locale YAML from i18n-tasks (missing + unused, pattern_router)"))
                 result = sync_base_from_missing(project_root)
                 if not result.success:
                     self._last_generate_base_error = result.message
-                    logger.error(f"i18n-tasks missing sync failed: {result.message}")
+                    logger.error(_("i18n-tasks missing sync failed: {0}").format(
+                        result.message,
+                    ))
                     return False
                 if result.message:
                     logger.info(result.message)
                 result_unused = sync_base_from_unused(project_root)
                 if not result_unused.success:
                     self._last_generate_base_error = result_unused.message
-                    logger.error(f"i18n-tasks unused sync failed: {result_unused.message}")
+                    logger.error(_("i18n-tasks unused sync failed: {0}").format(
+                        result_unused.message,
+                    ))
                     return False
                 if result_unused.message:
                     logger.info(result_unused.message)
@@ -1435,7 +1515,9 @@ msgstr ""
             locale_dir = os.path.join(self._directory, self._locale_dir, default_locale)
 
             if self.translations:
-                logger.info(f"Writing base translation structure for locale {default_locale}")
+                logger.info(_("Writing base translation structure for locale {0}").format(
+                    default_locale,
+                ))
                 return self.write_locale_yaml_files(default_locale)
 
             os.makedirs(locale_dir, exist_ok=True)
@@ -1451,12 +1533,16 @@ msgstr ""
                 }
                 with open(application_yml, 'w', encoding='utf-8') as f:
                     yaml.dump(basic_data, f, default_flow_style=False, allow_unicode=True)
-                logger.info(f"Created basic application.yml for locale {default_locale}")
+                logger.info(_("Created basic application.yml for locale {0}").format(
+                    default_locale,
+                ))
 
             return True
 
         except Exception as e:
-            logger.error(f"Error generating base translation structure: {e}", exc_info=True)
+            logger.error(_("Error generating base translation structure: {0}").format(
+                e,
+            ), exc_info=True)
             self._last_generate_base_error = str(e)
             return False
 
@@ -1482,7 +1568,9 @@ msgstr ""
         # Check for auto-detected babel.cfg in project root
         auto_detected_path = os.path.join(project_dir, "babel.cfg")
         if os.path.exists(auto_detected_path):
-            logger.info(f"Found babel.cfg file: {auto_detected_path}")
+            logger.info(_("Found babel.cfg file: {0}").format(
+                auto_detected_path,
+            ))
             return auto_detected_path
             
         # Check for configured path in settings
@@ -1491,7 +1579,9 @@ msgstr ""
                 self._directory, 'babel_cfg_path', ''
             )
             if configured_path and os.path.exists(configured_path):
-                logger.info(f"Using configured babel.cfg file: {configured_path}")
+                logger.info(_("Using configured babel.cfg file: {0}").format(
+                    configured_path,
+                ))
                 return configured_path
                 
         return ""
@@ -1545,11 +1635,14 @@ msgstr ""
                     if not line.startswith('#, '):
                         f.write(line)
             
-            logger.info(f"Successfully generated base.pot file with {method_name}: {len(catalog)} entries")
+            logger.info(_("Successfully generated base.pot file with {0}: {1} entries").format(
+                method_name,
+                len(catalog),
+            ))
             return True
             
         except Exception as e:
-            logger.error(f"Error writing POT file: {e}")
+            logger.error(_("Error writing POT file: {0}").format(e))
             return False
 
     def _generate_pot_file_with_babel(self) -> bool:
@@ -1563,7 +1656,7 @@ msgstr ""
             
             babel_cfg_path = self._get_babel_cfg_path()
             if not babel_cfg_path:
-                logger.error("No babel.cfg file found")
+                logger.error(_("No babel.cfg file found"))
                 return False
                 
             project_dir = self._get_project_root()
@@ -1572,7 +1665,9 @@ msgstr ""
             locale_dir = os.path.join(project_dir, self._locale_dir)
             os.makedirs(locale_dir, exist_ok=True)
             
-            logger.info(f"Generating POT file using Babel config: {babel_cfg_path}")
+            logger.info(_("Generating POT file using Babel config: {0}").format(
+                babel_cfg_path,
+            ))
             
             # Parse babel.cfg file to get method_map
             config = configparser.ConfigParser()
@@ -1595,7 +1690,7 @@ msgstr ""
             
             # If no extractors found, fall back to Python-only
             if not method_map:
-                logger.warning("No extractors found in babel.cfg, falling back to Python-only")
+                logger.warning(_("No extractors found in babel.cfg, falling back to Python-only"))
                 method_map = [('**.py', 'python')]
             
             # Create catalog and extract messages
@@ -1615,7 +1710,7 @@ msgstr ""
             return self._write_pot_file(catalog, "Babel config")
             
         except Exception as e:
-            logger.error(f"Error generating POT file with Babel: {e}")
+            logger.error(_("Error generating POT file with Babel: {0}").format(e))
             return False
 
     def _generate_pot_file_with_default(self) -> bool:
@@ -1631,7 +1726,9 @@ msgstr ""
             locale_dir = os.path.join(project_dir, self._locale_dir)
             os.makedirs(locale_dir, exist_ok=True)
             
-            logger.info(f"Generating POT file in directory: {project_dir}")
+            logger.info(_("Generating POT file in directory: {0}").format(
+                project_dir,
+            ))
             
             # Create catalog and extract messages
             catalog = self._create_catalog()
@@ -1661,7 +1758,7 @@ msgstr ""
             return self._write_pot_file(catalog, "default Ruby method")
                 
         except Exception as e:
-            logger.error(f"Error generating POT file: {e}")
+            logger.error(_("Error generating POT file: {0}").format(e))
             return False
 
     def set_babel_cfg_path(self, babel_cfg_path: str) -> bool:
@@ -1714,7 +1811,7 @@ msgstr ""
         results = {}
         
         # Walk through Ruby files
-        for root, _, files in os.walk(project_dir):
+        for root, _dirs, files in os.walk(project_dir):
             for file in files:
                 if not file.endswith('.rb'):
                     continue
@@ -1746,7 +1843,10 @@ msgstr ""
                         results[rel_path] = strings
                         
                 except Exception as e:
-                    logger.error(f"Error processing file {file_path}: {e}")
+                    logger.error(_("Error processing file {0}: {1}").format(
+                        file_path,
+                        e,
+                    ))
                     
         return results
 
@@ -1783,13 +1883,15 @@ msgstr ""
             
             # Generate new POT file
             if not self.generate_pot_file():
-                logger.error("Failed to generate POT file for comparison")
+                logger.error(_("Failed to generate POT file for comparison"))
                 return True
             
             # Parse the new POT file
             new_results = self.manage_translations()
             if not new_results.action_successful:
-                logger.error(f"Failed to parse newly generated POT file: {new_results.error_message}")
+                logger.error(_("Failed to parse newly generated POT file: {0}").format(
+                    new_results.error_message,
+                ))
                 return True
             
             new_translations = self.translations
@@ -1826,7 +1928,7 @@ msgstr ""
             return False
             
         except Exception as e:
-            logger.error(f"Error checking translation changes: {e}")
+            logger.error(_("Error checking translation changes: {0}").format(e))
             return True  # Assume changed if comparison fails
         finally:
             # Clean up backup file
@@ -1834,7 +1936,10 @@ msgstr ""
                 try:
                     os.remove(backup_pot_path)
                 except Exception as e:
-                    logger.warning(f"Failed to clean up backup file {backup_pot_path}: {e}")
+                    logger.warning(_("Failed to clean up backup file {0}: {1}").format(
+                        backup_pot_path,
+                        e,
+                    ))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

@@ -11,6 +11,7 @@ from ..i18n_manager_base import I18NManagerBase
 from ..translation_manager_results import LocaleStatus, TranslationAction, TranslationManagerResults
 from utils.logging_setup import get_logger
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger("javascript_i18n_manager")
 
@@ -49,9 +50,11 @@ class JavaScriptI18NManager(I18NManagerBase):
         for candidate in candidates:
             if os.path.isdir(candidate):
                 rel = os.path.relpath(candidate, self._directory)
-                logger.info(f"Using JavaScript locale directory: {rel}")
+                logger.info(_("Using JavaScript locale directory: {0}").format(
+                    rel,
+                ))
                 return rel
-        logger.info("No JS locale directory found. Defaulting to src/locales")
+        logger.info(_("No JS locale directory found. Defaulting to src/locales"))
         return os.path.join("src", "locales")
 
     def set_directory(self, directory: str):
@@ -221,7 +224,7 @@ class JavaScriptI18NManager(I18NManagerBase):
         try:
             return json.loads(json_like)
         except json.JSONDecodeError:
-            logger.warning("Could not parse JS translation object literal as JSON-compatible object")
+            logger.warning(_("Could not parse JS translation object literal as JSON-compatible object"))
             return None
 
     def _read_locale_data(self, file_path: str, format_hint: str) -> dict:
@@ -372,7 +375,7 @@ class JavaScriptI18NManager(I18NManagerBase):
             elif action == TranslationAction.GENERATE_POT:
                 if not self.generate_pot_file():
                     results.action_successful = False
-                    results.extend_error_message("Failed to generate JavaScript base locale file")
+                    results.extend_error_message(_("Failed to generate JavaScript base locale file"))
 
             if action == TranslationAction.CHECK_STATUS:
                 self.apply_latest_translation_file_mtime(results)
@@ -380,7 +383,7 @@ class JavaScriptI18NManager(I18NManagerBase):
             results.determine_action_successful()
             return results
         except Exception as exc:
-            logger.error(f"Error in JavaScript manager: {exc}", exc_info=True)
+            logger.error(_("Error in JavaScript manager: {0}").format(exc), exc_info=True)
             results.action_successful = False
             results.error_message = str(exc)
             return results
@@ -409,7 +412,7 @@ class JavaScriptI18NManager(I18NManagerBase):
             )
             return True
         except Exception as exc:
-            logger.error(f"Failed generating JS base file: {exc}", exc_info=True)
+            logger.error(_("Failed generating JS base file: {0}").format(exc), exc_info=True)
             return False
 
     def create_mo_files(self, results: TranslationManagerResults):
@@ -439,11 +442,16 @@ class JavaScriptI18NManager(I18NManagerBase):
                     )
                 self.written_locales.add(locale)
             except Exception as exc:
-                logger.error(f"Failed writing JS translations for {locale}: {exc}", exc_info=True)
+                logger.error(_("Failed writing JS translations for {0}: {1}").format(
+                    locale,
+                    exc,
+                ), exc_info=True)
                 results.failed_locales.append(locale)
 
         if results.failed_locales:
-            results.extend_error_message(f"Failed to write JS locale files for locales: {results.failed_locales}")
+            results.extend_error_message(_("Failed to write JS locale files for locales: {0}").format(
+                results.failed_locales,
+            ))
         else:
             results.po_files_updated = True
             results.updated_locales = sorted(locales_to_write)
@@ -460,7 +468,7 @@ class JavaScriptI18NManager(I18NManagerBase):
         results = {}
         literal_pattern = re.compile(r'["\']([^"\']{3,})["\']')
 
-        for root, _, files in os.walk(project_dir):
+        for root, _dirs, files in os.walk(project_dir):
             for file_name in files:
                 if not file_name.endswith((".js", ".jsx", ".ts", ".tsx")):
                     continue
@@ -489,7 +497,10 @@ class JavaScriptI18NManager(I18NManagerBase):
                     if strings:
                         results[os.path.relpath(file_path, project_dir)] = strings
                 except Exception as exc:
-                    logger.warning(f"Error scanning file {file_path}: {exc}")
+                    logger.warning(_("Error scanning file {0}: {1}").format(
+                        file_path,
+                        exc,
+                    ))
 
         return results
 

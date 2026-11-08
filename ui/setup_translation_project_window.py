@@ -397,7 +397,9 @@ class SetupTranslationProjectWindow(SmartDialog):
                         }
                         with open(application_yml, 'w', encoding='utf-8') as f:
                             yaml.dump(yaml_data, f, default_flow_style=False, allow_unicode=True)
-                        logger.info(f"Created application.yml for locale {locale_code}")
+                        logger.info(_("Created application.yml for locale {0}").format(
+                            locale_code,
+                        ))
             elif self.project_type == ProjectType.JAVA.value:
                 # Java projects: create ResourceBundle properties files in src/main/resources
                 resources_dir = os.path.join(self.project_dir, 'src', 'main', 'resources')
@@ -414,7 +416,10 @@ class SetupTranslationProjectWindow(SmartDialog):
                         with open(file_path, 'w', encoding='utf-8') as f:
                             f.write(f"# {locale_code} translations\n")
                             f.write(f"application.name={self.app_name.text() or 'Application Name'}\n")
-                        logger.info(f"Created {file_name} for locale {locale_code}")
+                        logger.info(_("Created {0} for locale {1}").format(
+                            file_name,
+                            locale_code,
+                        ))
             elif self.project_type == ProjectType.JAVASCRIPT.value:
                 # JavaScript projects: create JSON locale files in src/locales
                 locale_dir = os.path.join(self.project_dir, 'src', 'locales')

@@ -51,9 +51,9 @@ class TranslationProgressDialog(QDialog):
 
     cancelled = pyqtSignal()
 
-    def __init__(self, parent=None, title="Translation Progress", use_llm=False, mode_label: str | None = None):
+    def __init__(self, parent=None, title=None, use_llm=False, mode_label: str | None = None):
         super().__init__(parent)
-        self.setWindowTitle(title)
+        self.setWindowTitle(title or _("Translation Progress"))
         self.setModal(True)
         self.setMinimumWidth(400)
         self.use_llm = use_llm
@@ -71,7 +71,7 @@ class TranslationProgressDialog(QDialog):
         # Method label
         method_text = "LLM" if self.use_llm else "Argos Translate"
         self.method_label = QLabel(
-            _("Translation Method: {method}").format(method=method_text)
+            _("Translation Method: {0}").format(method_text)
         )
         self.method_label.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.method_label)
@@ -92,7 +92,7 @@ class TranslationProgressDialog(QDialog):
 
         # Count label
         self.count_label = QLabel(
-            _("{completed} / {total} translations completed").format(completed=0, total=0)
+            _("{0} / {1} translations completed").format(0, 0)
         )
         layout.addWidget(self.count_label)
 
@@ -133,8 +133,9 @@ class TranslationProgressDialog(QDialog):
             self.progress_bar.setValue(percentage)
 
         self.count_label.setText(
-            _("{completed} / {total} translations completed").format(
-                completed=completed, total=total
+            _("{0} / {1} translations completed").format(
+                completed,
+                total,
             )
         )
 
@@ -147,11 +148,11 @@ class TranslationProgressDialog(QDialog):
             self.eta_label.setText(_("Estimating time remaining…"))
         else:
             self.eta_label.setText(
-                _("~{eta} remaining").format(eta=self._format_eta(eta_secs))
+                _("~{0} remaining").format(self._format_eta(eta_secs))
             )
 
         if current_item:
-            self.current_label.setText(_("Translating: {item}").format(item=current_item))
+            self.current_label.setText(_("Translating: {0}").format(current_item))
         elif completed >= total:
             self.current_label.setText(_("Finished"))
         elif completed > 0:
@@ -175,12 +176,12 @@ class TranslationProgressDialog(QDialog):
     def _format_eta(secs: float) -> str:
         s = int(secs)
         if s < 60:
-            return _("{s} sec").format(s=s)
+            return _("{0} sec").format(s)
         m, s = divmod(s, 60)
         if m < 60:
-            return _("{m} min {s} sec").format(m=m, s=f"{s:02d}")
+            return _("{0} min {1} sec").format(m, f"{s:02d}")
         h, m = divmod(m, 60)
-        return _("{h} hr {m} min").format(h=h, m=f"{m:02d}")
+        return _("{0} hr {1} min").format(h, f"{m:02d}")
 
     def on_cancel(self):
         """Handle cancel button click."""

@@ -5,6 +5,7 @@ from typing import Optional
 from utils.globals import ProjectType
 from utils.logging_setup import get_logger
 from utils.utils import Utils
+from utils.translations import _
 
 logger = get_logger("project_detector")
 
@@ -22,30 +23,42 @@ class ProjectDetector:
             Optional[ProjectType]: The detected project type, or None if unknown
         """
         if not Utils.exists_with_retry(project_path):
-            logger.warning(f"Project path does not exist: {project_path}")
+            logger.warning(_("Project path does not exist: {0}").format(
+                project_path,
+            ))
             return None
             
         # Check for Python project indicators
         if ProjectDetector._is_python_project(project_path):
-            logger.info(f"Detected Python project: {project_path}")
+            logger.info(_("Detected Python project: {0}").format(
+                project_path,
+            ))
             return ProjectType.PYTHON
             
         # Check for Ruby project indicators
         if ProjectDetector._is_ruby_project(project_path):
-            logger.info(f"Detected Ruby project: {project_path}")
+            logger.info(_("Detected Ruby project: {0}").format(
+                project_path,
+            ))
             return ProjectType.RUBY
 
         # Check for Java project indicators
         if ProjectDetector._is_java_project(project_path):
-            logger.info(f"Detected Java project: {project_path}")
+            logger.info(_("Detected Java project: {0}").format(
+                project_path,
+            ))
             return ProjectType.JAVA
 
         # Check for JavaScript project indicators
         if ProjectDetector._is_javascript_project(project_path):
-            logger.info(f"Detected JavaScript project: {project_path}")
+            logger.info(_("Detected JavaScript project: {0}").format(
+                project_path,
+            ))
             return ProjectType.JAVASCRIPT
             
-        logger.warning(f"Could not determine project type for: {project_path}")
+        logger.warning(_("Could not determine project type for: {0}").format(
+            project_path,
+        ))
         return None
     
     @staticmethod

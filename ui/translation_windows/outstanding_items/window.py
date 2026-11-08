@@ -39,12 +39,12 @@ def _format_eta_seconds(secs: float) -> str:
     """Human-readable "~N remaining" text for the inline batch-translate progress strip."""
     s = int(secs)
     if s < 60:
-        return _("{s} sec").format(s=s)
+        return _("{0} sec").format(s)
     m, s = divmod(s, 60)
     if m < 60:
-        return _("{m} min {s} sec").format(m=m, s=f"{s:02d}")
+        return _("{0} min {1} sec").format(m, f"{s:02d}")
     h, m = divmod(m, 60)
-    return _("{h} hr {m} min").format(h=h, m=f"{m:02d}")
+    return _("{0} hr {1} min").format(h, f"{m:02d}")
 
 
 class MultilineItemDelegate(QStyledItemDelegate):
@@ -353,7 +353,10 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
         keys_to_delete = self._prefill.outstanding_duplicate_groups.get(key, [key])
         if len(keys_to_delete) > 1:
-            key_display = f"{key_display} (+{len(keys_to_delete) - 1} duplicate keys)"
+            key_display = _("{0} (+{1} duplicate keys)").format(
+                key_display,
+                len(keys_to_delete) - 1,
+            )
 
         if not self.confirm_delete_translation_group(key_display):
             return
@@ -531,9 +534,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             translation_queue = list(row_entries)
             method_name = _("LLM (all locales per key)")
             confirm_note = _(
-                "\n\nThis will make {count} LLM request(s), one per key covering all its "
-                "missing locales at once, using model \"{model}\"."
-            ).format(count=len(row_entries), model=self.translation_service.llm_multi.model_name)
+                "\n\nThis will make {0} LLM request(s), one per key covering all its "
+                "missing locales at once, using model \"{1}\"."
+            ).format(len(row_entries), self.translation_service.llm_multi.model_name)
         else:
             translation_queue = [
                 (key, col, locale, source_text)
@@ -544,18 +547,18 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             confirm_note = ""
             if use_llm:
                 confirm_note = _(
-                    "\n\nThis will make one LLM request per missing locale, using model \"{model}\"."
-                ).format(model=self.translation_service.llm.model_name)
+                    "\n\nThis will make one LLM request per missing locale, using model \"{0}\"."
+                ).format(self.translation_service.llm.model_name)
 
         # Show confirmation
         reply = QMessageBox.question(
             self,
             _("Confirm Translation"),
-            _("This will translate {count} missing items using {method}.\n\n"
+            _("This will translate {0} missing items using {1}.\n\n"
               "LLM translations are higher quality but slower.\n"
               "Argos translations are faster but may be less accurate."
-              "{confirm_note}\n\n"
-              "Continue?").format(count=total_missing, method=method_name, confirm_note=confirm_note),
+              "{2}\n\n"
+              "Continue?").format(total_missing, method_name, confirm_note),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
 
@@ -569,19 +572,19 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
         mode_label = None
         if use_llm and mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
-            mode_label = _("Mode: all locales per key (model: {model})").format(
-                model=self.translation_service.llm_multi.model_name
+            mode_label = _("Mode: all locales per key (model: {0})").format(
+                self.translation_service.llm_multi.model_name,
             )
         elif use_llm:
-            mode_label = _("Mode: one locale at a time (model: {model})").format(
-                model=self.translation_service.llm.model_name
+            mode_label = _("Mode: one locale at a time (model: {0})").format(
+                self.translation_service.llm.model_name,
             )
 
         # Reset and show the inline progress strip for this batch.
         self._batch_eta = ETATracker()
         self._batch_error_label.hide()
-        method_text = _("Translation Method: {method}").format(
-            method="LLM" if use_llm else "Argos Translate"
+        method_text = _("Translation Method: {0}").format(
+            "LLM" if use_llm else "Argos Translate",
         )
         self._batch_mode_label.setText(
             f"{method_text}\n{mode_label}" if mode_label else method_text
@@ -632,11 +635,12 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         remaining = total - completed
         eta_secs = self._batch_eta.eta_seconds(remaining)
 
-        count_text = _("{completed} / {total} translations completed").format(
-            completed=completed, total=total
+        count_text = _("{0} / {1} translations completed").format(
+            completed,
+            total,
         )
         if current_item:
-            detail_text = _("Translating: {item}").format(item=current_item)
+            detail_text = _("Translating: {0}").format(current_item)
         elif completed >= total:
             detail_text = _("Finished")
         elif completed > 0:
@@ -649,7 +653,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             if eta_secs is None:
                 eta_text = _("Estimating time remaining…")
             else:
-                eta_text = _("~{eta} remaining").format(eta=_format_eta_seconds(eta_secs))
+                eta_text = _("~{0} remaining").format(_format_eta_seconds(eta_secs))
 
         status_parts = [count_text, detail_text]
         if eta_text:
@@ -695,9 +699,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
     def _on_translation_error(self, error_msg):
         """Handle translation errors."""
-        logger.error(f"Translation error: {error_msg}")
+        logger.error(_("Translation error: {0}").format(error_msg))
         QMessageBox.warning(self, _("Translation Error"),
-                          _("An error occurred during translation:\n{error}").format(error=error_msg))
+                          _("An error occurred during translation:\n{0}").format(error_msg))
 
     def _on_translation_batch_stopped_error(self, message):
         """Handle the batch stopping early because of a provider error that won't resolve by
@@ -708,12 +712,14 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         _on_translation_finished) - rather than popping a separate dialog, since the progress
         strip above it already shows how many items completed before the stop.
         """
-        logger.warning(f"Translation batch stopped early: {message}")
+        logger.warning(_("Translation batch stopped early: {0}").format(
+            message,
+        ))
         self._batch_error_label.setText(
             _(
-                "Translation stopped early: {message}\n\n"
+                "Translation stopped early: {0}\n\n"
                 "Items completed before this happened (shown above) were kept."
-            ).format(message=message)
+            ).format(message)
         )
         self._batch_error_label.show()
 
@@ -788,7 +794,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
         # Set up columns (first column is msgid, then one for each non-default locale)
         self.table.setColumnCount(len(display_locales) + 1)
-        headers = ["Translation Key"] + display_locales
+        headers = [_("Translation Key")] + display_locales
         self.table.setHorizontalHeaderLabels(headers)
 
         # Set dynamic column widths based on number of locales
@@ -907,9 +913,12 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     QMessageBox.information(
                         self,
                         _("All Translations Resolved"),
-                        f"All outstanding translation(s) were automatically filled from existing translations with matching default values.\n\n"
-                        f"Resolved {resolved_count} outstanding translation key(s). No outstanding translations remain.\n\n"
-                        f"Queued {queued_prefill_updates} pre-filled locale update(s) for save.",
+                        _("All outstanding translation(s) were automatically filled from existing translations with matching default values.\n\n"
+                          "Resolved {0} outstanding translation key(s). No outstanding translations remain.\n\n"
+                          "Queued {1} pre-filled locale update(s) for save.").format(
+                            resolved_count,
+                            queued_prefill_updates,
+                        ),
                         QMessageBox.StandardButton.Ok
                     )
                     # Return False to indicate no items to display
@@ -938,8 +947,13 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             if key in self._prefill.outstanding_duplicate_groups:
                 matched_keys = self._prefill.outstanding_duplicate_groups[key]
                 if len(matched_keys) > 1:
-                    msgid_item.setText(f"{display_text} ({len(matched_keys)} duplicates)")
-                    msgid_item.setToolTip(f"This translation represents {len(matched_keys)} keys with the same default value:\n" +
+                    msgid_item.setText(_("{0} ({1} duplicates)").format(
+                        display_text,
+                        len(matched_keys),
+                    ))
+                    msgid_item.setToolTip(_("This translation represents {0} keys with the same default value:").format(
+                                            len(matched_keys),
+                                        ) + "\n" +
                                         "\n".join(f"  • {m}" for m in matched_keys))
 
             self.table.setItem(row, 0, msgid_item)
@@ -1005,8 +1019,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     self,
                     _("Save includes hidden duplicate-prefill updates"),
                     _(
-                        "This save will also persist {count} pre-filled duplicate update(s), including keys that may not be visible in the current table.\n\nContinue?"
-                    ).format(count=pending_prefill_count),
+                        "This save will also persist {0} pre-filled duplicate update(s), including keys that may not be visible in the current table.\n\nContinue?"
+                    ).format(pending_prefill_count),
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.Yes,
                 )
@@ -1095,8 +1109,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 self.close()
 
         except Exception as e:
-            logger.error(f"Error during save changes: {e}")
-            QMessageBox.critical(self, "Error", f"Failed to save changes: {e}")
+            logger.error(_("Error during save changes: {0}").format(e))
+            QMessageBox.critical(self, _("Error"), _("Failed to save changes: {0}").format(e))
 
     def update_table_display(self):
         """Update the table display based on current Unicode display mode."""

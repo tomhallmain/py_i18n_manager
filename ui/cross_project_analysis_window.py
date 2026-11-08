@@ -56,7 +56,7 @@ class AnalysisWorker(QThread):
             self.analysis_complete.emit(analyses)
             
         except Exception as e:
-            logger.error(f"Error in analysis worker: {e}")
+            logger.error(_("Error in analysis worker: {0}").format(e))
             import traceback
             logger.error(f"Traceback: {traceback.format_exc()}")
             self.error.emit(str(e))
@@ -237,7 +237,10 @@ class CrossProjectAnalysisWindow(SmartDialog):
                     self.locale_list.addItem(item)
                     
         except Exception as e:
-            logger.error(f"Error loading locales for project {project_path}: {e}")
+            logger.error(_("Error loading locales for project {0}: {1}").format(
+                project_path,
+                e,
+            ))
             
     def on_all_locales_toggled(self, checked: bool):
         """Handle all locales checkbox toggle."""
@@ -382,10 +385,11 @@ class CrossProjectAnalysisWindow(SmartDialog):
             item_text = f"[{source_project}] {msgid_display}"
             
             # Add counts to the display
-            counts_text = f" (filled: {group.filled_locales_count}, fillable: {group.fillable_locales_count}"
+            counts_text = " (" + _("filled: {0}").format(group.filled_locales_count)
+            counts_text += ", " + _("fillable: {0}").format(group.fillable_locales_count)
             if group.unfillable_locales_count > 0:
-                counts_text += f", unfillable: {group.unfillable_locales_count}"
-            counts_text += f", total: {group.total_target_locales})"
+                counts_text += ", " + _("unfillable: {0}").format(group.unfillable_locales_count)
+            counts_text += ", " + _("total: {0}").format(group.total_target_locales) + ")"
             
             item_text += counts_text
                 
@@ -393,22 +397,22 @@ class CrossProjectAnalysisWindow(SmartDialog):
             item.setData(Qt.ItemDataRole.UserRole, group)
             
             # Add tooltip with full details
-            tooltip = f"Source Project: {source_project}\n"
-            tooltip += f"Target Key: {group.target_key}\n"
-            tooltip += f"Filled Locales: {group.filled_locales_count}\n"
-            tooltip += f"Fillable Locales: {group.fillable_locales_count}\n"
+            tooltip = _("Source Project: {0}").format(source_project) + "\n"
+            tooltip += _("Target Key: {0}").format(group.target_key) + "\n"
+            tooltip += _("Filled Locales: {0}").format(group.filled_locales_count) + "\n"
+            tooltip += _("Fillable Locales: {0}").format(group.fillable_locales_count) + "\n"
             if group.unfillable_locales_count > 0:
-                tooltip += f"Unfillable Locales: {group.unfillable_locales_count}\n"
-            tooltip += f"Total Target Locales: {group.total_target_locales}\n"
-            tooltip += f"Match Rate: {group.match_rate:.1f}%"
+                tooltip += _("Unfillable Locales: {0}").format(group.unfillable_locales_count) + "\n"
+            tooltip += _("Total Target Locales: {0}").format(group.total_target_locales) + "\n"
+            tooltip += _("Match Rate: {0:.1f}%").format(group.match_rate)
             count = 0
             for match in group.matches:
                 count += 1
                 if count > 5:
                     tooltip += "\n" + _("... etc.")
                     break
-                tooltip += f"\n  Match {count}: {match.source_key}"
-                tooltip += f"\n    Source Translation: {match.source_translation}"
+                tooltip += "\n  " + _("Match {0}: {1}").format(count, match.source_key)
+                tooltip += "\n    " + _("Source Translation: {0}").format(match.source_translation)
             item.setToolTip(tooltip)
             
             self.matches_list.addItem(item)
@@ -553,7 +557,7 @@ class CrossProjectAnalysisWindow(SmartDialog):
                     QMessageBox.warning(self, _("Warning"), _("No missing translations were applied."))
                 
         except Exception as e:
-            logger.error(f"Error applying matches: {e}")
+            logger.error(_("Error applying matches: {0}").format(e))
             QMessageBox.critical(self, _("Error"), _("Failed to apply translations: {}").format(str(e)))
             
     def closeEvent(self, event):

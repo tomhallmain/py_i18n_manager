@@ -266,7 +266,7 @@ class MainWindow(SmartMainWindow):
 
             # Clear previous status
             self.status_text.clear()
-            self.status_text.append(_("Loading project: {path}").format(path=last_project))
+            self.status_text.append(_("Loading project: {0}").format(last_project))
             self._status_log_from_project_load = True
 
             # Run status check
@@ -299,11 +299,16 @@ class MainWindow(SmartMainWindow):
             detected_type = ProjectDetector.detect_project_type(directory)
             if detected_type:
                 self.settings_manager.save_project_type(directory, detected_type.value)
-                logger.info(f"Detected and saved project type: {detected_type.value} for {directory}")
+                logger.info(_("Detected and saved project type: {0} for {1}").format(
+                    detected_type.value,
+                    directory,
+                ))
             else:
                 # Default to Python if detection fails
                 self.settings_manager.save_project_type(directory, "python")
-                logger.warning(f"Could not detect project type for {directory}, defaulting to Python")
+                logger.warning(_("Could not detect project type for {0}, defaulting to Python").format(
+                    directory,
+                ))
         
         # Update project type display
         self.update_project_type_display()
@@ -316,7 +321,7 @@ class MainWindow(SmartMainWindow):
 
         # Clear previous status
         self.status_text.clear()
-        self.status_text.append(_("Loading project: {path}").format(path=directory))
+        self.status_text.append(_("Loading project: {0}").format(directory))
         self._status_log_from_project_load = True
 
         # Update i18n_manager with new directory if it exists
@@ -431,7 +436,7 @@ class MainWindow(SmartMainWindow):
             action (TranslationAction): The action to perform. Defaults to CHECK_STATUS.
         """
         if not self.current_project:
-            logger.warning("No project selected, cannot run translation task")
+            logger.warning(_("No project selected, cannot run translation task"))
             QMessageBox.warning(self, _("Error"), _("Please select a project first"))
             return
 
@@ -474,12 +479,14 @@ class MainWindow(SmartMainWindow):
             self.pending_updates.clear()
 
             if not results.action_successful:
-                logger.warning(f"Translation task completed with errors: {results.error_message}")
+                logger.warning(_("Translation task completed with errors: {0}").format(
+                    results.error_message,
+                ))
                 QMessageBox.warning(
                     self,
                     _("Warning"),
-                    _("Task completed with warnings or errors:\n\n{details}").format(
-                        details=results.error_message
+                    _("Task completed with warnings or errors:\n\n{0}").format(
+                        results.error_message,
                     ),
                 )
 
@@ -526,8 +533,9 @@ class MainWindow(SmartMainWindow):
         if self._status_log_from_project_load:
             self.status_text.append("\n" + _("Project loaded successfully!"))
             self.status_text.append(
-                _("Found {translation_count} translations in {locale_count} locales.").format(
-                    translation_count=len(translations), locale_count=len(locales)
+                _("Found {0} translations in {1} locales.").format(
+                    len(translations),
+                    len(locales),
                 )
             )
 
@@ -811,8 +819,8 @@ class MainWindow(SmartMainWindow):
             # Use project-specific default locale if available, otherwise fall back to global
             default_locale = self.settings_manager.get_project_default_locale(self.current_project)
             if default_locale in self.locales:
-                self.status_text.append("\n" + _("Writing translation file for default locale ({locale})...").format(
-                    locale=default_locale
+                self.status_text.append("\n" + _("Writing translation file for default locale ({0})...").format(
+                    default_locale,
                 ))
                 if self.i18n_manager.write_locale_po_file(default_locale):
                     self.status_text.append(_("Default locale translation file written successfully!"))
@@ -820,22 +828,24 @@ class MainWindow(SmartMainWindow):
                     QMessageBox.warning(
                         self,
                         _("Error"),
-                        _("Failed to write translation file for default locale ({locale})").format(
-                            locale=default_locale
+                        _("Failed to write translation file for default locale ({0})").format(
+                            default_locale,
                         ),
                     )
             else:
                 QMessageBox.warning(
                     self,
                     _("Error"),
-                    _("Default locale ({locale}) not found in project").format(locale=default_locale),
+                    _("Default locale ({0}) not found in project").format(default_locale),
                 )
         except Exception as e:
-            logger.error(f"Failed to write default locale translation file: {e}")
+            logger.error(_("Failed to write default locale translation file: {0}").format(
+                e,
+            ))
             QMessageBox.critical(
                 self,
                 _("Error"),
-                _("Failed to write default locale translation file: {error}").format(error=e),
+                _("Failed to write default locale translation file: {0}").format(e),
             )
 
     def generate_base_file(self):
@@ -884,16 +894,16 @@ class MainWindow(SmartMainWindow):
 
             self.status_text.append("\n" + _("Potential untranslated strings found:"))
             for file_path, strings in results.items():
-                self.status_text.append("\n" + _("In {file_path}:").format(file_path=file_path))
+                self.status_text.append("\n" + _("In {0}:").format(file_path))
                 for string in strings:
                     self.status_text.append(f"  • {string}")
 
         except Exception as e:
-            logger.error(f"Error finding untranslated strings: {e}")
+            logger.error(_("Error finding untranslated strings: {0}").format(e))
             QMessageBox.critical(
                 self,
                 _("Error"),
-                _("Error finding untranslated strings: {error}").format(error=e),
+                _("Error finding untranslated strings: {0}").format(e),
             )
 
     def needs_project_setup(self, results: Optional[TranslationManagerResults] = None):
@@ -983,9 +993,9 @@ class MainWindow(SmartMainWindow):
 def main():
     logger.info(describe())
     try:
-        logger.info(f"Fault log: {enable_fault_log()}")
+        logger.info(_("Fault log: {0}").format(enable_fault_log()))
     except OSError as e:
-        logger.error(f"Could not open the fault log: {e}")
+        logger.error(_("Could not open the fault log: {0}").format(e))
     # Before the QApplication, so no Qt message goes to Qt's default handler.
     install_qt_message_handler()
     if "--smoke-test" in sys.argv[1:]:
@@ -996,7 +1006,9 @@ def main():
         app.setWindowIcon(QIcon(_icon_path))
     AppStyle.sync_theme_from_application(app)
     window = MainWindow()
-    logger.info(f"Application started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    logger.info(_("Application started at {0}").format(
+        datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+    ))
     window.show()
     # Not in the smoke test: it exits within seconds, which would cut a folder
     # removal short.

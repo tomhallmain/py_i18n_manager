@@ -93,21 +93,21 @@ class PythonI18NManager(I18NManagerBase):
         
         # Check if both directories exist
         if os.path.isdir(locale_dir) and os.path.isdir(locales_dir):
-            logger.warning("Both 'locale' and 'locales' directories exist. Using 'locale' by default.")
+            logger.warning(_("Both 'locale' and 'locales' directories exist. Using 'locale' by default."))
             return "locale"
         
         # Check if locale directory exists
         if os.path.isdir(locale_dir):
-            logger.info("Using 'locale' directory structure")
+            logger.info(_("Using 'locale' directory structure"))
             return "locale"
         
         # Check if locales directory exists
         if os.path.isdir(locales_dir):
-            logger.info("Using 'locales' directory structure")
+            logger.info(_("Using 'locales' directory structure"))
             return "locales"
         
         # If neither exists, default to 'locale'
-        logger.info("No locale directory found. Defaulting to 'locale' directory structure")
+        logger.info(_("No locale directory found. Defaulting to 'locale' directory structure"))
         return "locale"
 
     def set_directory(self, directory):
@@ -140,7 +140,9 @@ class PythonI18NManager(I18NManagerBase):
             else:
                 results.failed_locales.append(locale)
         if results.failed_locales:
-            results.extend_error_message(f"Failed to create MO files for locales: {results.failed_locales}")
+            results.extend_error_message(_("Failed to create MO files for locales: {0}").format(
+                results.failed_locales,
+            ))
 
     def _create_mo_file(self, locale: str):
         """Create a MO file from a PO file using polib.
@@ -160,15 +162,19 @@ class PythonI18NManager(I18NManagerBase):
             po = polib.pofile(po_file, encoding='utf-8')
             po.save_as_mofile(mo_file)
             
-            logger.info(f"Created mo for locale {locale}")
+            logger.info(_("Created mo for locale {0}").format(locale))
             # print() reaches the status pane when this runs inside a TranslationWorker task.
-            print(_("Created mo for locale {locale}").format(locale=locale))
+            print(_("Created mo for locale {0}").format(locale))
             return True
 
         except Exception as e:
-            logger.error(f"Error while creating mo file for locale {locale}: {e}")
-            print(_("Error while creating mo file for locale {locale}: {error}").format(
-                locale=locale, error=e
+            logger.error(_("Error while creating mo file for locale {0}: {1}").format(
+                locale,
+                e,
+            ))
+            print(_("Error while creating mo file for locale {0}: {1}").format(
+                locale,
+                e,
             ))
             return False
 
@@ -227,7 +233,7 @@ class PythonI18NManager(I18NManagerBase):
             elif action == TranslationAction.GENERATE_POT:
                 if not self.generate_pot_file():
                     results.action_successful = False
-                    results.extend_error_message("Failed to generate POT file")
+                    results.extend_error_message(_("Failed to generate POT file"))
 
             if action == TranslationAction.CHECK_STATUS:
                 self.apply_latest_translation_file_mtime(results)
@@ -271,14 +277,16 @@ class PythonI18NManager(I18NManagerBase):
             if os.path.isdir(locale_dir):
                 POT_files = glob.glob(os.path.join(locale_dir, "*.pot"))
             if len(POT_files) != 1:
-                raise Exception("Invalid number of POT files found: " + str(len(POT_files)))
+                raise Exception(_("Invalid number of POT files found: ") + str(len(POT_files)))
         base_name = os.path.splitext(os.path.basename(POT_files[0]))[0]
         search_dir = os.path.dirname(POT_files[0])  # Use the directory where POT was found
         PO_files = glob.glob(os.path.join(search_dir, "**/*.po"), recursive=True)
         i = 0
         while i < len(PO_files):
             if os.path.splitext(os.path.basename(PO_files[i]))[0] != base_name:
-                logger.warning(f"Invalid PO file found in directory: {os.path.basename(PO_files[i])}")
+                logger.warning(_("Invalid PO file found in directory: {0}").format(
+                    os.path.basename(PO_files[i]),
+                ))
                 PO_files.remove(PO_files[i])
             else:
                 i += 1
@@ -388,9 +396,12 @@ class PythonI18NManager(I18NManagerBase):
     def write_new_files(self, PO_files):
         for PO in PO_files:
             locale = self._get_po_locale(PO)
-            logger.info(f"Writing new file {locale} to {PO}")
+            logger.info(_("Writing new file {0} to {1}").format(
+                locale,
+                PO,
+            ))
             # print() reaches the status pane when this runs inside a TranslationWorker task.
-            print(_("Writing new file {locale} to {path}").format(locale=locale, path=PO))
+            print(_("Writing new file {0} to {1}").format(locale, PO))
             self.write_po_file(PO, locale)
 
     def write_po_files(self, modified_locales: set[str], results: TranslationManagerResults):
@@ -411,7 +422,9 @@ class PythonI18NManager(I18NManagerBase):
                     results.failed_locales.append(locale)
                     
         if results.failed_locales:
-            results.extend_error_message(f"Failed to write PO files for locales: {results.failed_locales}")
+            results.extend_error_message(_("Failed to write PO files for locales: {0}").format(
+                results.failed_locales,
+            ))
             
         # Set flag if any PO files were successfully updated
         if successful_updates:
@@ -493,9 +506,11 @@ class PythonI18NManager(I18NManagerBase):
                 po.save(po_file)
                 logger.debug("Successfully saved PO file")
             except Exception as e:
-                logger.error(f"Error saving PO file: {e}")
-                logger.error(f"File path: {po_file}")
-                logger.error(f"Number of entries: {translation_count}")
+                logger.error(_("Error saving PO file: {0}").format(e))
+                logger.error(_("File path: {0}").format(po_file))
+                logger.error(_("Number of entries: {0}").format(
+                    translation_count,
+                ))
                 raise
             
             logger.debug(f"Wrote {translation_count} translations to PO file")
@@ -508,7 +523,10 @@ class PythonI18NManager(I18NManagerBase):
                 self._purge_stale_translations()
                 
         except Exception as e:
-            logger.error(f"Failed to write PO file for locale {locale}: {e}")
+            logger.error(_("Failed to write PO file for locale {0}: {1}").format(
+                locale,
+                e,
+            ))
             raise
 
     def _purge_stale_translations(self):
@@ -552,13 +570,19 @@ msgstr ""
         try:
             po_file = self.get_po_file_path(locale)
             if not os.path.exists(po_file):
-                logger.warning(f"PO file not found for locale {locale}: {po_file}")
+                logger.warning(_("PO file not found for locale {0}: {1}").format(
+                    locale,
+                    po_file,
+                ))
                 return False
                 
             self.write_po_file(po_file, locale)
             return True
         except Exception as e:
-            logger.error(f"Error writing PO file for locale {locale}: {e}")
+            logger.error(_("Error writing PO file for locale {0}: {1}").format(
+                locale,
+                e,
+            ))
             return False
 
     def generate_pot_file(self):
@@ -575,7 +599,7 @@ msgstr ""
             else:
                 return self._generate_pot_file_with_default()
         except Exception as e:
-            logger.error(f"Error generating POT file: {e}")
+            logger.error(_("Error generating POT file: {0}").format(e))
             return False
 
     def _get_project_root(self) -> str:
@@ -600,7 +624,9 @@ msgstr ""
         # Check for auto-detected babel.cfg in project root
         auto_detected_path = os.path.join(project_dir, "babel.cfg")
         if os.path.exists(auto_detected_path):
-            logger.info(f"Found babel.cfg file: {auto_detected_path}")
+            logger.info(_("Found babel.cfg file: {0}").format(
+                auto_detected_path,
+            ))
             return auto_detected_path
             
         # Check for configured path in settings
@@ -609,7 +635,9 @@ msgstr ""
                 self._directory, 'babel_cfg_path', ''
             )
             if configured_path and os.path.exists(configured_path):
-                logger.info(f"Using configured babel.cfg file: {configured_path}")
+                logger.info(_("Using configured babel.cfg file: {0}").format(
+                    configured_path,
+                ))
                 return configured_path
                 
         return ""
@@ -658,11 +686,14 @@ msgstr ""
                     if not line.startswith('#, '):
                         f.write(line)
             
-            logger.info(f"Successfully generated base.pot file with {method_name}: {len(catalog)} entries")
+            logger.info(_("Successfully generated base.pot file with {0}: {1} entries").format(
+                method_name,
+                len(catalog),
+            ))
             return True
             
         except Exception as e:
-            logger.error(f"Error writing POT file: {e}")
+            logger.error(_("Error writing POT file: {0}").format(e))
             return False
 
     def _generate_pot_file_with_babel(self) -> bool:
@@ -676,7 +707,7 @@ msgstr ""
             
             babel_cfg_path = self._get_babel_cfg_path()
             if not babel_cfg_path:
-                logger.error("No babel.cfg file found")
+                logger.error(_("No babel.cfg file found"))
                 return False
                 
             project_dir = self._get_project_root()
@@ -685,7 +716,9 @@ msgstr ""
             locale_dir = os.path.join(project_dir, self._locale_dir)
             os.makedirs(locale_dir, exist_ok=True)
             
-            logger.info(f"Generating POT file using Babel config: {babel_cfg_path}")
+            logger.info(_("Generating POT file using Babel config: {0}").format(
+                babel_cfg_path,
+            ))
             
             # Parse babel.cfg file to get method_map
             config = configparser.ConfigParser()
@@ -708,7 +741,7 @@ msgstr ""
             
             # If no extractors found, fall back to Python-only
             if not method_map:
-                logger.warning("No extractors found in babel.cfg, falling back to Python-only")
+                logger.warning(_("No extractors found in babel.cfg, falling back to Python-only"))
                 method_map = [('**.py', 'python')]
             
             # Create catalog and extract messages
@@ -730,7 +763,7 @@ msgstr ""
             return self._write_pot_file(catalog, "Babel config")
             
         except Exception as e:
-            logger.error(f"Error generating POT file with Babel: {e}")
+            logger.error(_("Error generating POT file with Babel: {0}").format(e))
             return False
 
     def _generate_pot_file_with_default(self) -> bool:
@@ -778,7 +811,7 @@ msgstr ""
             return self._write_pot_file(catalog, "default method")
                 
         except Exception as e:
-            logger.error(f"Error generating POT file: {e}")
+            logger.error(_("Error generating POT file: {0}").format(e))
             return False
 
     def set_babel_cfg_path(self, babel_cfg_path: str) -> bool:
@@ -826,7 +859,7 @@ msgstr ""
         combined_pattern = '|'.join(ui_patterns)
         results = {}
 
-        for root, _, files in os.walk(project_dir):
+        for root, _dirs, files in os.walk(project_dir):
             for file in files:
                 if not file.endswith('.py'):
                     continue
@@ -848,7 +881,10 @@ msgstr ""
                         results[os.path.relpath(file_path, project_dir)] = strings
 
                 except Exception as e:
-                    logger.error(f"Error processing file {file_path}: {e}")
+                    logger.error(_("Error processing file {0}: {1}").format(
+                        file_path,
+                        e,
+                    ))
 
         return results
 
@@ -885,13 +921,15 @@ msgstr ""
             
             # Generate new POT file
             if not self.generate_pot_file():
-                logger.error("Failed to generate POT file for comparison")
+                logger.error(_("Failed to generate POT file for comparison"))
                 return True
             
             # Parse the new POT file
             new_results = self.manage_translations()
             if not new_results.action_successful:
-                logger.error(f"Failed to parse newly generated POT file: {new_results.error_message}")
+                logger.error(_("Failed to parse newly generated POT file: {0}").format(
+                    new_results.error_message,
+                ))
                 return True
             
             new_translations = self.translations
@@ -928,7 +966,7 @@ msgstr ""
             return False
             
         except Exception as e:
-            logger.error(f"Error checking translation changes: {e}")
+            logger.error(_("Error checking translation changes: {0}").format(e))
             return True  # Assume changed if comparison fails
         finally:
             # Clean up backup file
@@ -936,7 +974,10 @@ msgstr ""
                 try:
                     os.remove(backup_pot_path)
                 except Exception as e:
-                    logger.warning(f"Failed to clean up backup file {backup_pot_path}: {e}")
+                    logger.warning(_("Failed to clean up backup file {0}: {1}").format(
+                        backup_pot_path,
+                        e,
+                    ))
 
     def _find_python_i18n_tool(self, tool_name: str) -> str:
         """Find a valid Python i18n tool script.
@@ -964,7 +1005,9 @@ msgstr ""
                 logger.debug(f"Failed to access {tool_name} at {tool_path}: {e}")
                 continue
                 
-        logger.error(f"Could not find {tool_name} installation")
+        logger.error(_("Could not find {0} installation").format(
+            tool_name,
+        ))
         return ""
 
 if __name__ == "__main__":

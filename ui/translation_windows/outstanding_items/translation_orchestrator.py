@@ -19,6 +19,7 @@ from PyQt6.QtCore import QObject, QThread, Qt, pyqtSignal
 from lib.llm import LLMBatchStoppingException
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
+from utils.translations import _
 
 logger = get_logger(__name__)
 
@@ -105,7 +106,9 @@ class TranslationWorker(QObject):
                 except LLMBatchStoppingException as e:
                     # Stop the batch rather than hammering a blocked endpoint through the rest of
                     # the queue. Items already applied via translation_completed are kept.
-                    logger.warning(f"Stopping translation batch: {e}")
+                    logger.warning(_("Stopping translation batch: {0}").format(
+                        e,
+                    ))
                     self.batch_stopped_error.emit(str(e))
                     break
 
@@ -141,14 +144,18 @@ class TranslationWorker(QObject):
         except LLMBatchStoppingException:
             raise
         except Exception as e:
-            logger.error(f"Translation failed for {key} to {locale}: {e}")
+            logger.error(_("Translation failed for {0} to {1}: {2}").format(
+                key,
+                locale,
+                e,
+            ))
 
         self.completed += 1
 
     def _run_multi_locale_item(self):
         """Translate every missing locale for one key with a single LLM request."""
         key, source_text, locale_cols = self.queue.pop(0)
-        locales = [locale for _, locale in locale_cols]
+        locales = [locale for _col, locale in locale_cols]
 
         self.progress_updated.emit(
             self.completed, self.total, f"{_display_key(key)} -> {', '.join(locales)}"
@@ -183,7 +190,10 @@ class TranslationWorker(QObject):
         except LLMBatchStoppingException:
             raise
         except Exception as e:
-            logger.error(f"Multi-locale translation failed for {key}: {e}")
+            logger.error(_("Multi-locale translation failed for {0}: {1}").format(
+                key,
+                e,
+            ))
 
         self.completed += len(locale_cols)
 
@@ -337,7 +347,7 @@ class BackgroundTranslationController(QObject):
         """Cancel the ongoing translation process."""
         if self.worker:
             self.worker.cancel()
-            logger.info("Translation cancellation requested")
+            logger.info(_("Translation cancellation requested"))
 
     def _cleanup(self) -> None:
         """Drop our references once the QThread has actually stopped running.

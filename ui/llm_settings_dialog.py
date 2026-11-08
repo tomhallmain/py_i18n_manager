@@ -114,12 +114,12 @@ class LLMSettingsDialog(SmartDialog):
 
         model_note = QLabel(
             _("Models are Ollama model names (Ollama supports both local and cloud-hosted "
-              "models). The default for \"all locales per key\" is {model}, a capable cloud "
+              "models). The default for \"all locales per key\" is {0}, a capable cloud "
               "model that follows multi-locale JSON instructions more reliably than typical "
               "local models. Some Ollama cloud models require a paid subscription - if you see "
               "a \"403 Forbidden\" error, try a different model here or run \"ollama run "
               "<model>\" in a terminal to check access first.").format(
-                model=SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE
+                SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE,
             )
         )
         model_note.setWordWrap(True)
@@ -360,10 +360,10 @@ class LLMSettingsDialog(SmartDialog):
             self.preview_text.setText(preview)
             self.preview_text.setStyleSheet("background-color: #f5f5f5;")
         except KeyError as e:
-            self.preview_text.setText(_("Error: Unknown variable {var}").format(var=e))
+            self.preview_text.setText(_("Error: Unknown variable {0}").format(e))
             self.preview_text.setStyleSheet("background-color: #ffe0e0;")
         except Exception as e:
-            self.preview_text.setText(_("Error: {error}").format(error=str(e)))
+            self.preview_text.setText(_("Error: {0}").format(str(e)))
             self.preview_text.setStyleSheet("background-color: #ffe0e0;")
 
     def reset_to_default(self):
@@ -473,20 +473,20 @@ class LLMSettingsDialog(SmartDialog):
         single_missing = [v for v in ("{source_text}", "{target_locale}") if v not in single_template]
         if single_missing:
             missing_notes.append(
-                _("\"One locale at a time\" template is missing: {vars}").format(vars=", ".join(single_missing))
+                _("\"One locale at a time\" template is missing: {0}").format(", ".join(single_missing))
             )
         multi_missing = [v for v in ("{source_text}", "{target_locales}") if v not in multi_template]
         if multi_missing:
             missing_notes.append(
-                _("\"All locales per key\" template is missing: {vars}").format(vars=", ".join(multi_missing))
+                _("\"All locales per key\" template is missing: {0}").format(", ".join(multi_missing))
             )
 
         if missing_notes:
             reply = QMessageBox.warning(
                 self,
                 _("Missing Variables"),
-                _("Some templates are missing recommended variables:\n\n{issues}\n\n"
-                  "This may cause translation issues. Save anyway?").format(issues="\n".join(missing_notes)),
+                _("Some templates are missing recommended variables:\n\n{0}\n\n"
+                  "This may cause translation issues. Save anyway?").format("\n".join(missing_notes)),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
             )
             if reply != QMessageBox.StandardButton.Yes:
@@ -511,7 +511,9 @@ class LLMSettingsDialog(SmartDialog):
         location = _("project") if save_to_project else _("global")
 
         if success:
-            logger.info(f"LLM settings saved to {location} settings")
+            logger.info(_("LLM settings saved to {0} settings").format(
+                location,
+            ))
             self.settings_saved.emit()
             self.accept()
         else:

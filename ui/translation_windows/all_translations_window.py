@@ -179,7 +179,7 @@ class AllTranslationsWindow(BaseTranslationWindow):
         
         # Set up columns (first column is msgid, then one for each locale)
         self.table.setColumnCount(len(locales) + 1)
-        headers = ["Translation Key"] + locales
+        headers = [_("Translation Key")] + locales
         self.table.setHorizontalHeaderLabels(headers)
         
         # Set dynamic column widths based on number of locales
@@ -978,7 +978,7 @@ class FindReplaceDialog(QDialog):
                 re.compile(find_text, 0 if case_sensitive else re.IGNORECASE)
             except re.error as exc:
                 self.status_label.setText(
-                    _("Invalid regex: {error}").format(error=str(exc))
+                    _("Invalid regex: {0}").format(str(exc))
                 )
                 return
 
@@ -1000,12 +1000,12 @@ class FindReplaceDialog(QDialog):
             self,
             _("Confirm Replacement"),
             _(
-                "Found {cell_count} match(es) across {row_count} row(s) ({scope}).\n\n"
+                "Found {0} match(es) across {1} row(s) ({2}).\n\n"
                 "Changes are held in memory — use Save Changes to persist.\n\nProceed?"
             ).format(
-                cell_count=len(targets),
-                row_count=affected_rows,
-                scope=scope_label,
+                len(targets),
+                affected_rows,
+                scope_label,
             ),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
@@ -1016,5 +1016,5 @@ class FindReplaceDialog(QDialog):
 
         count = self._window.apply_replace_targets(targets)
         self.status_label.setText(
-            _("Replaced {count} cell(s). Use Save Changes to persist.").format(count=count)
+            _("Replaced {0} cell(s). Use Save Changes to persist.").format(count)
         )

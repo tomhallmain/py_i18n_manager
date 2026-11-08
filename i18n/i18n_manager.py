@@ -12,6 +12,7 @@ from .python.python_i18n_manager import PythonI18NManager
 from .ruby.ruby_i18n_manager import RubyI18NManager
 from .java.java_i18n_manager import JavaI18NManager
 from .javascript.javascript_i18n_manager import JavaScriptI18NManager
+from utils.translations import _
 
 logger = get_logger("i18n_manager")
 
@@ -69,7 +70,9 @@ class I18NManager(I18NManagerBase):
                 try:
                     return ProjectType(saved_type)
                 except ValueError:
-                    logger.warning(f"Invalid saved project type: {saved_type}")
+                    logger.warning(_("Invalid saved project type: {0}").format(
+                        saved_type,
+                    ))
         
         # Auto-detect project type
         detected_type = ProjectDetector.detect_project_type(self._directory)
@@ -80,7 +83,9 @@ class I18NManager(I18NManagerBase):
             return detected_type
         
         # Default to Python if detection fails
-        logger.warning(f"Could not detect project type for {self._directory}, defaulting to Python")
+        logger.warning(_("Could not detect project type for {0}, defaulting to Python").format(
+            self._directory,
+        ))
         if self.settings_manager:
             self.settings_manager.save_project_type(self._directory, ProjectType.PYTHON.value)
         return ProjectType.PYTHON
@@ -157,7 +162,10 @@ class I18NManager(I18NManagerBase):
         
         # If project type changed, recreate the manager
         if new_project_type != self._project_type:
-            logger.info(f"Project type changed from {self._project_type.value} to {new_project_type.value}, recreating manager")
+            logger.info(_("Project type changed from {0} to {1}, recreating manager").format(
+                self._project_type.value,
+                new_project_type.value,
+            ))
             self._project_type = new_project_type
             # Keep intro metadata, but do not carry locales across projects.
             # Reusing locales here can leak stale locales from the previously loaded

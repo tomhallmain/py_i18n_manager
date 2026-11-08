@@ -6,6 +6,7 @@ from i18n.translation_manager_results import TranslationAction, TranslationManag
 import sys
 import io
 import logging
+from utils.translations import _
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +85,7 @@ class TranslationWorker(QThread):
         except Exception as e:
             # Restore stdout even if there's an error
             sys.stdout = old_stdout
-            logger.error(f"Error in translation worker: {e}", exc_info=True)
+            logger.error(_("Error in translation worker: {0}").format(e), exc_info=True)
             self.output.emit(f"Error: {str(e)}")
 
             # Create error result

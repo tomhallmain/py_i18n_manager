@@ -9,6 +9,7 @@ from utils.utils import Utils
 from utils.logging_setup import get_logger
 
 from i18n.stop_character_utils import normalize_translation_trailing_stop
+from utils.translations import _
 
 logger = get_logger("translation_service")
 
@@ -165,7 +166,7 @@ Return only the JSON object, no additional text."""
             # worker) need to stop rather than silently treat it like an empty/failed translation.
             raise
         except Exception as e:
-            logger.error(f"LLM translation failed: {e}")
+            logger.error(_("LLM translation failed: {0}").format(e))
             return ""
 
     def translate_with_llm_multi_locale(self, text, target_locales: List[str], context=None) -> Dict[str, str]:
@@ -210,7 +211,7 @@ Return only the JSON object, no additional text."""
             # Let rate-limit/forbidden errors propagate - see translate_with_llm.
             raise
         except Exception as e:
-            logger.error(f"LLM multi-locale translation failed: {e}")
+            logger.error(_("LLM multi-locale translation failed: {0}").format(e))
             return results
 
         if not parsed:
@@ -272,7 +273,7 @@ Return only the JSON object, no additional text."""
         """
         if use_llm or not self.argos.is_usable:
             if not use_llm:
-                logger.warning("Argos Translate is not usable, using LLM")
+                logger.warning(_("Argos Translate is not usable, using LLM"))
             return self.translate_with_llm(text, target_locale, context)
         return self.translate_with_argos(text, target_locale)
             
@@ -308,7 +309,9 @@ Return only the JSON object, no additional text."""
                 context=context_str
             )
         except KeyError as e:
-            logger.warning(f"Invalid variable in prompt template: {e}. Using default template.")
+            logger.warning(_("Invalid variable in prompt template: {0}. Using default template.").format(
+                e,
+            ))
             prompt = self.DEFAULT_PROMPT_TEMPLATE.format(
                 source_locale=source_locale,
                 target_locale=target_locale,
@@ -349,7 +352,12 @@ Return only the JSON object, no additional text."""
                 context=context_str,
             )
         except KeyError as e:
-            logger.warning(f"Invalid variable in multi-locale prompt template: {e}. Using default template.")
+            logger.warning(_(
+                "Invalid variable in multi-locale prompt template: {0}. Using "
+                "default template."
+            ).format(
+                e,
+            ))
             return self.DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE.format(
                 source_locale=source_locale,
                 target_locales=locales_str,

@@ -135,7 +135,7 @@ def unescape_unicode(s):
     except Exception as e:
         logger.warning(f"Error unescaping string: {e}")
         # print() reaches the status pane when this runs inside a TranslationWorker task.
-        print(_("Error unescaping string: {error}").format(error=e))
+        print(_("Error unescaping string: {0}").format(e))
         return s
 
 

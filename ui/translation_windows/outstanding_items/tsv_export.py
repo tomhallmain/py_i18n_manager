@@ -58,6 +58,26 @@ def format_locale_value_pairs(group, locales_set, locales):
     return " | ".join(values)
 
 
+def export_columns():
+    """``(column_id, label)`` pairs for the outstanding export, in TSV column order.
+
+    Ids key the row dicts; labels are translated per call so the export follows the
+    current UI language.
+    """
+    return [
+        ("key", _("Translation Key")),
+        ("default_value", _("Default Locale Value")),
+        ("defined_without_error", _("Defined without Error")),
+        ("missing", _("Missing")),
+        ("invalid_unicode", _("Invalid Unicode")),
+        ("invalid_braces", _("Invalid Braces")),
+        ("invalid_leading_space", _("Invalid Leading Space")),
+        ("invalid_newline", _("Invalid Newline")),
+        ("invalid_character_set", _("Invalid Character Set")),
+        ("invalid_locale_values", _("Invalid Locale Values")),
+    ]
+
+
 def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, locales):
     """Export the current outstanding rows and invalid locale buckets to a TSV file.
 
@@ -73,21 +93,11 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
         return
 
     default_locale = config_manager.get('translation.default_locale', 'en')
-    headers = [
-        "Translation Key",
-        "Default Locale Value",
-        "Defined without Error",
-        "Missing",
-        "Invalid Unicode",
-        "Invalid Braces",
-        "Invalid Leading Space",
-        "Invalid Newline",
-        "Invalid Character Set",
-        "Invalid Locale Values",
-    ]
-    markdown_headers = [h for h in headers if h != "Invalid Locale Values"]
+    columns = export_columns()
+    # The Markdown table leaves out the long per-locale values; they go in the details section.
+    markdown_columns = [(col_id, label) for col_id, label in columns if col_id != "invalid_locale_values"]
 
-    lines = ["\t".join(headers)]
+    lines = ["\t".join(label for _col_id, label in columns)]
     markdown_rows = []
     markdown_details = []
 
@@ -122,36 +132,21 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
             defined_without_error.add(default_locale)
 
         invalid_locale_values = format_locale_value_pairs(group, all_error_locales, locales)
-        invalid_locale_values_tsv = truncate_export_text(invalid_locale_values)
-        row_values = [
-            group.key.msgid,
-            default_value,
-            format_locale_list(defined_without_error, locales),
-            format_locale_list(missing, locales),
-            format_locale_list(invalid_unicode, locales),
-            format_locale_list(invalid_braces, locales),
-            format_locale_list(invalid_leading_space, locales),
-            format_locale_list(invalid_newline, locales),
-            format_locale_list(invalid_character_set, locales),
-            invalid_locale_values_tsv,
-        ]
+        row = {
+            "key": group.key.msgid,
+            "default_value": default_value,
+            "defined_without_error": format_locale_list(defined_without_error, locales),
+            "missing": format_locale_list(missing, locales),
+            "invalid_unicode": format_locale_list(invalid_unicode, locales),
+            "invalid_braces": format_locale_list(invalid_braces, locales),
+            "invalid_leading_space": format_locale_list(invalid_leading_space, locales),
+            "invalid_newline": format_locale_list(invalid_newline, locales),
+            "invalid_character_set": format_locale_list(invalid_character_set, locales),
+            "invalid_locale_values": truncate_export_text(invalid_locale_values),
+        }
         # Keep TSV shape stable (no tabs/newlines in cell content)
-        safe_values = [sanitize_export_text(v) for v in row_values]
-        lines.append("\t".join(safe_values))
-
-        markdown_rows.append(
-            {
-                "Translation Key": group.key.msgid,
-                "Default Locale Value": default_value,
-                "Defined without Error": format_locale_list(defined_without_error, locales),
-                "Missing": format_locale_list(missing, locales),
-                "Invalid Unicode": format_locale_list(invalid_unicode, locales),
-                "Invalid Braces": format_locale_list(invalid_braces, locales),
-                "Invalid Leading Space": format_locale_list(invalid_leading_space, locales),
-                "Invalid Newline": format_locale_list(invalid_newline, locales),
-                "Invalid Character Set": format_locale_list(invalid_character_set, locales),
-            }
-        )
+        lines.append("\t".join(sanitize_export_text(row[col_id]) for col_id, _label in columns))
+        markdown_rows.append(row)
         markdown_details.append(
             {
                 "key": group.key.msgid,
@@ -183,52 +178,56 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
 
         md_path = os.path.splitext(file_path)[0] + ".md"
         with open(md_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write("# Outstanding Translation Export\n\n")
-            f.write("| " + " | ".join(markdown_headers) + " |\n")
-            f.write("|" + "|".join(["---"] * len(markdown_headers)) + "|\n")
+            f.write("# " + _("Outstanding Translation Export") + "\n\n")
+            f.write("| " + " | ".join(escape_markdown(label) for _col_id, label in markdown_columns) + " |\n")
+            f.write("|" + "|".join(["---"] * len(markdown_columns)) + "|\n")
             for row in markdown_rows:
                 f.write(
                     "| "
-                    + " | ".join(
-                        escape_markdown(row.get(header, ""))
-                        for header in markdown_headers
-                        )
+                    + " | ".join(escape_markdown(row[col_id]) for col_id, _label in markdown_columns)
                     + " |\n"
                 )
-            f.write("\n## Invalid Issue Details\n\n")
+            f.write("\n## " + _("Invalid Issue Details") + "\n\n")
             for detail in markdown_details:
                 f.write(f"### {escape_markdown(detail['key'])}\n")
-                f.write(f"- Default locale value: {escape_markdown(detail['default'])}\n")
+                f.write("- " + _("Default locale value: {0}").format(
+                    escape_markdown(detail["default"]),
+                ) + "\n")
                 category_rows = [
-                    ("Missing locales", detail["missing"]),
-                    ("Invalid Unicode locales", detail["invalid_unicode"]),
-                    ("Invalid braces locales", detail["invalid_braces"]),
-                    ("Invalid leading-space locales", detail["invalid_leading_space"]),
-                    ("Invalid newline locales", detail["invalid_newline"]),
-                    ("Invalid character-set locales", detail["invalid_character_set"]),
+                    (_("Missing locales: {0}"), detail["missing"]),
+                    (_("Invalid Unicode locales: {0}"), detail["invalid_unicode"]),
+                    (_("Invalid braces locales: {0}"), detail["invalid_braces"]),
+                    (_("Invalid leading-space locales: {0}"), detail["invalid_leading_space"]),
+                    (_("Invalid newline locales: {0}"), detail["invalid_newline"]),
+                    (_("Invalid character-set locales: {0}"), detail["invalid_character_set"]),
                 ]
-                for label, locales_set in category_rows:
+                for template, locales_set in category_rows:
                     if locales_set:
-                        f.write(
-                            f"- {label}: {escape_markdown(format_locale_list(locales_set, locales))}\n"
-                        )
-                f.write(
-                    f"- Invalid locale values: {escape_markdown(format_locale_value_pairs(detail['group'], detail['missing'] | detail['invalid_unicode'] | detail['invalid_braces'] | detail['invalid_leading_space'] | detail['invalid_newline'] | detail['invalid_character_set'], locales))}\n\n"
+                        f.write("- " + template.format(
+                            escape_markdown(format_locale_list(locales_set, locales))
+                        ) + "\n")
+                error_locales = (
+                    detail["missing"] | detail["invalid_unicode"] | detail["invalid_braces"]
+                    | detail["invalid_leading_space"] | detail["invalid_newline"]
+                    | detail["invalid_character_set"]
                 )
+                f.write("- " + _("Invalid locale values: {0}").format(
+                    escape_markdown(format_locale_value_pairs(detail["group"], error_locales, locales)),
+                ) + "\n\n")
 
         QMessageBox.information(
             parent,
             _("Export Complete"),
-            _("Exported {count} outstanding key(s) to:\n{path}\n\nMarkdown companion:\n{md_path}").format(
-                count=len(current_invalid_groups),
-                path=file_path,
-                md_path=md_path,
+            _("Exported {0} outstanding key(s) to:\n{1}\n\nMarkdown companion:\n{2}").format(
+                len(current_invalid_groups),
+                file_path,
+                md_path,
             ),
         )
     except Exception as e:
-        logger.error(f"Failed to export outstanding TSV: {e}")
+        logger.error(_("Failed to export outstanding TSV: {0}").format(e))
         QMessageBox.critical(
             parent,
             _("Export Failed"),
-            _("Could not export TSV file:\n{error}").format(error=str(e)),
+            _("Could not export TSV file:\n{0}").format(str(e)),
         )

@@ -38,21 +38,21 @@ ASSERTED_MSGIDS = (
     "No translation data available",
     "No project selected",
     "Select Project Directory",
-    "Loading project: {path}",
+    "Loading project: {0}",
     "Project loaded successfully!",
-    "Found {translation_count} translations in {locale_count} locales.",
-    "Task completed with warnings or errors:\n\n{details}",
-    "Writing translation file for default locale ({locale})...",
+    "Found {0} translations in {1} locales.",
+    "Task completed with warnings or errors:\n\n{0}",
+    "Writing translation file for default locale ({0})...",
     "Default locale translation file written successfully!",
-    "Failed to write translation file for default locale ({locale})",
-    "Default locale ({locale}) not found in project",
-    "Failed to write default locale translation file: {error}",
+    "Failed to write translation file for default locale ({0})",
+    "Default locale ({0}) not found in project",
+    "Failed to write default locale translation file: {0}",
     "Failed to update base translation files.",
     "Searching for untranslated strings...",
     "No untranslated strings found in UI components.",
     "Potential untranslated strings found:",
-    "In {file_path}:",
-    "Error finding untranslated strings: {error}",
+    "In {0}:",
+    "Error finding untranslated strings: {0}",
 )
 
 
@@ -118,7 +118,7 @@ class TestMainWindowMessages:
             self.window.handle_project_selection(str(self.project_dir))
 
         assert _as_status_text(
-            _("Loading project: {path}").format(path=str(self.project_dir))
+            _("Loading project: {0}").format(str(self.project_dir))
         ) in self._status()
 
         self.window.handle_translations_ready({"a": object(), "b": object()}, ["en", "fr", "de"])
@@ -126,8 +126,9 @@ class TestMainWindowMessages:
         status = self._status()
         assert _as_status_text(_("Project loaded successfully!")) in status
         assert _as_status_text(
-            _("Found {translation_count} translations in {locale_count} locales.").format(
-                translation_count=2, locale_count=3
+            _("Found {0} translations in {1} locales.").format(
+                2,
+                3,
             )
         ) in status
 
@@ -180,7 +181,7 @@ class TestMainWindowMessages:
         mock_warning.assert_called_once_with(
             self.window,
             _("Warning"),
-            _("Task completed with warnings or errors:\n\n{details}").format(details="boom"),
+            _("Task completed with warnings or errors:\n\n{0}").format("boom"),
         )
 
     def test_write_default_locale_not_in_project_warns(self):
@@ -193,7 +194,7 @@ class TestMainWindowMessages:
         mock_warning.assert_called_once_with(
             self.window,
             _("Error"),
-            _("Default locale ({locale}) not found in project").format(locale="de"),
+            _("Default locale ({0}) not found in project").format("de"),
         )
 
     def test_write_default_locale_success_status(self):
@@ -206,7 +207,7 @@ class TestMainWindowMessages:
 
         status = self._status()
         assert _as_status_text(
-            _("Writing translation file for default locale ({locale})...").format(locale="en")
+            _("Writing translation file for default locale ({0})...").format("en")
         ) in status
         assert _as_status_text(_("Default locale translation file written successfully!")) in status
 
@@ -221,7 +222,7 @@ class TestMainWindowMessages:
         mock_warning.assert_called_once_with(
             self.window,
             _("Error"),
-            _("Failed to write translation file for default locale ({locale})").format(locale="en"),
+            _("Failed to write translation file for default locale ({0})").format("en"),
         )
 
     def test_write_default_locale_exception_shows_critical(self):
@@ -235,7 +236,7 @@ class TestMainWindowMessages:
         mock_critical.assert_called_once_with(
             self.window,
             _("Error"),
-            _("Failed to write default locale translation file: {error}").format(error="disk full"),
+            _("Failed to write default locale translation file: {0}").format("disk full"),
         )
 
     def test_generate_base_file_failure_warns(self):
@@ -265,7 +266,7 @@ class TestMainWindowMessages:
 
         status = self._status()
         assert _as_status_text(_("Potential untranslated strings found:")) in status
-        assert _as_status_text(_("In {file_path}:").format(file_path="ui/a.py")) in status
+        assert _as_status_text(_("In {0}:").format("ui/a.py")) in status
 
     def test_find_untranslated_strings_exception_shows_critical(self):
         self._with_loaded_project()
@@ -276,5 +277,5 @@ class TestMainWindowMessages:
         mock_critical.assert_called_once_with(
             self.window,
             _("Error"),
-            _("Error finding untranslated strings: {error}").format(error="bad parse"),
+            _("Error finding untranslated strings: {0}").format("bad parse"),
         )

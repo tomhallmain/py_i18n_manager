@@ -7,6 +7,7 @@ from lib.position_data import PositionData
 from utils.app_paths import APP_INFO_CACHE_PATH_ENV, env_override, user_data_path
 from utils.logging_setup import get_logger
 from utils.runner_app_config import RunnerAppConfig
+from utils.translations import _
 
 logger = get_logger(__name__)
 
@@ -39,7 +40,7 @@ class AppInfoCache:
                 with open(AppInfoCache.JSON_LOC, "w", encoding="utf-8") as f:
                     json.dump(self._cache, f, ensure_ascii=False, indent=2)
             except Exception as e:
-                logger.error(f"Error storing cache: {e}")
+                logger.error(_("Error storing cache: {0}").format(e))
                 raise e
 
     def load(self):
@@ -63,10 +64,15 @@ class AppInfoCache:
                                     message += f", rotated {rotated_count} backups"
                                 logger.info(message)
                             else:
-                                logger.warning(f"Loaded cache from backup: {path}")
+                                logger.warning(_("Loaded cache from backup: {0}").format(
+                                    path,
+                                ))
                             return
                         except Exception as e:
-                            logger.error(f"Failed to load cache from {path}: {e}")
+                            logger.error(_("Failed to load cache from {0}: {1}").format(
+                                path,
+                                e,
+                            ))
                             continue
                 # If we get here, all attempts failed (but at least one file existed)
                 raise Exception(f"Failed to load cache from all locations: {cache_paths}")

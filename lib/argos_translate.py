@@ -46,8 +46,13 @@ class ArgosTranslate(QObject):
         # Initialize state
         self.is_usable = False
         if ARGOS_IMPORT_ERROR is not None:
-            logger.warning(f"Argos Translate is not available ({type(ARGOS_IMPORT_ERROR).__name__}: "
-                           f"{ARGOS_IMPORT_ERROR}); translations will use the LLM.")
+            logger.warning(_(
+                "Argos Translate is not available ({0}: {1}); "
+                "translations will use the LLM."
+            ).format(
+                type(ARGOS_IMPORT_ERROR).__name__,
+                ARGOS_IMPORT_ERROR,
+            ))
             return
 
         self._init_argos()
@@ -68,7 +73,7 @@ class ArgosTranslate(QObject):
             self.is_usable = True
                 
         except Exception as e:
-            logger.error(f"Failed to initialize Argos Translate: {e}")
+            logger.error(_("Failed to initialize Argos Translate: {0}").format(e))
             self.is_usable = False
             
     def install_language_package(self, from_code, to_code, parent=None):
@@ -111,7 +116,10 @@ class ArgosTranslate(QObject):
             
             if not package_to_install:
                 dialog.close()
-                logger.error(f"No package found for {from_code}->{to_code}")
+                logger.error(_("No package found for {0}->{1}").format(
+                    from_code,
+                    to_code,
+                ))
                 return False
                 
             # Download and install the package
@@ -122,13 +130,20 @@ class ArgosTranslate(QObject):
             argostranslate.package.install_from_path(package_path)
             
             dialog.close()
-            logger.info(f"Successfully installed package for {from_code}->{to_code}")
+            logger.info(_("Successfully installed package for {0}->{1}").format(
+                from_code,
+                to_code,
+            ))
             return True
             
         except Exception as e:
             if 'dialog' in locals():
                 dialog.close()
-            logger.error(f"Failed to install language package {from_code}->{to_code}: {e}")
+            logger.error(_("Failed to install language package {0}->{1}: {2}").format(
+                from_code,
+                to_code,
+                e,
+            ))
             return False
             
     def is_language_pair_available(self, from_code, to_code):
@@ -146,18 +161,24 @@ class ArgosTranslate(QObject):
             to_lang = argostranslate.translate.get_language_from_code(to_code)
             
             if not from_lang or not to_lang:
-                logger.warning(f"Language code not recognized: {from_code}->{to_code}")
+                logger.warning(_("Language code not recognized: {0}->{1}").format(
+                    from_code,
+                    to_code,
+                ))
                 return False
                 
             translation = from_lang.get_translation(to_lang)
             if not translation:
-                logger.warning(f"Translation package not installed for {from_code}->{to_code}")
+                logger.warning(_("Translation package not installed for {0}->{1}").format(
+                    from_code,
+                    to_code,
+                ))
                 return False
                 
             return True
             
         except Exception as e:
-            logger.error(f"Error checking language pair availability: {e}")
+            logger.error(_("Error checking language pair availability: {0}").format(e))
             return False
             
     def translate(self, text, target_locale, source_locale=None, parent=None):
@@ -173,7 +194,7 @@ class ArgosTranslate(QObject):
             str: The translated text
         """
         if not self.is_usable:
-            logger.error("Argos Translate service is not usable")
+            logger.error(_("Argos Translate service is not usable"))
             return ""
             
         if source_locale is None:
@@ -182,13 +203,31 @@ class ArgosTranslate(QObject):
         try:
             # Check if language pair is available
             if not self.is_language_pair_available(source_locale, target_locale):
-                logger.info(f"Attempting to download translation package for {source_locale}->{target_locale}")
+                logger.info(_(
+                    "Attempting to download translation package for "
+                    "{0}->{1}"
+                ).format(
+                    source_locale,
+                    target_locale,
+                ))
                 if not self.install_language_package(source_locale, target_locale, parent):
-                    logger.error(f"Failed to install translation package for {source_locale}->{target_locale}")
+                    logger.error(_(
+                        "Failed to install translation package for "
+                        "{0}->{1}"
+                    ).format(
+                        source_locale,
+                        target_locale,
+                    ))
                     return ""
                 # Recheck availability after installation
                 if not self.is_language_pair_available(source_locale, target_locale):
-                    logger.error(f"Translation package installation failed for {source_locale}->{target_locale}")
+                    logger.error(_(
+                        "Translation package installation failed for "
+                        "{0}->{1}"
+                    ).format(
+                        source_locale,
+                        target_locale,
+                    ))
                     return ""
                 
             # Get the translation
@@ -201,7 +240,7 @@ class ArgosTranslate(QObject):
             return translated_text
             
         except Exception as e:
-            logger.error(f"Argos Translate translation failed: {e}")
+            logger.error(_("Argos Translate translation failed: {0}").format(e))
             return ""
             
     def get_installed_packages(self):
@@ -214,5 +253,5 @@ class ArgosTranslate(QObject):
             packages = argostranslate.package.get_installed_packages()
             return [(p.from_code, p.to_code) for p in packages]
         except Exception as e:
-            logger.error(f"Failed to get installed packages: {e}")
+            logger.error(_("Failed to get installed packages: {0}").format(e))
             return [] 
