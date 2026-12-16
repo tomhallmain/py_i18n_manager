@@ -293,6 +293,19 @@ class SmokeTest:
                 os.path.normcase(os.path.abspath(self.scratch)) + os.sep)
             self.check("Argos package folder in scratch", inside, str(active))
 
+    def check_llm(self) -> None:
+        """The LLM settings in the config are valid and every backend loads.
+        No request is sent."""
+        from lib.llm.backends import create_backend
+        from lib.llm.settings import BACKENDS, LLMSettings
+        from utils.llm_config import STATE_TRANSLATION, llm_settings
+
+        settings = llm_settings(STATE_TRANSLATION)
+        self.check("LLM settings", True, f"{settings.backend} at {settings.resolved_base_url}")
+        for backend in BACKENDS:
+            create_backend(LLMSettings(backend=backend))
+        self.check("LLM backends", True, ", ".join(BACKENDS))
+
     def check_process_list(self) -> None:
         """The old-build cleanup removes nothing off Windows, and relies on the
         rename alone on Windows, when it cannot list running processes. The
@@ -366,6 +379,7 @@ def run_smoke_test(scratch: str, main_window_class=None) -> int:
     smoke.guarded("Qt worker thread", smoke.check_qt_thread)
     smoke.guarded("YAML", smoke.check_yaml)
     smoke.guarded("Argos Translate", smoke.check_argos)
+    smoke.guarded("LLM", smoke.check_llm)
     smoke.guarded("process list", smoke.check_process_list)
     smoke.guarded("fault log", smoke.check_fault_log)
     smoke.guarded("Qt", smoke.check_qt)

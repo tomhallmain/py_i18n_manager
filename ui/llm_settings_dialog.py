@@ -1,22 +1,43 @@
 """Dialog for configuring LLM translation settings: the LLM server, prompt templates (one per
 mode), the translation mode itself, per-mode models, and CJK response filtering."""
 
+import threading
+
 from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
                             QLabel, QTextEdit, QFrame, QCheckBox,
                             QMessageBox, QGroupBox, QScrollArea, QWidget, QSpinBox,
-                            QRadioButton, QButtonGroup, QLineEdit, QComboBox, QFormLayout)
-from PyQt6.QtCore import Qt, pyqtSignal
+                            QRadioButton, QButtonGroup, QLineEdit, QComboBox, QFormLayout,
+                            QCompleter)
+from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 
-from lib.llm.settings import BACKEND_ANTHROPIC, BACKEND_OLLAMA, BACKEND_OPENAI_COMPATIBLE
+from lib.llm import LLMClient, LLMResponseException, LLMSettings
+from lib.llm.settings import (
+    AUTO,
+    BACKEND_ANTHROPIC,
+    BACKEND_OLLAMA,
+    BACKEND_OPENAI_COMPATIBLE,
+    normalize_tri_state,
+)
 from lib.multi_display import SmartDialog
 from utils.globals import LLMTranslationMode
-from utils.llm_config import default_base_url, llm_server_config, save_llm_server_config
+from utils.llm_config import (
+    DEFAULT_SERVER_CONFIG,
+    default_base_url,
+    llm_server_config,
+    save_llm_server_config,
+)
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.translations import _
 
 logger = get_logger("llm_settings_dialog")
+
+
+class _ResultBridge(QObject):
+    """Carries a worker thread's result to the GUI thread."""
+
+    posted = pyqtSignal(object)
 
 
 class LLMSettingsDialog(SmartDialog):
@@ -48,7 +69,7 @@ class LLMSettingsDialog(SmartDialog):
         )
         self.project_path = project_path
         self.settings_manager = SettingsManager()
-        self.setMinimumSize(600, 750)
+        self.setMinimumSize(600, 400)
 
         # In-memory buffers for the template not currently shown in the editor (see class
         # docstring). Populated for real in load_settings(); placeholder values here only matter
@@ -62,10 +83,18 @@ class LLMSettingsDialog(SmartDialog):
 
         self.setup_ui()
         self.load_settings()
+        self._fit_to_screen()
 
     def setup_ui(self):
-        """Set up the dialog UI."""
-        layout = QVBoxLayout(self)
+        """Set up the dialog UI. The settings scroll; the buttons stay visible below them."""
+        outer_layout = QVBoxLayout(self)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        scroll.setWidget(content)
+        outer_layout.addWidget(scroll, 1)
 
         # Info label
         info_label = QLabel(
@@ -234,8 +263,20 @@ class LLMSettingsDialog(SmartDialog):
         self.cancel_btn.clicked.connect(self.reject)
         button_layout.addWidget(self.cancel_btn)
 
-        layout.addLayout(button_layout)
+        outer_layout.addLayout(button_layout)
 
+    def _fit_to_screen(self):
+        """Keep the dialog within the available height of its screen."""
+        screen = self.screen()
+        if screen is None:
+            return
+        available = screen.availableGeometry()
+        # Room for the title bar, which availableGeometry() does not exclude.
+        max_height = available.height() - 40
+        if self.height() > max_height:
+            self.resize(self.width(), max(self.minimumHeight(), max_height))
+        if self.y() + self.height() > available.bottom():
+            self.move(self.x(), max(available.top(), available.bottom() - self.height()))
     # --- LLM server ----------------------------------------------------------------------
 
     def _build_server_group(self) -> QGroupBox:
@@ -261,6 +302,33 @@ class LLMSettingsDialog(SmartDialog):
         self.api_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.api_key_edit.setToolTip(_("Needed for hosted APIs; local servers usually take none."))
         form.addRow(_("API key:"), self.api_key_edit)
+
+        self.timeout_spinbox = QSpinBox()
+        self.timeout_spinbox.setRange(10, 3600)
+        self.timeout_spinbox.setSuffix(" s")
+        self.timeout_spinbox.setToolTip(_("How long to wait for one response."))
+        form.addRow(_("Timeout:"), self.timeout_spinbox)
+
+        self.thinking_combo = QComboBox()
+        for value, label in ((AUTO, _("Auto")), (True, _("Yes")), (False, _("No"))):
+            self.thinking_combo.addItem(label, value)
+        self.thinking_combo.setToolTip(
+            _("Reasoning models get a longer minimum timeout. Auto decides by the model name.")
+        )
+        form.addRow(_("Model reasons before answering:"), self.thinking_combo)
+
+        test_layout = QHBoxLayout()
+        self.test_connection_btn = QPushButton(_("Test Connection"))
+        self.test_connection_btn.clicked.connect(self._test_connection)
+        test_layout.addWidget(self.test_connection_btn)
+        self.test_connection_label = QLabel("")
+        self.test_connection_label.setWordWrap(True)
+        self.test_connection_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        test_layout.addWidget(self.test_connection_label, 1)
+        form.addRow(test_layout)
+
+        self._test_bridge = _ResultBridge(self)
+        self._test_bridge.posted.connect(self._show_test_result)
         return group
 
     def _selected_backend(self) -> str:
@@ -276,13 +344,90 @@ class LLMSettingsDialog(SmartDialog):
         self._update_base_url_placeholder()
         self.base_url_edit.setText(server["base_url"] or "")
         self.api_key_edit.setText(server["api_key"] or "")
+        try:
+            timeout = int(float(server["timeout_seconds"]))
+        except (TypeError, ValueError):
+            timeout = DEFAULT_SERVER_CONFIG["timeout_seconds"]
+        self.timeout_spinbox.setValue(timeout)
+        try:
+            thinking = normalize_tri_state(server["thinking_model"], "thinking_model")
+        except ValueError:
+            thinking = AUTO
+        index = self.thinking_combo.findData(thinking)
+        self.thinking_combo.setCurrentIndex(index if index >= 0 else 0)
 
     def _save_server_settings(self) -> bool:
         return save_llm_server_config(
             backend=self._selected_backend(),
             base_url=self.base_url_edit.text().strip(),
             api_key=self.api_key_edit.text().strip(),
+            timeout_seconds=self.timeout_spinbox.value(),
+            thinking_model=self.thinking_combo.currentData(),
         )
+
+    def _test_connection(self):
+        """Check the server in the fields (saved or not) on a worker thread and offer the
+        models it lists as completions for the model fields."""
+        try:
+            settings = LLMSettings(
+                backend=self._selected_backend(),
+                base_url=self.base_url_edit.text().strip() or None,
+                api_key=self.api_key_edit.text().strip(),
+                state_key="config_test",
+            )
+        except ValueError as e:
+            self.test_connection_label.setText(str(e))
+            return
+        self.test_connection_btn.setEnabled(False)
+        self.test_connection_label.setText(_("Testing {0} ...").format(settings.resolved_base_url))
+        bridge = self._test_bridge
+
+        def work():
+            result = {"url": settings.resolved_base_url}
+            try:
+                client = LLMClient(settings)
+                result["health"] = client.health(use_cache=False)
+                if result["health"].reachable:
+                    try:
+                        result["models"] = client.list_models()
+                    except LLMResponseException as e:
+                        result["models_error"] = str(e)
+            except Exception as e:
+                result["error"] = str(e)
+            try:
+                bridge.posted.emit(result)
+            except RuntimeError:
+                pass  # The dialog was closed meanwhile.
+
+        threading.Thread(target=work, name="llm-connection-test", daemon=True).start()
+
+    def _show_test_result(self, result: dict):
+        self.test_connection_btn.setEnabled(True)
+        if "error" in result:
+            self.test_connection_label.setText(_("Test failed: {0}").format(result["error"]))
+            return
+        health = result["health"]
+        if not health.reachable:
+            self.test_connection_label.setText(_("Not reachable: {0}").format(health.detail))
+            return
+        lines = [_("Reachable, model loaded") if health.ready else _("Reachable, model not loaded yet")]
+        models = result.get("models")
+        if models is not None:
+            lines.append(_("Models: {0}").format(", ".join(models) if models else _("(none listed)")))
+            for edit in (self.single_model_edit, self.multi_model_edit):
+                completer = QCompleter(models, edit)
+                completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+                completer.setFilterMode(Qt.MatchFlag.MatchContains)
+                edit.setCompleter(completer)
+            unknown = [
+                name for name in (self.single_model_edit.text().strip(), self.multi_model_edit.text().strip())
+                if name and name not in models
+            ]
+            if unknown:
+                lines.append(_("Not listed by this server: {0}").format(", ".join(dict.fromkeys(unknown))))
+        elif "models_error" in result:
+            lines.append(_("Could not list models: {0}").format(result["models_error"]))
+        self.test_connection_label.setText("\n".join(lines))
 
     # --- Mode-aware template editor -------------------------------------------------------
 

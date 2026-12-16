@@ -24,7 +24,6 @@ from lib.llm import (
 )
 from lib.llm.settings import DEFAULT_BASE_URLS
 from utils.app_paths import user_data_path
-from utils.config import config_manager
 from utils.logging_setup import get_logger
 from utils.translations import _
 
@@ -67,6 +66,9 @@ _clients: Dict[str, Tuple[LLMSettings, LLMClient]] = {}
 
 def llm_server_config() -> dict:
     """The "llm" config section, with defaults for missing keys."""
+    # Resolved per call so a swapped-in config_manager (tests) is used.
+    from utils.config import config_manager
+
     values = dict(DEFAULT_SERVER_CONFIG)
     stored = config_manager.get(CONFIG_SECTION)
     if isinstance(stored, dict):
@@ -79,6 +81,8 @@ def save_llm_server_config(**values) -> bool:
     unknown = set(values) - set(DEFAULT_SERVER_CONFIG)
     if unknown:
         raise ValueError(f"Unknown LLM config keys: {', '.join(sorted(unknown))}")
+    from utils.config import config_manager
+
     section = config_manager.get(CONFIG_SECTION)
     section = dict(section) if isinstance(section, dict) else {}
     section.update(values)

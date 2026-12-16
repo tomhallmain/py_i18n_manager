@@ -2,9 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"POT-Creation-Date: 2026-11-07 23:12-0500\n"
-"PO-Revision-Date: 2026-11-07 23:12-0500\n"
-"Last-Translator: Thomas Hall <tomhall.main@gmail.com>\n"
+"POT-Creation-Date: 2026-12-16 10:46-0500\n"
+"PO-Revision-Date: 2026-12-16 10:46-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: en Team <<EMAIL>>\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -56,14 +56,14 @@ msgstr "Show All Translations"
 msgid "Show Outstanding Items"
 msgstr "Show Outstanding Items"
 
-#: app.py:184 ui/translation_windows/translation_quality_review_window.py:182
+#: app.py:184 ui/translation_windows/translation_quality_review_window.py:166
 msgid "Translation Quality Review"
 msgstr "Translation Quality Review"
 
 #: app.py:185 ui/quality_review_exclusions_dialog.py:38
 #: ui/setup_translation_project_window.py:151
 #: ui/translation_windows/all_translations_window.py:118
-#: ui/translation_windows/outstanding_items/window.py:182
+#: ui/translation_windows/outstanding_items/window.py:240
 msgid "Heuristic Exclusions"
 msgstr "Heuristic Exclusions"
 
@@ -164,8 +164,8 @@ msgstr "No project selected, cannot run translation task"
 #: tests/test_main_window_messages.py:250
 #: tests/test_main_window_messages.py:279 ui/bulk_pot_analysis_window.py:232
 #: ui/bulk_pot_analysis_window.py:260 ui/cross_project_analysis_window.py:268
-#: ui/cross_project_analysis_window.py:561 ui/llm_settings_dialog.py:447
-#: ui/llm_settings_dialog.py:522 ui/locale_selection_window.py:277
+#: ui/cross_project_analysis_window.py:561 ui/llm_settings_dialog.py:622
+#: ui/llm_settings_dialog.py:698 ui/locale_selection_window.py:277
 #: ui/locale_selection_window.py:288 ui/locale_selection_window.py:296
 #: ui/locale_selection_window.py:304
 #: ui/quality_review_exclusions_dialog.py:181
@@ -178,15 +178,15 @@ msgstr "No project selected, cannot run translation task"
 #: ui/setup_translation_project_window.py:300
 #: ui/setup_translation_project_window.py:305
 #: ui/setup_translation_project_window.py:462
-#: ui/translation_windows/outstanding_items/window.py:1113
-#: ui/translation_windows/translation_quality_review_window.py:581
-#: ui/translation_windows/translation_quality_review_window.py:604
-#: ui/translation_windows/translation_quality_review_window.py:627
-#: ui/translation_windows/translation_quality_review_window.py:652
-#: ui/translation_windows/translation_quality_review_window.py:661
-#: ui/translation_windows/translation_quality_review_window.py:796
-#: ui/translation_windows/translation_quality_review_window.py:865
-#: ui/translation_windows/translation_quality_review_window.py:896
+#: ui/translation_windows/outstanding_items/window.py:1201
+#: ui/translation_windows/translation_quality_review_window.py:564
+#: ui/translation_windows/translation_quality_review_window.py:587
+#: ui/translation_windows/translation_quality_review_window.py:610
+#: ui/translation_windows/translation_quality_review_window.py:635
+#: ui/translation_windows/translation_quality_review_window.py:644
+#: ui/translation_windows/translation_quality_review_window.py:779
+#: ui/translation_windows/translation_quality_review_window.py:848
+#: ui/translation_windows/translation_quality_review_window.py:879
 msgid "Error"
 msgstr "Error"
 
@@ -467,19 +467,19 @@ msgstr "Invalid saved project type: {0}"
 msgid "Project type changed from {0} to {1}, recreating manager"
 msgstr "Project type changed from {0} to {1}, recreating manager"
 
-#: i18n/llm_catalog_review.py:63
+#: i18n/llm_catalog_review.py:59
 msgid "Could not create LLM review log directory: {0}"
 msgstr "Could not create LLM review log directory: {0}"
 
-#: i18n/llm_catalog_review.py:65
+#: i18n/llm_catalog_review.py:61
 msgid "Could not create LLM review log directory ({0})."
 msgstr "Could not create LLM review log directory ({0})."
 
-#: i18n/llm_catalog_review.py:79
+#: i18n/llm_catalog_review.py:75
 msgid "Could not write LLM review log file {0}: {1}"
 msgstr "Could not write LLM review log file {0}: {1}"
 
-#: i18n/llm_catalog_review.py:152
+#: i18n/llm_catalog_review.py:141
 msgid ""
 "(Note: last model output was {0:.0f}% CJK by character count; verify "
 "readability.)"
@@ -487,7 +487,7 @@ msgstr ""
 "(Note: last model output was {0:.0f}% CJK by character count; verify "
 "readability.)"
 
-#: i18n/llm_catalog_review.py:183
+#: i18n/llm_catalog_review.py:172
 msgid ""
 "You consolidate localization review notes. You receive PRIOR_STATE (notes "
 "carried from earlier batches) and NEW_FINDINGS (observations for the current"
@@ -505,23 +505,23 @@ msgstr ""
 "NEW_FINDINGS, (3) drops noise. Stay within the facts given; do not invent "
 "entries. Use the same language as specified in the user message."
 
-#: i18n/llm_catalog_review.py:193
+#: i18n/llm_catalog_review.py:182
 msgid "Response language for UPDATED_STATE: {0}"
 msgstr "Response language for UPDATED_STATE: {0}"
 
-#: i18n/llm_catalog_review.py:194
+#: i18n/llm_catalog_review.py:183
 msgid "Batch progress: {0} / {1}."
 msgstr "Batch progress: {0} / {1}."
 
-#: i18n/llm_catalog_review.py:195
+#: i18n/llm_catalog_review.py:184
 msgid "(none — first batch)"
 msgstr "(none — first batch)"
 
-#: i18n/llm_catalog_review.py:196
+#: i18n/llm_catalog_review.py:185
 msgid "(no findings)"
 msgstr "(no findings)"
 
-#: i18n/llm_catalog_review.py:198
+#: i18n/llm_catalog_review.py:187
 msgid ""
 "Output ONLY the bullet list for UPDATED_STATE, with a short "
 "\"CarryForward:\" line at the end listing source-text/locale pairs to watch "
@@ -531,31 +531,31 @@ msgstr ""
 "\"CarryForward:\" line at the end listing source-text/locale pairs to watch "
 "in later batches (or \"none\")."
 
-#: i18n/llm_catalog_review.py:210
+#: i18n/llm_catalog_review.py:199
 msgid "Rolling merge returned empty; using local merge fallback."
 msgstr "Rolling merge returned empty; using local merge fallback."
 
-#: i18n/llm_catalog_review.py:215
+#: i18n/llm_catalog_review.py:204
 msgid "Rolling merge LLM failed: {0}"
 msgstr "Rolling merge LLM failed: {0}"
 
-#: i18n/llm_catalog_review.py:217
+#: i18n/llm_catalog_review.py:206
 msgid "Rolling merge failed ({0}); using local merge fallback."
 msgstr "Rolling merge failed ({0}); using local merge fallback."
 
-#: i18n/llm_catalog_review.py:232
+#: i18n/llm_catalog_review.py:221
 msgid "You are reviewing a slice of a translation catalog. Reply in {0}."
 msgstr "You are reviewing a slice of a translation catalog. Reply in {0}."
 
-#: i18n/llm_catalog_review.py:237
+#: i18n/llm_catalog_review.py:226
 msgid "(No prior notes — this is the first batch.)"
 msgstr "(No prior notes — this is the first batch.)"
 
-#: i18n/llm_catalog_review.py:239
+#: i18n/llm_catalog_review.py:228
 msgid "New data for this batch only:"
 msgstr "New data for this batch only:"
 
-#: i18n/llm_catalog_review.py:242
+#: i18n/llm_catalog_review.py:231
 msgid ""
 "Rules: (1) Comment only on entries in this batch. (2) Reference the source "
 "text (or a short excerpt of it) and locale. (3) Flag likely copy-paste of "
@@ -569,15 +569,15 @@ msgstr ""
 "the locale suggests translation. (4) Note cross-batch themes only if they "
 "match ROLLING_NOTES or clearly repeat here."
 
-#: i18n/llm_catalog_review.py:260
+#: i18n/llm_catalog_review.py:249
 msgid "Write the final localization review report in {0}."
 msgstr "Write the final localization review report in {0}."
 
-#: i18n/llm_catalog_review.py:263
+#: i18n/llm_catalog_review.py:252
 msgid "Number of catalog batches reviewed: {0}."
 msgstr "Number of catalog batches reviewed: {0}."
 
-#: i18n/llm_catalog_review.py:266
+#: i18n/llm_catalog_review.py:255
 msgid ""
 "Produce: (1) Executive summary, (2) Top issues by severity, (3) Locale-"
 "specific gaps if any, (4) Suggested next checks. Be concise; do not invent "
@@ -587,15 +587,15 @@ msgstr ""
 "specific gaps if any, (4) Suggested next checks. Be concise; do not invent "
 "entries not implied by the notes."
 
-#: i18n/llm_catalog_review.py:299
+#: i18n/llm_catalog_review.py:288
 msgid "No catalog data to send (empty project or batches)."
 msgstr "No catalog data to send (empty project or batches)."
 
-#: i18n/llm_catalog_review.py:308
+#: i18n/llm_catalog_review.py:297
 msgid "Saving LLM responses to {0}"
 msgstr "Saving LLM responses to {0}"
 
-#: i18n/llm_catalog_review.py:311
+#: i18n/llm_catalog_review.py:300
 msgid ""
 "You are an expert software localization reviewer. Translation data is "
 "grouped into blocks separated by a blank line: every line in a block, "
@@ -613,7 +613,7 @@ msgstr ""
 "You are given ROLLING_NOTES from earlier batches to track trends—do not "
 "contradict them without evidence in the current batch."
 
-#: i18n/llm_catalog_review.py:320
+#: i18n/llm_catalog_review.py:309
 msgid ""
 "You write clear localization audit reports for developers. Only use "
 "information in ACCUMULATED_NOTES; do not fabricate entries."
@@ -621,39 +621,39 @@ msgstr ""
 "You write clear localization audit reports for developers. Only use "
 "information in ACCUMULATED_NOTES; do not fabricate entries."
 
-#: i18n/llm_catalog_review.py:336
+#: i18n/llm_catalog_review.py:325
 msgid "Cancelled."
 msgstr "Cancelled."
 
-#: i18n/llm_catalog_review.py:340
+#: i18n/llm_catalog_review.py:329
 msgid "Batch {0} / {1}: sending to model…"
 msgstr "Batch {0} / {1}: sending to model…"
 
-#: i18n/llm_catalog_review.py:346
+#: i18n/llm_catalog_review.py:335
 msgid "Batch LLM failed: {0}"
 msgstr "Batch LLM failed: {0}"
 
-#: i18n/llm_catalog_review.py:352
+#: i18n/llm_catalog_review.py:341
 msgid "Batch {0} failed: {1}"
 msgstr "Batch {0} failed: {1}"
 
-#: i18n/llm_catalog_review.py:361
+#: i18n/llm_catalog_review.py:350
 msgid "Batch {0} / {1}: merging rolling summary…"
 msgstr "Batch {0} / {1}: merging rolling summary…"
 
-#: i18n/llm_catalog_review.py:381
+#: i18n/llm_catalog_review.py:370
 msgid "Cancelled before final summary."
 msgstr "Cancelled before final summary."
 
-#: i18n/llm_catalog_review.py:386
+#: i18n/llm_catalog_review.py:375
 msgid "Generating final summary…"
 msgstr "Generating final summary…"
 
-#: i18n/llm_catalog_review.py:394
+#: i18n/llm_catalog_review.py:383
 msgid "Final summary LLM failed: {0}"
 msgstr "Final summary LLM failed: {0}"
 
-#: i18n/llm_catalog_review.py:396
+#: i18n/llm_catalog_review.py:385
 msgid ""
 "Final summary failed: {0}\n"
 "\n"
@@ -667,7 +667,7 @@ msgstr ""
 "\n"
 "{1}"
 
-#: i18n/llm_catalog_review.py:407
+#: i18n/llm_catalog_review.py:396
 msgid ""
 "(Empty final response; see rolling notes below.)\n"
 "\n"
@@ -1230,7 +1230,7 @@ msgstr "Using LLM model: {0} (state: {1})"
 msgid "LLM response is invalid!"
 msgstr "LLM response is invalid!"
 
-#: lib/llm.py:292
+#: lib/llm/transport.py:164
 msgid "Rate limited by the LLM provider (HTTP 429)."
 msgstr "Rate limited by the LLM provider (HTTP 429)."
 
@@ -1238,7 +1238,7 @@ msgstr "Rate limited by the LLM provider (HTTP 429)."
 msgid "Rate limited by LLM provider (model {0}): {1}"
 msgstr "Rate limited by LLM provider (model {0}): {1}"
 
-#: lib/llm.py:301
+#: lib/llm/transport.py:165
 msgid "Forbidden by the LLM provider (HTTP 403)."
 msgstr "Forbidden by the LLM provider (HTTP 403)."
 
@@ -1251,27 +1251,27 @@ msgstr "Forbidden by LLM provider (model {0}): {1}"
 msgid "Failed to generate LLM response: {0}"
 msgstr "Failed to generate LLM response: {0}"
 
-#: lib/llm.py:340
+#: lib/llm/transport.py:172
 msgid "Retry after {0} seconds."
 msgstr "Retry after {0} seconds."
 
-#: lib/translation_service.py:169
+#: lib/translation_service.py:175
 msgid "LLM translation failed: {0}"
 msgstr "LLM translation failed: {0}"
 
-#: lib/translation_service.py:214
+#: lib/translation_service.py:218
 msgid "LLM multi-locale translation failed: {0}"
 msgstr "LLM multi-locale translation failed: {0}"
 
-#: lib/translation_service.py:276
+#: lib/translation_service.py:280
 msgid "Argos Translate is not usable, using LLM"
 msgstr "Argos Translate is not usable, using LLM"
 
-#: lib/translation_service.py:312
+#: lib/translation_service.py:316
 msgid "Invalid variable in prompt template: {0}. Using default template."
 msgstr "Invalid variable in prompt template: {0}. Using default template."
 
-#: lib/translation_service.py:356
+#: lib/translation_service.py:360
 msgid ""
 "Invalid variable in multi-locale prompt template: {0}. Using default "
 "template."
@@ -1284,7 +1284,7 @@ msgstr ""
 #: ui/cross_project_analysis_window.py:104
 #: ui/translation_windows/all_translations_window.py:83
 #: ui/translation_windows/all_translations_window.py:272
-#: ui/translation_windows/translation_quality_review_window.py:1153
+#: ui/translation_windows/translation_quality_review_window.py:1136
 #: utils/globals.py:191 utils/globals.py:218
 msgid "All"
 msgstr "All"
@@ -1294,24 +1294,26 @@ msgstr "All"
 msgid "(No Context)"
 msgstr "(No Context)"
 
-#: tests/test_outstanding_items_tsv_export.py:160
+#: tests/test_outstanding_items_tsv_export.py:169
 #: tests/test_outstanding_items_window.py:121
 #: ui/translation_windows/all_translations_window.py:182
-#: ui/translation_windows/outstanding_items/tsv_export.py:68
-#: ui/translation_windows/outstanding_items/window.py:797
+#: ui/translation_windows/outstanding_items/tsv_export.py:81
+#: ui/translation_windows/outstanding_items/window.py:883
 msgid "Translation Key"
 msgstr "Translation Key"
 
-#: tests/test_outstanding_items_tsv_export.py:161
+#: tests/test_outstanding_items_tsv_export.py:170
+#: tests/test_outstanding_items_tsv_export.py:229
+#: tests/test_outstanding_items_tsv_export.py:244
 #: ui/bulk_pot_analysis_window.py:126
-#: ui/translation_windows/outstanding_items/tsv_export.py:71
+#: ui/translation_windows/outstanding_items/tsv_export.py:84
 #: utils/globals.py:132 utils/globals.py:157 utils/globals.py:193
 #: utils/globals.py:220
 msgid "Missing"
 msgstr "Missing"
 
-#: tests/test_outstanding_items_tsv_export.py:169
-#: ui/translation_windows/outstanding_items/tsv_export.py:197
+#: tests/test_outstanding_items_tsv_export.py:178
+#: ui/translation_windows/outstanding_items/tsv_export.py:256
 msgid "Missing locales: {0}"
 msgstr "Missing locales: {0}"
 
@@ -1331,38 +1333,38 @@ msgid "Translate with Argos Translate"
 msgstr "Translate with Argos Translate"
 
 #: tests/test_quality_review_window.py:94
-#: ui/translation_windows/translation_quality_review_window.py:282
-#: ui/translation_windows/translation_quality_review_window.py:1222
+#: ui/translation_windows/translation_quality_review_window.py:266
+#: ui/translation_windows/translation_quality_review_window.py:1205
 msgid "Key"
 msgstr "Key"
 
 #: tests/test_quality_review_window.py:95 ui/bulk_pot_analysis_window.py:127
-#: ui/translation_windows/translation_quality_review_window.py:283
-#: ui/translation_windows/translation_quality_review_window.py:1223
+#: ui/translation_windows/translation_quality_review_window.py:267
+#: ui/translation_windows/translation_quality_review_window.py:1206
 msgid "Locales"
 msgstr "Locales"
 
 #: tests/test_quality_review_window.py:96
-#: ui/translation_windows/translation_quality_review_window.py:284
-#: ui/translation_windows/translation_quality_review_window.py:1224
+#: ui/translation_windows/translation_quality_review_window.py:268
+#: ui/translation_windows/translation_quality_review_window.py:1207
 msgid "Default locale value"
 msgstr "Default locale value"
 
 #: tests/test_quality_review_window.py:97
-#: ui/translation_windows/translation_quality_review_window.py:285
-#: ui/translation_windows/translation_quality_review_window.py:1225
+#: ui/translation_windows/translation_quality_review_window.py:269
+#: ui/translation_windows/translation_quality_review_window.py:1208
 msgid "Locale value"
 msgstr "Locale value"
 
 #: tests/test_quality_review_window.py:98
-#: ui/translation_windows/translation_quality_review_window.py:286
-#: ui/translation_windows/translation_quality_review_window.py:1226
+#: ui/translation_windows/translation_quality_review_window.py:270
+#: ui/translation_windows/translation_quality_review_window.py:1209
 msgid "Signal"
 msgstr "Signal"
 
 #: tests/test_quality_review_window.py:99
-#: ui/translation_windows/translation_quality_review_window.py:287
-#: ui/translation_windows/translation_quality_review_window.py:1227
+#: ui/translation_windows/translation_quality_review_window.py:271
+#: ui/translation_windows/translation_quality_review_window.py:1210
 msgid "Detail"
 msgstr "Detail"
 
@@ -1399,7 +1401,7 @@ msgstr "Refresh"
 #: ui/translation_progress_dialog.py:202
 #: ui/translation_windows/all_translations_window.py:110
 #: ui/translation_windows/all_translations_window.py:950
-#: ui/translation_windows/outstanding_items/window.py:200
+#: ui/translation_windows/outstanding_items/window.py:261
 msgid "Close"
 msgstr "Close"
 
@@ -1467,11 +1469,11 @@ msgstr "Untracked"
 msgid "Unknown"
 msgstr "Unknown"
 
-#: ui/bulk_pot_analysis_window.py:267
+#: ui/bulk_pot_analysis_window.py:267 ui/llm_settings_dialog.py:293
 msgid "Yes"
 msgstr "Yes"
 
-#: ui/bulk_pot_analysis_window.py:267
+#: ui/bulk_pot_analysis_window.py:267 ui/llm_settings_dialog.py:293
 msgid "No"
 msgstr "No"
 
@@ -1749,7 +1751,7 @@ msgstr ""
 "\n"
 "{}"
 
-#: ui/cross_project_analysis_window.py:549 ui/llm_settings_dialog.py:441
+#: ui/cross_project_analysis_window.py:549 ui/llm_settings_dialog.py:616
 #: ui/translation_windows/all_translations_window.py:624
 #: ui/translation_windows/all_translations_window.py:635
 msgid "Success"
@@ -1783,11 +1785,11 @@ msgstr "Preparing download..."
 msgid "Loading"
 msgstr "Loading"
 
-#: ui/llm_settings_dialog.py:42
+#: ui/llm_settings_dialog.py:65
 msgid "LLM Translation Settings"
 msgstr "LLM Translation Settings"
 
-#: ui/llm_settings_dialog.py:70
+#: ui/llm_settings_dialog.py:93
 msgid ""
 "Configure the prompt templates used when translating with LLM.\n"
 "Use the variables below to customize how translation requests are formatted."
@@ -1795,11 +1797,11 @@ msgstr ""
 "Configure the prompt templates used when translating with LLM.\n"
 "Use the variables below to customize how translation requests are formatted."
 
-#: ui/llm_settings_dialog.py:77
+#: ui/llm_settings_dialog.py:102
 msgid "Translation Mode & Model"
 msgstr "Translation Mode & Model"
 
-#: ui/llm_settings_dialog.py:81
+#: ui/llm_settings_dialog.py:106
 msgid ""
 "Choose how \"Translate All (LLM)\" issues requests. Translating all locales "
 "for a key at once is much faster (far fewer requests), but needs a model "
@@ -1815,19 +1817,19 @@ msgstr ""
 " at a time is slower but works better with small/local models. Each mode has"
 " its own prompt template, below."
 
-#: ui/llm_settings_dialog.py:92
+#: ui/llm_settings_dialog.py:117
 msgid "Translate one locale at a time (default)"
 msgstr "Translate one locale at a time (default)"
 
-#: ui/llm_settings_dialog.py:93
+#: ui/llm_settings_dialog.py:118
 msgid "Translate all locales for a key at once"
 msgstr "Translate all locales for a key at once"
 
-#: ui/llm_settings_dialog.py:102
+#: ui/llm_settings_dialog.py:127
 msgid "Model (one locale at a time):"
 msgstr "Model (one locale at a time):"
 
-#: ui/llm_settings_dialog.py:109
+#: ui/llm_settings_dialog.py:134
 msgid "Model (all locales per key):"
 msgstr "Model (all locales per key):"
 
@@ -1847,11 +1849,11 @@ msgstr ""
 " see a \"403 Forbidden\" error, try a different model here or run \"ollama "
 "run <model>\" in a terminal to check access first."
 
-#: ui/llm_settings_dialog.py:133
+#: ui/llm_settings_dialog.py:155
 msgid "Available Variables"
 msgstr "Available Variables"
 
-#: ui/llm_settings_dialog.py:141
+#: ui/llm_settings_dialog.py:163
 msgid ""
 "<i>Note: To include literal braces in the output, use double braces: {{{{ or"
 " }}}}</i>"
@@ -1859,19 +1861,19 @@ msgstr ""
 "<i>Note: To include literal braces in the output, use double braces: {{{{ or"
 " }}}}</i>"
 
-#: ui/llm_settings_dialog.py:151
+#: ui/llm_settings_dialog.py:173
 msgid "Prompt Template"
 msgstr "Prompt Template"
 
-#: ui/llm_settings_dialog.py:157
+#: ui/llm_settings_dialog.py:179
 msgid "Enter your prompt template here..."
 msgstr "Enter your prompt template here..."
 
-#: ui/llm_settings_dialog.py:164
+#: ui/llm_settings_dialog.py:186
 msgid "CJK Response Filtering"
 msgstr "CJK Response Filtering"
 
-#: ui/llm_settings_dialog.py:168
+#: ui/llm_settings_dialog.py:190
 msgid ""
 "Reject LLM responses with high CJK character ratio for non-CJK target locales.\n"
 "CJK target locales always bypass this filter."
@@ -1879,11 +1881,11 @@ msgstr ""
 "Reject LLM responses with high CJK character ratio for non-CJK target locales.\n"
 "CJK target locales always bypass this filter."
 
-#: ui/llm_settings_dialog.py:175
+#: ui/llm_settings_dialog.py:197
 msgid "Reject threshold:"
 msgstr "Reject threshold:"
 
-#: ui/llm_settings_dialog.py:180
+#: ui/llm_settings_dialog.py:202
 msgid ""
 "If CJK characters exceed this percentage, the response is rejected for non-"
 "CJK locales."
@@ -1891,15 +1893,15 @@ msgstr ""
 "If CJK characters exceed this percentage, the response is rejected for non-"
 "CJK locales."
 
-#: ui/llm_settings_dialog.py:188
+#: ui/llm_settings_dialog.py:210
 msgid "Preview (Example Output)"
 msgstr "Preview (Example Output)"
 
-#: ui/llm_settings_dialog.py:203
+#: ui/llm_settings_dialog.py:225
 msgid "Save as project-specific override (only for this project)"
 msgstr "Save as project-specific override (only for this project)"
 
-#: ui/llm_settings_dialog.py:206
+#: ui/llm_settings_dialog.py:228
 msgid ""
 "If checked, these settings will only be used for the current project.\n"
 "If unchecked, they will be saved as the global defaults for all projects."
@@ -1907,49 +1909,49 @@ msgstr ""
 "If checked, these settings will only be used for the current project.\n"
 "If unchecked, they will be saved as the global defaults for all projects."
 
-#: ui/llm_settings_dialog.py:216 ui/llm_settings_dialog.py:373
+#: ui/llm_settings_dialog.py:238 ui/llm_settings_dialog.py:548
 msgid "Reset to Default"
 msgstr "Reset to Default"
 
-#: ui/llm_settings_dialog.py:221 ui/llm_settings_dialog.py:399
+#: ui/llm_settings_dialog.py:243 ui/llm_settings_dialog.py:574
 msgid "Clear Project Override"
 msgstr "Clear Project Override"
 
-#: ui/llm_settings_dialog.py:223
+#: ui/llm_settings_dialog.py:245
 msgid "Remove project-specific settings and use global defaults"
 msgstr "Remove project-specific settings and use global defaults"
 
-#: ui/llm_settings_dialog.py:228
+#: ui/llm_settings_dialog.py:250
 msgid "Save"
 msgstr "Save"
 
-#: ui/llm_settings_dialog.py:232 ui/recent_projects_dialog.py:117
+#: ui/llm_settings_dialog.py:254 ui/recent_projects_dialog.py:117
 #: ui/setup_translation_project_window.py:153
 #: ui/translation_progress_dialog.py:122
-#: ui/translation_windows/outstanding_items/window.py:242
-#: ui/translation_windows/outstanding_items/window.py:598
+#: ui/translation_windows/outstanding_items/window.py:303
+#: ui/translation_windows/outstanding_items/window.py:659
 #: ui/translation_windows/replace_key_window.py:117
-#: ui/translation_windows/translation_quality_review_window.py:447
+#: ui/translation_windows/translation_quality_review_window.py:430
 msgid "Cancel"
 msgstr "Cancel"
 
-#: ui/llm_settings_dialog.py:272
+#: ui/llm_settings_dialog.py:446
 msgid "Prompt Template (all locales per key mode)"
 msgstr "Prompt Template (all locales per key mode)"
 
-#: ui/llm_settings_dialog.py:274
+#: ui/llm_settings_dialog.py:448
 msgid "Prompt Template (one locale at a time mode)"
 msgstr "Prompt Template (one locale at a time mode)"
 
-#: ui/llm_settings_dialog.py:363
+#: ui/llm_settings_dialog.py:538
 msgid "Error: Unknown variable {0}"
 msgstr "Error: Unknown variable {0}"
 
-#: ui/llm_settings_dialog.py:366
+#: ui/llm_settings_dialog.py:541
 msgid "Error: {0}"
 msgstr "Error: {0}"
 
-#: ui/llm_settings_dialog.py:374
+#: ui/llm_settings_dialog.py:549
 msgid ""
 "Are you sure you want to reset the prompt templates, translation mode, "
 "models, and CJK threshold to their defaults?"
@@ -1957,7 +1959,7 @@ msgstr ""
 "Are you sure you want to reset the prompt templates, translation mode, "
 "models, and CJK threshold to their defaults?"
 
-#: ui/llm_settings_dialog.py:400
+#: ui/llm_settings_dialog.py:575
 msgid ""
 "Are you sure you want to remove the project-specific settings?\n"
 "The global defaults will be used instead."
@@ -1965,35 +1967,35 @@ msgstr ""
 "Are you sure you want to remove the project-specific settings?\n"
 "The global defaults will be used instead."
 
-#: ui/llm_settings_dialog.py:442
+#: ui/llm_settings_dialog.py:617
 msgid "Project override cleared. Using global defaults."
 msgstr "Project override cleared. Using global defaults."
 
-#: ui/llm_settings_dialog.py:448
+#: ui/llm_settings_dialog.py:623
 msgid "Failed to clear project override."
 msgstr "Failed to clear project override."
 
-#: ui/llm_settings_dialog.py:466
+#: ui/llm_settings_dialog.py:641
 msgid "Invalid Template"
 msgstr "Invalid Template"
 
-#: ui/llm_settings_dialog.py:467
+#: ui/llm_settings_dialog.py:642
 msgid "Neither prompt template can be empty."
 msgstr "Neither prompt template can be empty."
 
-#: ui/llm_settings_dialog.py:476
+#: ui/llm_settings_dialog.py:651
 msgid "\"One locale at a time\" template is missing: {0}"
 msgstr "\"One locale at a time\" template is missing: {0}"
 
-#: ui/llm_settings_dialog.py:481
+#: ui/llm_settings_dialog.py:656
 msgid "\"All locales per key\" template is missing: {0}"
 msgstr "\"All locales per key\" template is missing: {0}"
 
-#: ui/llm_settings_dialog.py:487
+#: ui/llm_settings_dialog.py:662
 msgid "Missing Variables"
 msgstr "Missing Variables"
 
-#: ui/llm_settings_dialog.py:488
+#: ui/llm_settings_dialog.py:663
 msgid ""
 "Some templates are missing recommended variables:\n"
 "\n"
@@ -2007,19 +2009,19 @@ msgstr ""
 "\n"
 "This may cause translation issues. Save anyway?"
 
-#: ui/llm_settings_dialog.py:511
+#: ui/llm_settings_dialog.py:687
 msgid "project"
 msgstr "project"
 
-#: ui/llm_settings_dialog.py:511
+#: ui/llm_settings_dialog.py:687
 msgid "global"
 msgstr "global"
 
-#: ui/llm_settings_dialog.py:514
+#: ui/llm_settings_dialog.py:690
 msgid "LLM settings saved to {0} settings"
 msgstr "LLM settings saved to {0} settings"
 
-#: ui/llm_settings_dialog.py:523
+#: ui/llm_settings_dialog.py:699
 msgid "Failed to save settings."
 msgstr "Failed to save settings."
 
@@ -2449,43 +2451,43 @@ msgid "Translation Progress"
 msgstr "Translation Progress"
 
 #: ui/translation_progress_dialog.py:74
-#: ui/translation_windows/outstanding_items/window.py:586
+#: ui/translation_windows/outstanding_items/window.py:647
 msgid "Translation Method: {0}"
 msgstr "Translation Method: {0}"
 
 #: ui/translation_progress_dialog.py:95 ui/translation_progress_dialog.py:136
-#: ui/translation_windows/outstanding_items/window.py:638
+#: ui/translation_windows/outstanding_items/window.py:699
 msgid "{0} / {1} translations completed"
 msgstr "{0} / {1} translations completed"
 
 #: ui/translation_progress_dialog.py:105 ui/translation_progress_dialog.py:162
-#: ui/translation_windows/outstanding_items/window.py:595
-#: ui/translation_windows/outstanding_items/window.py:649
+#: ui/translation_windows/outstanding_items/window.py:656
+#: ui/translation_windows/outstanding_items/window.py:710
 msgid "Preparing..."
 msgstr "Preparing..."
 
 #: ui/translation_progress_dialog.py:148
-#: ui/translation_windows/outstanding_items/window.py:654
+#: ui/translation_windows/outstanding_items/window.py:715
 msgid "Estimating time remaining…"
 msgstr "Estimating time remaining…"
 
 #: ui/translation_progress_dialog.py:151
-#: ui/translation_windows/outstanding_items/window.py:656
+#: ui/translation_windows/outstanding_items/window.py:717
 msgid "~{0} remaining"
 msgstr "~{0} remaining"
 
 #: ui/translation_progress_dialog.py:155
-#: ui/translation_windows/outstanding_items/window.py:643
+#: ui/translation_windows/outstanding_items/window.py:704
 msgid "Translating: {0}"
 msgstr "Translating: {0}"
 
 #: ui/translation_progress_dialog.py:157
-#: ui/translation_windows/outstanding_items/window.py:645
+#: ui/translation_windows/outstanding_items/window.py:706
 msgid "Finished"
 msgstr "Finished"
 
 #: ui/translation_progress_dialog.py:160
-#: ui/translation_windows/outstanding_items/window.py:647
+#: ui/translation_windows/outstanding_items/window.py:708
 msgid "Stopped"
 msgstr "Stopped"
 
@@ -2505,12 +2507,12 @@ msgid "{0} hr {1} min"
 msgstr "{0} hr {1} min"
 
 #: ui/translation_progress_dialog.py:190
-#: ui/translation_windows/outstanding_items/window.py:735
+#: ui/translation_windows/outstanding_items/window.py:796
 msgid "Cancel Translation"
 msgstr "Cancel Translation"
 
 #: ui/translation_progress_dialog.py:191
-#: ui/translation_windows/outstanding_items/window.py:736
+#: ui/translation_windows/outstanding_items/window.py:797
 msgid ""
 "Are you sure you want to cancel the translation process?\n"
 "\n"
@@ -2521,7 +2523,7 @@ msgstr ""
 "Completed translations will be kept."
 
 #: ui/translation_progress_dialog.py:196
-#: ui/translation_windows/outstanding_items/window.py:742
+#: ui/translation_windows/outstanding_items/window.py:803
 msgid "Cancelling..."
 msgstr "Cancelling..."
 
@@ -2555,17 +2557,17 @@ msgid "Context:"
 msgstr "Context:"
 
 #: ui/translation_windows/all_translations_window.py:108
-#: ui/translation_windows/outstanding_items/window.py:198
+#: ui/translation_windows/outstanding_items/window.py:256
 msgid "Save Changes"
 msgstr "Save Changes"
 
 #: ui/translation_windows/all_translations_window.py:114
-#: ui/translation_windows/outstanding_items/window.py:204
+#: ui/translation_windows/outstanding_items/window.py:265
 msgid "Show Escaped Unicode"
 msgstr "Show Escaped Unicode"
 
 #: ui/translation_windows/all_translations_window.py:121
-#: ui/translation_windows/outstanding_items/window.py:185
+#: ui/translation_windows/outstanding_items/window.py:243
 msgid "Manage msgid exclusions and ignore regex patterns for this project."
 msgstr "Manage msgid exclusions and ignore regex patterns for this project."
 
@@ -2595,9 +2597,9 @@ msgstr ""
 #: ui/translation_windows/all_translations_window.py:544
 #: ui/translation_windows/all_translations_window.py:551
 #: ui/translation_windows/outstanding_items/context_menus.py:60
-#: ui/translation_windows/outstanding_items/window.py:192
-#: ui/translation_windows/outstanding_items/window.py:386
-#: ui/translation_windows/outstanding_items/window.py:393
+#: ui/translation_windows/outstanding_items/window.py:250
+#: ui/translation_windows/outstanding_items/window.py:447
+#: ui/translation_windows/outstanding_items/window.py:454
 #: ui/translation_windows/replace_key_window.py:114
 #: ui/translation_windows/replace_key_window.py:174
 #: ui/translation_windows/replace_key_window.py:183
@@ -2605,7 +2607,7 @@ msgid "Replace Key"
 msgstr "Replace Key"
 
 #: ui/translation_windows/all_translations_window.py:135
-#: ui/translation_windows/outstanding_items/window.py:195
+#: ui/translation_windows/outstanding_items/window.py:253
 msgid ""
 "Replace the selected translation key with a new one, carrying over its "
 "translations"
@@ -2634,12 +2636,12 @@ msgid "Delete Translation Key"
 msgstr "Delete Translation Key"
 
 #: ui/translation_windows/all_translations_window.py:544
-#: ui/translation_windows/outstanding_items/window.py:386
+#: ui/translation_windows/outstanding_items/window.py:447
 msgid "Select a translation key first."
 msgstr "Select a translation key first."
 
 #: ui/translation_windows/all_translations_window.py:551
-#: ui/translation_windows/outstanding_items/window.py:393
+#: ui/translation_windows/outstanding_items/window.py:454
 msgid "Could not find the selected translation key."
 msgstr "Could not find the selected translation key."
 
@@ -2727,7 +2729,7 @@ msgid "Replace All"
 msgstr "Replace All"
 
 #: ui/translation_windows/all_translations_window.py:958
-#: ui/translation_windows/translation_quality_review_window.py:270
+#: ui/translation_windows/translation_quality_review_window.py:254
 msgid "All locales"
 msgstr "All locales"
 
@@ -2833,7 +2835,7 @@ msgstr ""
 "\n"
 "The old key and its translations will be removed; the values shown above will be saved under the new key."
 
-#: ui/translation_windows/translation_quality_review_window.py:211
+#: ui/translation_windows/translation_quality_review_window.py:195
 msgid ""
 "Review possible issues (lower severity than Outstanding Items), manage "
 "exclusions and business rules per project, and use the LLM tab when catalog "
@@ -2845,21 +2847,21 @@ msgstr ""
 "review is enabled. Findings may be false positives—verify before changing "
 "translations."
 
-#: ui/translation_windows/translation_quality_review_window.py:226
+#: ui/translation_windows/translation_quality_review_window.py:210
 msgid "Possible issues"
 msgstr "Possible issues"
 
-#: ui/translation_windows/translation_quality_review_window.py:227
+#: ui/translation_windows/translation_quality_review_window.py:211
 msgid "Business rules"
 msgstr "Business rules"
 
-#: ui/translation_windows/translation_quality_review_window.py:228
-#: ui/translation_windows/translation_quality_review_window.py:743
-#: ui/translation_windows/translation_quality_review_window.py:749
+#: ui/translation_windows/translation_quality_review_window.py:212
+#: ui/translation_windows/translation_quality_review_window.py:726
+#: ui/translation_windows/translation_quality_review_window.py:732
 msgid "LLM review"
 msgstr "LLM review"
 
-#: ui/translation_windows/translation_quality_review_window.py:236
+#: ui/translation_windows/translation_quality_review_window.py:220
 msgid ""
 "Built-in checks: non-Latin-script locales with Latin words/runs and a "
 "separate mixed-script Latin-leakage signal; translations identical to the "
@@ -2881,79 +2883,79 @@ msgstr ""
 "key, with all affected locales listed in Locales. Respects project "
 "exclusions and ignore patterns. (English-ratio heuristic reserved.)"
 
-#: ui/translation_windows/translation_quality_review_window.py:246
+#: ui/translation_windows/translation_quality_review_window.py:230
 msgid "Filters"
 msgstr "Filters"
 
-#: ui/translation_windows/translation_quality_review_window.py:248
+#: ui/translation_windows/translation_quality_review_window.py:232
 msgid "Key contains:"
 msgstr "Key contains:"
 
-#: ui/translation_windows/translation_quality_review_window.py:250
+#: ui/translation_windows/translation_quality_review_window.py:234
 msgid "e.g. home.index"
 msgstr "e.g. home.index"
 
-#: ui/translation_windows/translation_quality_review_window.py:254
+#: ui/translation_windows/translation_quality_review_window.py:238
 msgid "Default value contains:"
 msgstr "Default value contains:"
 
-#: ui/translation_windows/translation_quality_review_window.py:259
+#: ui/translation_windows/translation_quality_review_window.py:243
 msgid "Locale value contains:"
 msgstr "Locale value contains:"
 
-#: ui/translation_windows/translation_quality_review_window.py:264
+#: ui/translation_windows/translation_quality_review_window.py:248
 msgid "Detail contains:"
 msgstr "Detail contains:"
 
-#: ui/translation_windows/translation_quality_review_window.py:269
+#: ui/translation_windows/translation_quality_review_window.py:253
 msgid "Target locale:"
 msgstr "Target locale:"
 
-#: ui/translation_windows/translation_quality_review_window.py:273
+#: ui/translation_windows/translation_quality_review_window.py:257
 msgid "Signal:"
 msgstr "Signal:"
 
-#: ui/translation_windows/translation_quality_review_window.py:274
+#: ui/translation_windows/translation_quality_review_window.py:258
 msgid "All signals"
 msgstr "All signals"
 
-#: ui/translation_windows/translation_quality_review_window.py:323
-#: ui/translation_windows/translation_quality_review_window.py:890
+#: ui/translation_windows/translation_quality_review_window.py:307
+#: ui/translation_windows/translation_quality_review_window.py:873
 msgid "Run heuristic analysis"
 msgstr "Run heuristic analysis"
 
-#: ui/translation_windows/translation_quality_review_window.py:325
+#: ui/translation_windows/translation_quality_review_window.py:309
 msgid "Reloads from disk and scans for advisory signals (may take a moment)."
 msgstr "Reloads from disk and scans for advisory signals (may take a moment)."
 
-#: ui/translation_windows/translation_quality_review_window.py:329
-#: ui/translation_windows/translation_quality_review_window.py:1254
+#: ui/translation_windows/translation_quality_review_window.py:313
+#: ui/translation_windows/translation_quality_review_window.py:1237
 msgid "IDE glyph highlight help"
 msgstr "IDE glyph highlight help"
 
-#: ui/translation_windows/translation_quality_review_window.py:331
+#: ui/translation_windows/translation_quality_review_window.py:315
 msgid ""
 "Explain why IDE character highlighting can differ from script heuristics."
 msgstr ""
 "Explain why IDE character highlighting can differ from script heuristics."
 
-#: ui/translation_windows/translation_quality_review_window.py:335
+#: ui/translation_windows/translation_quality_review_window.py:319
 msgid "Export filtered TSV…"
 msgstr "Export filtered TSV…"
 
-#: ui/translation_windows/translation_quality_review_window.py:337
+#: ui/translation_windows/translation_quality_review_window.py:321
 msgid "Export the currently filtered rows from this table to a TSV file."
 msgstr "Export the currently filtered rows from this table to a TSV file."
 
-#: ui/translation_windows/translation_quality_review_window.py:341
+#: ui/translation_windows/translation_quality_review_window.py:325
 msgid "Heuristic exclusions..."
 msgstr "Heuristic exclusions..."
 
-#: ui/translation_windows/translation_quality_review_window.py:343
+#: ui/translation_windows/translation_quality_review_window.py:327
 msgid "Manage excluded msgids and ignore regex patterns for this project."
 msgstr "Manage excluded msgids and ignore regex patterns for this project."
 
-#: ui/translation_windows/translation_quality_review_window.py:358
+#: ui/translation_windows/translation_quality_review_window.py:342
 msgid ""
 "Per-project rules saved in application settings. The rule engine may still "
 "be extended; use “Run custom rules” to evaluate when implemented."
@@ -2961,30 +2963,30 @@ msgstr ""
 "Per-project rules saved in application settings. The rule engine may still "
 "be extended; use “Run custom rules” to evaluate when implemented."
 
-#: ui/translation_windows/translation_quality_review_window.py:365
-#: ui/translation_windows/translation_quality_review_window.py:668
-#: ui/translation_windows/translation_quality_review_window.py:688
-#: ui/translation_windows/translation_quality_review_window.py:697
+#: ui/translation_windows/translation_quality_review_window.py:349
+#: ui/translation_windows/translation_quality_review_window.py:651
+#: ui/translation_windows/translation_quality_review_window.py:671
+#: ui/translation_windows/translation_quality_review_window.py:680
 msgid "Custom rules"
 msgstr "Custom rules"
 
-#: ui/translation_windows/translation_quality_review_window.py:373
+#: ui/translation_windows/translation_quality_review_window.py:357
 msgid "Add rule…"
 msgstr "Add rule…"
 
-#: ui/translation_windows/translation_quality_review_window.py:374
+#: ui/translation_windows/translation_quality_review_window.py:358
 msgid "Edit…"
 msgstr "Edit…"
 
-#: ui/translation_windows/translation_quality_review_window.py:375
+#: ui/translation_windows/translation_quality_review_window.py:359
 msgid "Remove"
 msgstr "Remove"
 
-#: ui/translation_windows/translation_quality_review_window.py:387
+#: ui/translation_windows/translation_quality_review_window.py:371
 msgid "Run custom rules"
 msgstr "Run custom rules"
 
-#: ui/translation_windows/translation_quality_review_window.py:389
+#: ui/translation_windows/translation_quality_review_window.py:373
 msgid ""
 "Evaluate saved rules against the loaded catalog (when the engine reports "
 "findings)."
@@ -3008,14 +3010,14 @@ msgstr ""
 "loaded translations (e.g. Check Status). Cancel stops between batches; the "
 "current request may still finish."
 
-#: ui/translation_windows/translation_quality_review_window.py:433
+#: ui/translation_windows/translation_quality_review_window.py:416
 msgid ""
 "Progress lines and the final report appear here after you run the analysis."
 msgstr ""
 "Progress lines and the final report appear here after you run the analysis."
 
-#: ui/translation_windows/translation_quality_review_window.py:438
-#: ui/translation_windows/translation_quality_review_window.py:731
+#: ui/translation_windows/translation_quality_review_window.py:421
+#: ui/translation_windows/translation_quality_review_window.py:714
 msgid "Run LLM analysis"
 msgstr "Run LLM analysis"
 
@@ -3027,22 +3029,22 @@ msgstr ""
 "Uses lib.llm.LLM via Ollama (localhost:11434), with the per-key/all-locales "
 "model from LLM Settings. May take several minutes."
 
-#: ui/translation_windows/translation_quality_review_window.py:449
+#: ui/translation_windows/translation_quality_review_window.py:432
 msgid "Request stop after the current batch completes."
 msgstr "Request stop after the current batch completes."
 
-#: ui/translation_windows/outstanding_items/window.py:178
-#: ui/translation_windows/translation_quality_review_window.py:452
+#: ui/translation_windows/outstanding_items/window.py:236
+#: ui/translation_windows/translation_quality_review_window.py:435
 msgid "LLM Settings"
 msgstr "LLM Settings"
 
-#: ui/translation_windows/outstanding_items/window.py:180
-#: ui/translation_windows/translation_quality_review_window.py:454
+#: ui/translation_windows/outstanding_items/window.py:238
+#: ui/translation_windows/translation_quality_review_window.py:437
 msgid "Configure LLM translation prompt template"
 msgstr "Configure LLM translation prompt template"
 
-#: ui/translation_windows/translation_quality_review_window.py:456
-#: ui/translation_windows/translation_quality_review_window.py:732
+#: ui/translation_windows/translation_quality_review_window.py:439
+#: ui/translation_windows/translation_quality_review_window.py:715
 msgid "Simulate (no network)"
 msgstr "Simulate (no network)"
 
@@ -3060,45 +3062,45 @@ msgstr ""
 "itself (e.g. after changing its threading code) without paying for a real "
 "run."
 
-#: ui/translation_windows/translation_quality_review_window.py:485
+#: ui/translation_windows/translation_quality_review_window.py:468
 msgid "Select a project with settings support."
 msgstr "Select a project with settings support."
 
-#: ui/translation_windows/translation_quality_review_window.py:553
+#: ui/translation_windows/translation_quality_review_window.py:536
 msgid "(unnamed rule)"
 msgstr "(unnamed rule)"
 
-#: ui/translation_windows/translation_quality_review_window.py:574
+#: ui/translation_windows/translation_quality_review_window.py:557
 msgid "Rule name:"
 msgstr "Rule name:"
 
-#: ui/translation_windows/translation_quality_review_window.py:581
+#: ui/translation_windows/translation_quality_review_window.py:564
 msgid "Rule name cannot be empty."
 msgstr "Rule name cannot be empty."
 
-#: ui/translation_windows/translation_quality_review_window.py:586
+#: ui/translation_windows/translation_quality_review_window.py:569
 msgid "Description or notes (optional):"
 msgstr "Description or notes (optional):"
 
-#: ui/translation_windows/translation_quality_review_window.py:596
+#: ui/translation_windows/translation_quality_review_window.py:579
 msgid "Add rule"
 msgstr "Add rule"
 
-#: ui/translation_windows/translation_quality_review_window.py:604
-#: ui/translation_windows/translation_quality_review_window.py:627
-#: ui/translation_windows/translation_quality_review_window.py:652
+#: ui/translation_windows/translation_quality_review_window.py:587
+#: ui/translation_windows/translation_quality_review_window.py:610
+#: ui/translation_windows/translation_quality_review_window.py:635
 msgid "Could not save custom rules."
 msgstr "Could not save custom rules."
 
-#: ui/translation_windows/translation_quality_review_window.py:618
+#: ui/translation_windows/translation_quality_review_window.py:601
 msgid "Edit rule"
 msgstr "Edit rule"
 
-#: ui/translation_windows/translation_quality_review_window.py:642
+#: ui/translation_windows/translation_quality_review_window.py:625
 msgid "Remove rule"
 msgstr "Remove rule"
 
-#: ui/translation_windows/translation_quality_review_window.py:643
+#: ui/translation_windows/translation_quality_review_window.py:626
 msgid ""
 "Remove this rule?\n"
 "\n"
@@ -3108,16 +3110,16 @@ msgstr ""
 "\n"
 "{0}"
 
-#: ui/translation_windows/translation_quality_review_window.py:662
-#: ui/translation_windows/translation_quality_review_window.py:797
+#: ui/translation_windows/translation_quality_review_window.py:645
+#: ui/translation_windows/translation_quality_review_window.py:780
 msgid "Load translation data first (e.g. Check Status on the main window)."
 msgstr "Load translation data first (e.g. Check Status on the main window)."
 
-#: ui/translation_windows/translation_quality_review_window.py:669
+#: ui/translation_windows/translation_quality_review_window.py:652
 msgid "Add at least one rule before running."
 msgstr "Add at least one rule before running."
 
-#: ui/translation_windows/translation_quality_review_window.py:690
+#: ui/translation_windows/translation_quality_review_window.py:673
 msgid ""
 "No findings reported. Rules are saved for this project; extend the rule "
 "engine in i18n.translation_quality_review when you add evaluators."
@@ -3125,15 +3127,15 @@ msgstr ""
 "No findings reported. Rules are saved for this project; extend the rule "
 "engine in i18n.translation_quality_review when you add evaluators."
 
-#: ui/translation_windows/translation_quality_review_window.py:698
+#: ui/translation_windows/translation_quality_review_window.py:681
 msgid "Reported {0} finding(s). (Detailed table UI can be added later.)"
 msgstr "Reported {0} finding(s). (Detailed table UI can be added later.)"
 
-#: ui/translation_windows/translation_quality_review_window.py:737
+#: ui/translation_windows/translation_quality_review_window.py:720
 msgid "--- Final report ---"
 msgstr "--- Final report ---"
 
-#: ui/translation_windows/translation_quality_review_window.py:761
+#: ui/translation_windows/translation_quality_review_window.py:744
 msgid ""
 "Cancellation requested — will stop after the current batch/request completes"
 " (the LLM call in progress cannot be interrupted mid-flight)."
@@ -3141,102 +3143,102 @@ msgstr ""
 "Cancellation requested — will stop after the current batch/request completes"
 " (the LLM call in progress cannot be interrupted mid-flight)."
 
-#: ui/translation_windows/translation_quality_review_window.py:804
+#: ui/translation_windows/translation_quality_review_window.py:787
 msgid "Starting catalog LLM review…"
 msgstr "Starting catalog LLM review…"
 
-#: ui/translation_windows/translation_quality_review_window.py:814
-#: ui/translation_windows/translation_quality_review_window.py:860
-#: ui/translation_windows/translation_quality_review_window.py:876
+#: ui/translation_windows/translation_quality_review_window.py:797
+#: ui/translation_windows/translation_quality_review_window.py:843
+#: ui/translation_windows/translation_quality_review_window.py:859
 msgid "Running…"
 msgstr "Running…"
 
-#: ui/translation_windows/translation_quality_review_window.py:850
+#: ui/translation_windows/translation_quality_review_window.py:833
 msgid "Starting simulated LLM review (no network, no credits)…"
 msgstr "Starting simulated LLM review (no network, no credits)…"
 
-#: ui/translation_windows/translation_quality_review_window.py:865
+#: ui/translation_windows/translation_quality_review_window.py:848
 msgid "No project or translation manager available."
 msgstr "No project or translation manager available."
 
-#: ui/translation_windows/translation_quality_review_window.py:897
+#: ui/translation_windows/translation_quality_review_window.py:880
 msgid "Quality review failed."
 msgstr "Quality review failed."
 
-#: ui/translation_windows/translation_quality_review_window.py:910
+#: ui/translation_windows/translation_quality_review_window.py:893
 msgid "Quality review"
 msgstr "Quality review"
 
-#: ui/translation_windows/translation_quality_review_window.py:911
+#: ui/translation_windows/translation_quality_review_window.py:894
 msgid "No advisory findings for the current built-in heuristics."
 msgstr "No advisory findings for the current built-in heuristics."
 
-#: ui/translation_windows/translation_quality_review_window.py:1004
+#: ui/translation_windows/translation_quality_review_window.py:987
 msgid "Open in All Translations"
 msgstr "Open in All Translations"
 
-#: ui/translation_windows/translation_quality_review_window.py:1158
+#: ui/translation_windows/translation_quality_review_window.py:1141
 msgid "{0} selected"
 msgstr "{0} selected"
 
-#: ui/translation_windows/translation_quality_review_window.py:1207
-#: ui/translation_windows/translation_quality_review_window.py:1242
-#: ui/translation_windows/translation_quality_review_window.py:1249
+#: ui/translation_windows/translation_quality_review_window.py:1190
+#: ui/translation_windows/translation_quality_review_window.py:1225
+#: ui/translation_windows/translation_quality_review_window.py:1232
 msgid "Export TSV"
 msgstr "Export TSV"
 
-#: ui/translation_windows/translation_quality_review_window.py:1207
+#: ui/translation_windows/translation_quality_review_window.py:1190
 msgid "No filtered rows to export."
 msgstr "No filtered rows to export."
 
-#: ui/translation_windows/translation_quality_review_window.py:1212
+#: ui/translation_windows/translation_quality_review_window.py:1195
 msgid "Export filtered findings as TSV"
 msgstr "Export filtered findings as TSV"
 
-#: ui/translation_windows/translation_quality_review_window.py:1214
+#: ui/translation_windows/translation_quality_review_window.py:1197
 msgid "TSV files (*.tsv);;All files (*.*)"
 msgstr "TSV files (*.tsv);;All files (*.*)"
 
-#: ui/translation_windows/translation_quality_review_window.py:1243
+#: ui/translation_windows/translation_quality_review_window.py:1226
 msgid ""
 "Exported {0} row(s) to:\n"
 "{1}"
 msgstr ""
 "Exported {0} row(s) to:\n"
 "{1}"
+
+#: ui/translation_windows/translation_quality_review_window.py:1232
+msgid ""
+"Could not export TSV:\n"
+"{0}"
+msgstr ""
+"Could not export TSV:\n"
+"{0}"
+
+#: ui/translation_windows/translation_quality_review_window.py:1239
+msgid ""
+"Your IDE may highlight visually confusable Unicode glyphs (for security / "
+"typo prevention), which is separate from this app's script heuristics. A "
+"highlighted character is not always wrong for the target language."
+msgstr ""
+"Your IDE may highlight visually confusable Unicode glyphs (for security / "
+"typo prevention), which is separate from this app's script heuristics. A "
+"highlighted character is not always wrong for the target language."
+
+#: ui/translation_windows/translation_quality_review_window.py:1244
+msgid ""
+"Important: this highlighting can look inconsistent in non-English "
+"translation text and may not match language expectations. If something looks"
+" suspicious, trust Unicode code points and script names (for example, U+0435"
+" CYRILLIC SMALL LETTER IE vs U+0065 LATIN SMALL LETTER E), not visual shape."
+msgstr ""
+"Important: this highlighting can look inconsistent in non-English "
+"translation text and may not match language expectations. If something looks"
+" suspicious, trust Unicode code points and script names (for example, U+0435"
+" CYRILLIC SMALL LETTER IE vs U+0065 LATIN SMALL LETTER E), not visual shape."
 
 #: ui/translation_windows/translation_quality_review_window.py:1249
 msgid ""
-"Could not export TSV:\n"
-"{0}"
-msgstr ""
-"Could not export TSV:\n"
-"{0}"
-
-#: ui/translation_windows/translation_quality_review_window.py:1256
-msgid ""
-"Your IDE may highlight visually confusable Unicode glyphs (for security / "
-"typo prevention), which is separate from this app's script heuristics. A "
-"highlighted character is not always wrong for the target language."
-msgstr ""
-"Your IDE may highlight visually confusable Unicode glyphs (for security / "
-"typo prevention), which is separate from this app's script heuristics. A "
-"highlighted character is not always wrong for the target language."
-
-#: ui/translation_windows/translation_quality_review_window.py:1261
-msgid ""
-"Important: this highlighting can look inconsistent in non-English "
-"translation text and may not match language expectations. If something looks"
-" suspicious, trust Unicode code points and script names (for example, U+0435"
-" CYRILLIC SMALL LETTER IE vs U+0065 LATIN SMALL LETTER E), not visual shape."
-msgstr ""
-"Important: this highlighting can look inconsistent in non-English "
-"translation text and may not match language expectations. If something looks"
-" suspicious, trust Unicode code points and script names (for example, U+0435"
-" CYRILLIC SMALL LETTER IE vs U+0065 LATIN SMALL LETTER E), not visual shape."
-
-#: ui/translation_windows/translation_quality_review_window.py:1266
-msgid ""
 "For more details see the test method "
 "`test_codepoint_clarity_for_confusables` in "
 "`tests/test_translation_quality_review.py`."
@@ -3245,7 +3247,7 @@ msgstr ""
 "`test_codepoint_clarity_for_confusables` in "
 "`tests/test_translation_quality_review.py`."
 
-#: ui/translation_windows/translation_quality_review_window.py:1269
+#: ui/translation_windows/translation_quality_review_window.py:1252
 msgid ""
 "In Cursor/VS Code the confusable character highlighting is controlled by editor.unicodeHighlight settings, especially:\n"
 "- editor.unicodeHighlight.ambiguousCharacters\n"
@@ -3257,7 +3259,7 @@ msgstr ""
 "- editor.unicodeHighlight.allowedLocales\n"
 "- editor.unicodeHighlight.allowedCharacters"
 
-#: ui/translation_windows/translation_quality_review_window.py:1275
+#: ui/translation_windows/translation_quality_review_window.py:1258
 msgid ""
 "Quality Review findings are based on actual Unicode script values loaded "
 "from translation files."
@@ -3333,106 +3335,108 @@ msgstr "Multi-locale translation failed for {0}: {1}"
 msgid "Translation cancellation requested"
 msgstr "Translation cancellation requested"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:69
+#: ui/translation_windows/outstanding_items/tsv_export.py:82
 msgid "Default Locale Value"
 msgstr "Default Locale Value"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:70
+#: ui/translation_windows/outstanding_items/tsv_export.py:83
 msgid "Defined without Error"
 msgstr "Defined without Error"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:72
+#: ui/translation_windows/outstanding_items/tsv_export.py:85
 #: utils/globals.py:134 utils/globals.py:159 utils/globals.py:195
 #: utils/globals.py:222
 msgid "Invalid Unicode"
 msgstr "Invalid Unicode"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:73
+#: ui/translation_windows/outstanding_items/tsv_export.py:86
 #: utils/globals.py:138 utils/globals.py:163 utils/globals.py:199
 #: utils/globals.py:226
 msgid "Invalid Braces"
 msgstr "Invalid Braces"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:74
+#: ui/translation_windows/outstanding_items/tsv_export.py:87
 #: utils/globals.py:140 utils/globals.py:165 utils/globals.py:201
 #: utils/globals.py:228
 msgid "Invalid Leading Space"
 msgstr "Invalid Leading Space"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:75
+#: ui/translation_windows/outstanding_items/tsv_export.py:88
 #: utils/globals.py:142 utils/globals.py:167 utils/globals.py:203
 #: utils/globals.py:230
 msgid "Invalid Newline"
 msgstr "Invalid Newline"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:76
+#: ui/translation_windows/outstanding_items/tsv_export.py:89
 #: utils/globals.py:144 utils/globals.py:169 utils/globals.py:205
 #: utils/globals.py:232
 msgid "Invalid Character Set"
 msgstr "Invalid Character Set"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:77
+#: ui/translation_windows/outstanding_items/tsv_export.py:90
 msgid "Invalid Locale Values"
 msgstr "Invalid Locale Values"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:92
+#: ui/translation_windows/outstanding_items/tsv_export.py:129
 msgid "No Data"
 msgstr "No Data"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:92
+#: ui/translation_windows/outstanding_items/tsv_export.py:129
 msgid "There are no outstanding rows to export."
 msgstr "There are no outstanding rows to export."
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:167
-#: ui/translation_windows/outstanding_items/window.py:188
+#: ui/translation_windows/outstanding_items/tsv_export.py:226
+#: ui/translation_windows/outstanding_items/window.py:246
 msgid "Export Outstanding TSV"
 msgstr "Export Outstanding TSV"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:169
+#: ui/translation_windows/outstanding_items/tsv_export.py:228
 msgid "TSV Files (*.tsv);;All Files (*)"
 msgstr "TSV Files (*.tsv);;All Files (*)"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:181
+#: ui/translation_windows/outstanding_items/tsv_export.py:240
 msgid "Outstanding Translation Export"
 msgstr "Outstanding Translation Export"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:190
+#: ui/translation_windows/outstanding_items/tsv_export.py:249
 msgid "Invalid Issue Details"
 msgstr "Invalid Issue Details"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:193
+#: tests/test_outstanding_items_tsv_export.py:297
+#: ui/translation_windows/outstanding_items/tsv_export.py:252
+#: ui/translation_windows/outstanding_items/tsv_export.py:290
 msgid "Default locale value: {0}"
 msgstr "Default locale value: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:198
+#: ui/translation_windows/outstanding_items/tsv_export.py:257
 msgid "Invalid Unicode locales: {0}"
 msgstr "Invalid Unicode locales: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:199
+#: ui/translation_windows/outstanding_items/tsv_export.py:258
 msgid "Invalid braces locales: {0}"
 msgstr "Invalid braces locales: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:200
+#: ui/translation_windows/outstanding_items/tsv_export.py:259
 msgid "Invalid leading-space locales: {0}"
 msgstr "Invalid leading-space locales: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:201
+#: ui/translation_windows/outstanding_items/tsv_export.py:260
 msgid "Invalid newline locales: {0}"
 msgstr "Invalid newline locales: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:202
+#: ui/translation_windows/outstanding_items/tsv_export.py:261
 msgid "Invalid character-set locales: {0}"
 msgstr "Invalid character-set locales: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:214
+#: ui/translation_windows/outstanding_items/tsv_export.py:273
 msgid "Invalid locale values: {0}"
 msgstr "Invalid locale values: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:220
+#: ui/translation_windows/outstanding_items/tsv_export.py:299
 msgid "Export Complete"
 msgstr "Export Complete"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:221
+#: ui/translation_windows/outstanding_items/tsv_export.py:300
 msgid ""
 "Exported {0} outstanding key(s) to:\n"
 "{1}\n"
@@ -3446,15 +3450,15 @@ msgstr ""
 "Markdown companion:\n"
 "{2}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:228
+#: ui/translation_windows/outstanding_items/tsv_export.py:307
 msgid "Failed to export outstanding TSV: {0}"
 msgstr "Failed to export outstanding TSV: {0}"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:231
+#: ui/translation_windows/outstanding_items/tsv_export.py:310
 msgid "Export Failed"
 msgstr "Export Failed"
 
-#: ui/translation_windows/outstanding_items/tsv_export.py:232
+#: ui/translation_windows/outstanding_items/tsv_export.py:311
 msgid ""
 "Could not export TSV file:\n"
 "{0}"
@@ -3466,67 +3470,67 @@ msgstr ""
 msgid "Outstanding Translation Items"
 msgstr "Outstanding Translation Items"
 
-#: ui/translation_windows/outstanding_items/window.py:121
+#: ui/translation_windows/outstanding_items/window.py:126
 msgid "Translation in Progress"
 msgstr "Translation in Progress"
 
-#: ui/translation_windows/outstanding_items/window.py:122
+#: ui/translation_windows/outstanding_items/window.py:127
 msgid "Translation is in progress. Are you sure you want to close?"
 msgstr "Translation is in progress. Are you sure you want to close?"
 
-#: ui/translation_windows/outstanding_items/window.py:170
+#: ui/translation_windows/outstanding_items/window.py:228
 msgid "Translate All (Argos)"
 msgstr "Translate All (Argos)"
 
-#: ui/translation_windows/outstanding_items/window.py:172
+#: ui/translation_windows/outstanding_items/window.py:230
 msgid "Translate all missing items using Argos Translate (fast, offline)"
 msgstr "Translate all missing items using Argos Translate (fast, offline)"
 
-#: ui/translation_windows/outstanding_items/window.py:174
+#: ui/translation_windows/outstanding_items/window.py:232
 msgid "Translate All (LLM)"
 msgstr "Translate All (LLM)"
 
-#: ui/translation_windows/outstanding_items/window.py:176
+#: ui/translation_windows/outstanding_items/window.py:234
 msgid "Translate all missing items using LLM (slower, higher quality)"
 msgstr "Translate all missing items using LLM (slower, higher quality)"
 
-#: ui/translation_windows/outstanding_items/window.py:190
+#: ui/translation_windows/outstanding_items/window.py:248
 msgid "Export outstanding keys and invalid locale buckets to TSV"
 msgstr "Export outstanding keys and invalid locale buckets to TSV"
 
-#: ui/translation_windows/outstanding_items/window.py:324
+#: ui/translation_windows/outstanding_items/window.py:385
 msgid "No Default Translation"
 msgstr "No Default Translation"
 
-#: ui/translation_windows/outstanding_items/window.py:325
+#: ui/translation_windows/outstanding_items/window.py:386
 msgid "The default locale translation is empty for this row."
 msgstr "The default locale translation is empty for this row."
 
-#: ui/translation_windows/outstanding_items/window.py:341
+#: ui/translation_windows/outstanding_items/window.py:402
 msgid "No Missing Values"
 msgstr "No Missing Values"
 
-#: ui/translation_windows/outstanding_items/window.py:342
+#: ui/translation_windows/outstanding_items/window.py:403
 msgid "No missing values were found in this row."
 msgstr "No missing values were found in this row."
 
-#: ui/translation_windows/outstanding_items/window.py:356
+#: ui/translation_windows/outstanding_items/window.py:417
 msgid "{0} (+{1} duplicate keys)"
 msgstr "{0} (+{1} duplicate keys)"
 
-#: ui/translation_windows/outstanding_items/window.py:526
+#: ui/translation_windows/outstanding_items/window.py:587
 msgid "No Items"
 msgstr "No Items"
 
-#: ui/translation_windows/outstanding_items/window.py:526
+#: ui/translation_windows/outstanding_items/window.py:587
 msgid "No missing translations found."
 msgstr "No missing translations found."
 
-#: ui/translation_windows/outstanding_items/window.py:535
+#: ui/translation_windows/outstanding_items/window.py:596
 msgid "LLM (all locales per key)"
 msgstr "LLM (all locales per key)"
 
-#: ui/translation_windows/outstanding_items/window.py:537
+#: ui/translation_windows/outstanding_items/window.py:598
 msgid ""
 "\n"
 "\n"
@@ -3536,7 +3540,7 @@ msgstr ""
 "\n"
 "This will make {0} LLM request(s), one per key covering all its missing locales at once, using model \"{1}\"."
 
-#: ui/translation_windows/outstanding_items/window.py:550
+#: ui/translation_windows/outstanding_items/window.py:611
 msgid ""
 "\n"
 "\n"
@@ -3546,11 +3550,11 @@ msgstr ""
 "\n"
 "This will make one LLM request per missing locale, using model \"{0}\"."
 
-#: ui/translation_windows/outstanding_items/window.py:556
+#: ui/translation_windows/outstanding_items/window.py:617
 msgid "Confirm Translation"
 msgstr "Confirm Translation"
 
-#: ui/translation_windows/outstanding_items/window.py:557
+#: ui/translation_windows/outstanding_items/window.py:618
 msgid ""
 "This will translate {0} missing items using {1}.\n"
 "\n"
@@ -3566,23 +3570,23 @@ msgstr ""
 "\n"
 "Continue?"
 
-#: ui/translation_windows/outstanding_items/window.py:575
+#: ui/translation_windows/outstanding_items/window.py:636
 msgid "Mode: all locales per key (model: {0})"
 msgstr "Mode: all locales per key (model: {0})"
 
-#: ui/translation_windows/outstanding_items/window.py:579
+#: ui/translation_windows/outstanding_items/window.py:640
 msgid "Mode: one locale at a time (model: {0})"
 msgstr "Mode: one locale at a time (model: {0})"
 
-#: ui/translation_windows/outstanding_items/window.py:702
+#: ui/translation_windows/outstanding_items/window.py:763
 msgid "Translation error: {0}"
 msgstr "Translation error: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:703
+#: ui/translation_windows/outstanding_items/window.py:764
 msgid "Translation Error"
 msgstr "Translation Error"
 
-#: ui/translation_windows/outstanding_items/window.py:704
+#: ui/translation_windows/outstanding_items/window.py:765
 msgid ""
 "An error occurred during translation:\n"
 "{0}"
@@ -3590,11 +3594,11 @@ msgstr ""
 "An error occurred during translation:\n"
 "{0}"
 
-#: ui/translation_windows/outstanding_items/window.py:715
+#: ui/translation_windows/outstanding_items/window.py:776
 msgid "Translation batch stopped early: {0}"
 msgstr "Translation batch stopped early: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:720
+#: ui/translation_windows/outstanding_items/window.py:781
 msgid ""
 "Translation stopped early: {0}\n"
 "\n"
@@ -3604,11 +3608,11 @@ msgstr ""
 "\n"
 "Items completed before this happened (shown above) were kept."
 
-#: ui/translation_windows/outstanding_items/window.py:915
+#: ui/translation_windows/outstanding_items/window.py:1001
 msgid "All Translations Resolved"
 msgstr "All Translations Resolved"
 
-#: ui/translation_windows/outstanding_items/window.py:916
+#: ui/translation_windows/outstanding_items/window.py:1002
 msgid ""
 "All outstanding translation(s) were automatically filled from existing translations with matching default values.\n"
 "\n"
@@ -3622,19 +3626,19 @@ msgstr ""
 "\n"
 "Queued {1} pre-filled locale update(s) for save."
 
-#: ui/translation_windows/outstanding_items/window.py:950
+#: ui/translation_windows/outstanding_items/window.py:1036
 msgid "{0} ({1} duplicates)"
 msgstr "{0} ({1} duplicates)"
 
-#: ui/translation_windows/outstanding_items/window.py:954
+#: ui/translation_windows/outstanding_items/window.py:1040
 msgid "This translation represents {0} keys with the same default value:"
 msgstr "This translation represents {0} keys with the same default value:"
 
-#: ui/translation_windows/outstanding_items/window.py:1020
+#: ui/translation_windows/outstanding_items/window.py:1107
 msgid "Save includes hidden duplicate-prefill updates"
 msgstr "Save includes hidden duplicate-prefill updates"
 
-#: ui/translation_windows/outstanding_items/window.py:1022
+#: ui/translation_windows/outstanding_items/window.py:1109
 msgid ""
 "This save will also persist {0} pre-filled duplicate update(s), including keys that may not be visible in the current table.\n"
 "\n"
@@ -3644,11 +3648,11 @@ msgstr ""
 "\n"
 "Continue?"
 
-#: ui/translation_windows/outstanding_items/window.py:1112
+#: ui/translation_windows/outstanding_items/window.py:1200
 msgid "Error during save changes: {0}"
 msgstr "Error during save changes: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:1113
+#: ui/translation_windows/outstanding_items/window.py:1201
 msgid "Failed to save changes: {0}"
 msgstr "Failed to save changes: {0}"
 
@@ -3805,35 +3809,35 @@ msgstr "Detected JavaScript project: {0}"
 msgid "Could not determine project type for: {0}"
 msgstr "Could not determine project type for: {0}"
 
-#: utils/settings_manager.py:103
+#: utils/settings_manager.py:101
 msgid "Could not migrate settings schema: {0}"
 msgstr "Could not migrate settings schema: {0}"
 
-#: utils/settings_manager.py:238
+#: utils/settings_manager.py:236
 msgid "Could not save last project / recent projects: {0}"
 msgstr "Could not save last project / recent projects: {0}"
 
-#: utils/settings_manager.py:298
+#: utils/settings_manager.py:296
 msgid "Error getting project setting {0} for {1}: {2}"
 msgstr "Error getting project setting {0} for {1}: {2}"
 
-#: utils/settings_manager.py:339
+#: utils/settings_manager.py:337
 msgid "Error saving project setting {0} for {1}: {2}"
 msgstr "Error saving project setting {0} for {1}: {2}"
 
-#: utils/settings_manager.py:695
+#: utils/settings_manager.py:693
 msgid "Error saving intro details: {0}"
 msgstr "Error saving intro details: {0}"
 
-#: utils/settings_manager.py:763
+#: utils/settings_manager.py:761
 msgid "Error clearing project setting {0} for {1}: {2}"
 msgstr "Error clearing project setting {0} for {1}: {2}"
 
-#: utils/settings_manager.py:1066 utils/settings_manager.py:1078
+#: utils/settings_manager.py:1064 utils/settings_manager.py:1076
 msgid "Source language code (e.g., 'en')"
 msgstr "Source language code (e.g., 'en')"
 
-#: utils/settings_manager.py:1068
+#: utils/settings_manager.py:1066
 msgid ""
 "Comma-separated target locale codes (e.g., 'es, fr, de') - also the required"
 " JSON keys in the response"
@@ -3841,20 +3845,421 @@ msgstr ""
 "Comma-separated target locale codes (e.g., 'es, fr, de') - also the required"
 " JSON keys in the response"
 
-#: utils/settings_manager.py:1071 utils/settings_manager.py:1080
+#: utils/settings_manager.py:1069 utils/settings_manager.py:1078
 msgid "The text to be translated"
 msgstr "The text to be translated"
 
-#: utils/settings_manager.py:1073 utils/settings_manager.py:1082
+#: utils/settings_manager.py:1071 utils/settings_manager.py:1080
 msgid ""
 "Optional context about the translation (key info when different from text)"
 msgstr ""
 "Optional context about the translation (key info when different from text)"
 
-#: utils/settings_manager.py:1079
+#: utils/settings_manager.py:1077
 msgid "Target language code (e.g., 'es', 'fr')"
 msgstr "Target language code (e.g., 'es', 'fr')"
 
 #: workers/translation_worker.py:88
 msgid "Error in translation worker: {0}"
 msgstr "Error in translation worker: {0}"
+
+#: docs/llm/client.py:217 lib/llm/client.py:217
+msgid "LLM failure count increased to {0} for \"{1}\""
+msgstr "LLM failure count increased to {0} for \"{1}\""
+
+#: docs/llm/client.py:255 lib/llm/client.py:255
+msgid "The LLM server at {0} lists no models"
+msgstr "The LLM server at {0} lists no models"
+
+#: docs/llm/client.py:270 lib/llm/client.py:270
+msgid "The configured LLM does not accept images"
+msgstr "The configured LLM does not accept images"
+
+#: docs/llm/client.py:272 lib/llm/client.py:272
+msgid "The configured LLM does not accept video"
+msgstr "The configured LLM does not accept video"
+
+#: docs/llm/client.py:274 lib/llm/client.py:274
+msgid "The configured LLM does not accept documents"
+msgstr "The configured LLM does not accept documents"
+
+#: docs/llm/client.py:276 lib/llm/client.py:276
+msgid "The configured LLM does not accept audio"
+msgstr "The configured LLM does not accept audio"
+
+#: docs/llm/client.py:315 lib/llm/client.py:317
+msgid ""
+"The LLM server at {0} failed {1} times in a row; requests resume after a "
+"pause"
+msgstr ""
+"The LLM server at {0} failed {1} times in a row; requests resume after a "
+"pause"
+
+#: docs/llm/client.py:345 lib/llm/client.py:347
+msgid "The {0} server at {1} does not know the model \"{2}\": {3}"
+msgstr "The {0} server at {1} does not know the model \"{2}\": {3}"
+
+#: docs/llm/client.py:358 lib/llm/client.py:360
+msgid "LLM generation failed: {0}"
+msgstr "LLM generation failed: {0}"
+
+#: docs/llm/client.py:405 lib/llm/client.py:407
+msgid "The LLM did not finish within {0} seconds"
+msgstr "The LLM did not finish within {0} seconds"
+
+#: docs/llm/client.py:473 lib/llm/client.py:475
+msgid "Could not write the LLM prompt/response history: {0}"
+msgstr "Could not write the LLM prompt/response history: {0}"
+
+#: docs/llm/json_extract.py:63 lib/llm/json_extract.py:63
+msgid "The LLM response contains no JSON object"
+msgstr "The LLM response contains no JSON object"
+
+#: docs/llm/json_extract.py:67 lib/llm/json_extract.py:67
+msgid "The LLM response has no JSON key \"{0}\""
+msgstr "The LLM response has no JSON key \"{0}\""
+
+#: docs/llm/media.py:80
+msgid "Cannot read the image {0}: {1}"
+msgstr "Cannot read the image {0}: {1}"
+
+#: docs/llm/media.py:119
+msgid "{0} is not a video type the LLM can read"
+msgstr "{0} is not a video type the LLM can read"
+
+#: docs/llm/media.py:123
+msgid "Cannot read the video {0}: {1}"
+msgstr "Cannot read the video {0}: {1}"
+
+#: docs/llm/media.py:126
+msgid "The video {0} is larger than {1} MB"
+msgstr "The video {0} is larger than {1} MB"
+
+#: docs/llm/transport.py:99 docs/llm/transport.py:106 lib/llm/transport.py:119
+#: lib/llm/transport.py:126
+msgid "The LLM server at {0} did not respond within {1} seconds"
+msgstr "The LLM server at {0} did not respond within {1} seconds"
+
+#: docs/llm/transport.py:102 docs/llm/transport.py:109
+#: lib/llm/transport.py:122 lib/llm/transport.py:129
+msgid "Cannot reach the LLM server at {0}: {1}"
+msgstr "Cannot reach the LLM server at {0}: {1}"
+
+#: docs/llm/transport.py:129 lib/llm/transport.py:176
+msgid "The LLM server at {0} answered HTTP {1}: {2}"
+msgstr "The LLM server at {0} answered HTTP {1}: {2}"
+
+#: docs/llm/transport.py:140 lib/llm/transport.py:187
+msgid "The LLM server at {0} sent a response that is not JSON: {1}"
+msgstr "The LLM server at {0} sent a response that is not JSON: {1}"
+
+#: docs/llm/transport.py:154 lib/llm/transport.py:201
+msgid "The LLM server stopped sending for {0} seconds"
+msgstr "The LLM server stopped sending for {0} seconds"
+
+#: docs/llm/transport.py:159 lib/llm/transport.py:206
+msgid "The LLM response stream broke off: {0}"
+msgstr "The LLM response stream broke off: {0}"
+
+#: docs/llm/usage.py:93 lib/llm/usage.py:93
+msgid "The daily limit of {0} LLM requests to {1} is reached"
+msgstr "The daily limit of {0} LLM requests to {1} is reached"
+
+#: docs/llm/backends/__init__.py:35 lib/llm/backends/__init__.py:31
+msgid "The LLM backend \"{0}\" is not available yet"
+msgstr "The LLM backend \"{0}\" is not available yet"
+
+#: docs/llm/backends/anthropic.py:77 lib/llm/backends/anthropic.py:77
+msgid "This LLM backend does not accept {0}"
+msgstr "This LLM backend does not accept {0}"
+
+#: docs/llm/backends/anthropic.py:162 lib/llm/backends/anthropic.py:162
+msgid "The model {0} rejected adaptive thinking; sending requests without it"
+msgstr "The model {0} rejected adaptive thinking; sending requests without it"
+
+#: docs/llm/backends/anthropic.py:206 docs/llm/backends/openai_compat.py:270
+#: lib/llm/backends/anthropic.py:206 lib/llm/backends/openai_compat.py:270
+msgid "The LLM server sent a stream event that is not JSON: {0}"
+msgstr "The LLM server sent a stream event that is not JSON: {0}"
+
+#: docs/llm/backends/anthropic.py:213 docs/llm/backends/openai_compat.py:276
+#: lib/llm/backends/anthropic.py:213 lib/llm/backends/openai_compat.py:276
+msgid "The LLM server reported an error: {0}"
+msgstr "The LLM server reported an error: {0}"
+
+#: docs/llm/backends/ollama.py:57 lib/llm/backends/ollama.py:57
+msgid "Ollama accepts images only, not video or documents"
+msgstr "Ollama accepts images only, not video or documents"
+
+#: docs/llm/backends/ollama.py:181 lib/llm/backends/ollama.py:181
+msgid ""
+"Ollama at {0} rejected the reasoning setting; sending requests without it"
+msgstr ""
+"Ollama at {0} rejected the reasoning setting; sending requests without it"
+
+#: docs/llm/backends/ollama.py:185 lib/llm/backends/ollama.py:185
+msgid ""
+"Ollama at {0} rejected token probabilities; sending requests without them"
+msgstr ""
+"Ollama at {0} rejected token probabilities; sending requests without them"
+
+#: docs/llm/backends/ollama.py:218 lib/llm/backends/ollama.py:218
+msgid "Ollama reported an error: {0}"
+msgstr "Ollama reported an error: {0}"
+
+#: docs/llm/backends/ollama.py:230 lib/llm/backends/ollama.py:230
+msgid "Ollama sent a stream line that is not JSON: {0}"
+msgstr "Ollama sent a stream line that is not JSON: {0}"
+
+#: docs/llm/backends/openai_compat.py:90 lib/llm/backends/openai_compat.py:90
+msgid "This LLM backend does not accept documents"
+msgstr "This LLM backend does not accept documents"
+
+#: docs/llm/backends/openai_compat.py:92 lib/llm/backends/openai_compat.py:92
+msgid "This LLM backend does not accept audio"
+msgstr "This LLM backend does not accept audio"
+
+#: docs/llm/backends/openai_compat.py:220
+#: lib/llm/backends/openai_compat.py:220
+msgid "The LLM server at {0} rejected some request fields; adjusted: {1}"
+msgstr "The LLM server at {0} rejected some request fields; adjusted: {1}"
+
+#: docs/llm/backends/openai_compat.py:249
+#: lib/llm/backends/openai_compat.py:249
+msgid "The LLM response contains no choices"
+msgstr "The LLM response contains no choices"
+
+#: docs/llm/backends/systemone.py:62
+msgid "The audio service needs a question"
+msgstr "The audio service needs a question"
+
+#: docs/llm/backends/systemone.py:67
+msgid "The audio service accepts audio only"
+msgstr "The audio service accepts audio only"
+
+#: docs/llm/backends/systemone.py:70
+msgid "The audio service needs an audio file"
+msgstr "The audio service needs an audio file"
+
+#: docs/llm/backends/systemone.py:104
+msgid "The audio service sent no probability: {0}"
+msgstr "The audio service sent no probability: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:230
+#: tests/test_outstanding_items_tsv_export.py:245
+#: tests/test_outstanding_items_tsv_export.py:260
+#: ui/translation_windows/outstanding_items/tsv_export.py:91
+msgid "Filled Locales"
+msgstr "Filled Locales"
+
+#: tests/test_outstanding_items_tsv_export.py:231
+#: tests/test_outstanding_items_tsv_export.py:246
+#: tests/test_outstanding_items_tsv_export.py:261
+#: ui/translation_windows/outstanding_items/tsv_export.py:92
+msgid "Still Outstanding"
+msgstr "Still Outstanding"
+
+#: tests/test_outstanding_items_tsv_export.py:232
+#: tests/test_outstanding_items_tsv_export.py:247
+#: ui/translation_windows/outstanding_items/tsv_export.py:93
+msgid "Filled Locale Values"
+msgstr "Filled Locale Values"
+
+#: tests/test_outstanding_items_tsv_export.py:248
+#: tests/test_outstanding_items_tsv_export.py:298
+#: ui/translation_windows/outstanding_items/tsv_export.py:277
+#: ui/translation_windows/outstanding_items/tsv_export.py:293
+msgid "Filled locale values: {0}"
+msgstr "Filled locale values: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:277
+#: ui/translation_windows/outstanding_items/tsv_export.py:281
+msgid "Also applied on save to: {0}"
+msgstr "Also applied on save to: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:295
+#: ui/translation_windows/outstanding_items/tsv_export.py:287
+msgid "Pre-filled Keys Not Shown in the Table"
+msgstr "Pre-filled Keys Not Shown in the Table"
+
+#: ui/llm_settings_dialog.py:141
+msgid ""
+"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
+"default model. Some hosted models require a paid subscription - if you see a"
+" \"403 Forbidden\" error, try a different model here."
+msgstr ""
+"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
+"default model. Some hosted models require a paid subscription - if you see a"
+" \"403 Forbidden\" error, try a different model here."
+
+#: ui/llm_settings_dialog.py:264
+msgid "LLM Server (all projects)"
+msgstr "LLM Server (all projects)"
+
+#: ui/llm_settings_dialog.py:269
+msgid "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
+msgstr "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
+
+#: ui/llm_settings_dialog.py:270
+msgid "Ollama"
+msgstr "Ollama"
+
+#: ui/llm_settings_dialog.py:271
+msgid "Anthropic"
+msgstr "Anthropic"
+
+#: ui/llm_settings_dialog.py:275
+msgid "Backend:"
+msgstr "Backend:"
+
+#: ui/llm_settings_dialog.py:278
+msgid "Leave empty to use the backend's default address."
+msgstr "Leave empty to use the backend's default address."
+
+#: ui/llm_settings_dialog.py:279
+msgid "Server URL:"
+msgstr "Server URL:"
+
+#: ui/llm_settings_dialog.py:283
+msgid "Needed for hosted APIs; local servers usually take none."
+msgstr "Needed for hosted APIs; local servers usually take none."
+
+#: ui/llm_settings_dialog.py:284
+msgid "API key:"
+msgstr "API key:"
+
+#: ui/llm_settings_dialog.py:289
+msgid "How long to wait for one response."
+msgstr "How long to wait for one response."
+
+#: ui/llm_settings_dialog.py:290
+msgid "Timeout:"
+msgstr "Timeout:"
+
+#: ui/llm_settings_dialog.py:293
+msgid "Auto"
+msgstr "Auto"
+
+#: ui/llm_settings_dialog.py:296
+msgid ""
+"Reasoning models get a longer minimum timeout. Auto decides by the model "
+"name."
+msgstr ""
+"Reasoning models get a longer minimum timeout. Auto decides by the model "
+"name."
+
+#: ui/llm_settings_dialog.py:298
+msgid "Model reasons before answering:"
+msgstr "Model reasons before answering:"
+
+#: ui/llm_settings_dialog.py:301
+msgid "Test Connection"
+msgstr "Test Connection"
+
+#: ui/llm_settings_dialog.py:362
+msgid "Testing {0} ..."
+msgstr "Testing {0} ..."
+
+#: ui/llm_settings_dialog.py:387
+msgid "Test failed: {0}"
+msgstr "Test failed: {0}"
+
+#: ui/llm_settings_dialog.py:391
+msgid "Not reachable: {0}"
+msgstr "Not reachable: {0}"
+
+#: ui/llm_settings_dialog.py:393
+msgid "Reachable, model loaded"
+msgstr "Reachable, model loaded"
+
+#: ui/llm_settings_dialog.py:393
+msgid "Reachable, model not loaded yet"
+msgstr "Reachable, model not loaded yet"
+
+#: ui/llm_settings_dialog.py:396
+msgid "Models: {0}"
+msgstr "Models: {0}"
+
+#: ui/llm_settings_dialog.py:396
+msgid "(none listed)"
+msgstr "(none listed)"
+
+#: ui/llm_settings_dialog.py:407
+msgid "Not listed by this server: {0}"
+msgstr "Not listed by this server: {0}"
+
+#: ui/llm_settings_dialog.py:409
+msgid "Could not list models: {0}"
+msgstr "Could not list models: {0}"
+
+#: ui/translation_windows/translation_quality_review_window.py:405
+msgid ""
+"Optional catalog-wide LLM review sends token-batched TSV slices to your "
+"configured LLM server (with the per-key/all-locales model set in LLM "
+"Settings), updates a rolling summary between batches, then requests a final "
+"report. Requires loaded translations (e.g. Check Status). Cancel stops "
+"between batches; the current request may still finish."
+msgstr ""
+"Optional catalog-wide LLM review sends token-batched TSV slices to your "
+"configured LLM server (with the per-key/all-locales model set in LLM "
+"Settings), updates a rolling summary between batches, then requests a final "
+"report. Requires loaded translations (e.g. Check Status). Cancel stops "
+"between batches; the current request may still finish."
+
+#: ui/translation_windows/translation_quality_review_window.py:424
+msgid ""
+"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
+" take several minutes."
+msgstr ""
+"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
+" take several minutes."
+
+#: ui/translation_windows/translation_quality_review_window.py:442
+msgid ""
+"Runs the same background worker/thread lifecycle as a real review, but "
+"answers every model call locally and instantly instead of calling the LLM --"
+" no network calls, no LLM credits used. For re-testing the review pipeline "
+"itself (e.g. after changing its threading code) without paying for a real "
+"run."
+msgstr ""
+"Runs the same background worker/thread lifecycle as a real review, but "
+"answers every model call locally and instantly instead of calling the LLM --"
+" no network calls, no LLM credits used. For re-testing the review pipeline "
+"itself (e.g. after changing its threading code) without paying for a real "
+"run."
+
+#: ui/translation_windows/outstanding_items/window.py:175
+msgid ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Discard the changes and close?"
+msgstr ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Discard the changes and close?"
+
+#: ui/translation_windows/outstanding_items/window.py:180
+msgid ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Save the changes before closing?"
+msgstr ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Save the changes before closing?"
+
+#: ui/translation_windows/outstanding_items/window.py:183
+msgid "Unsaved Changes"
+msgstr "Unsaved Changes"
+
+#: ui/translation_windows/outstanding_items/window.py:258
+msgid ""
+"Send the edits in this window to the main window and write them to the "
+"project's translation files"
+msgstr ""
+"Send the edits in this window to the main window and write them to the "
+"project's translation files"
+
+#: utils/llm_config.py:118
+msgid "The LLM configuration is invalid: {0}"
+msgstr "The LLM configuration is invalid: {0}"

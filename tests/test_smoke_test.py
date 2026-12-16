@@ -112,6 +112,11 @@ def test_yaml(smoke):
     _assert_passed(smoke)
 
 
+def test_llm(smoke):
+    smoke.check_llm()
+    _assert_passed(smoke)
+
+
 @pytest.mark.parametrize("is_build, fails", [(True, True), (False, False)])
 def test_process_list_is_required_in_a_build_only(smoke, monkeypatch, is_build, fails):
     from utils import unpack_cleanup

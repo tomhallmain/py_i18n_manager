@@ -1,2 +1,2 @@
-CALL TITLE Python I18N Manager
+CALL TITLE I18N Manager
 python %~dp0\app.py
