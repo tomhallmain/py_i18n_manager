@@ -248,7 +248,10 @@ def _locale_files() -> list:
 def _write_windows_icon(python: str) -> None:
     """Render ICON_SVG to the .ico Nuitka needs, with the build venv's Qt."""
     os.makedirs(BUILD_DIR, exist_ok=True)
-    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    # Native Windows platform plugin, which reads the system fonts for the icon's text; the
+    # offscreen plugin finds no fonts there and draws every glyph as an empty box.
+    env = dict(os.environ)
+    env.pop("QT_QPA_PLATFORM", None)
     subprocess.run([python, "-c", _ICON_SCRIPT, os.path.join(REPO_ROOT, ICON_SVG), ICON_ICO],
                    env=env, check=True)
 
