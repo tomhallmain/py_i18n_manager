@@ -8,6 +8,10 @@ nuitka==4.2.2
 # venv does not pick up a newer, untried pair. The dev environment may differ.
 PyQt6==6.11.0
 PyQt6-Qt6==6.11.2
+# Argos Translate's dependency. torch 2.15.0 assigns func.__code__ while
+# decorating functions at import, which Nuitka-compiled functions refuse, so
+# Argos fails to load in the build.
+torch==2.14.1
 # Compresses the onefile payload.
 zstandard
 # psutil (requirements.txt) also lets the memory-wait plugin (from app-release)

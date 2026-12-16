@@ -279,8 +279,10 @@ class SmokeTest:
         from lib.argos_translate import ARGOS_IMPORT_ERROR, ArgosTranslate, active_packages_dir
 
         if ARGOS_IMPORT_ERROR is not None:
-            self.check("Argos Translate", False,
-                       f"import failed: {type(ARGOS_IMPORT_ERROR).__name__}: {ARGOS_IMPORT_ERROR}")
+            import traceback
+
+            trace = "".join(traceback.format_exception(ARGOS_IMPORT_ERROR))
+            self.check("Argos Translate", False, f"import failed:\n{trace}")
             return
         for module in ("ctranslate2", "sentencepiece"):
             importlib.import_module(module)
