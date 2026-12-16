@@ -64,10 +64,10 @@ logger = get_logger("translation_quality_review_window")
 
 
 class _FakeInstantLlm:
-    """Stand-in for :class:`lib.llm.LLM` used by the "Simulate" button (see
+    """Stand-in for :class:`utils.llm_config.ConfiguredLLM` used by the "Simulate" button (see
     :meth:`TranslationQualityReviewWindow._on_run_simulated_llm_analysis`).
 
-    Answers every ``generate_response`` call immediately with canned text, so a simulated run
+    Answers every ``generate_text`` call immediately with canned text, so a simulated run
     drives the exact same worker/QThread lifecycle as a real one -- the same sequence of
     ``finished``/``progress`` signals, the same number of round trips through
     :func:`i18n.llm_catalog_review.run_catalog_llm_review` -- with no network I/O and no LLM
@@ -79,25 +79,9 @@ class _FakeInstantLlm:
     def __init__(self) -> None:
         self._call_count = 0
 
-    def generate_response(self, query, timeout=None, context=None, system_prompt=None,
-                           system_prompt_drop_rate=None, cjk_reject_threshold_percentage=None):
-        from lib.llm import LLMResult
-
+    def generate_text(self, prompt, *, system_prompt=None, timeout=None, priority=None):
         self._call_count += 1
-        return LLMResult(
-            response=f"[simulated response #{self._call_count}]",
-            context=None,
-            context_provided=False,
-            created_at="",
-            done=True,
-            done_reason="stop",
-            total_duration=0,
-            load_duration=0,
-            prompt_eval_count=0,
-            prompt_eval_duration=0,
-            eval_count=0,
-            eval_duration=0,
-        )
+        return f"[simulated response #{self._call_count}]"
 
 
 class _CatalogLlmWorker(QObject):
@@ -133,14 +117,14 @@ class _CatalogLlmWorker(QObject):
         if self._llm_override is not None:
             llm = self._llm_override
         else:
-            from lib.llm import LLM
+            from utils.llm_config import STATE_CATALOG_REVIEW, ConfiguredLLM
             from utils.settings_manager import SettingsManager
 
             if self._settings_manager:
                 model_name = self._settings_manager.get_llm_model_multi_locale(self._project_path)
             else:
                 model_name = SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE
-            llm = LLM(model_name=model_name, state_key=model_name)
+            llm = ConfiguredLLM(model_name, STATE_CATALOG_REVIEW)
         try:
             result = run_catalog_llm_review(
                 llm,
@@ -419,9 +403,8 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         llm_intro = QLabel(
             _(
                 "Optional catalog-wide LLM review sends token-batched TSV slices to your "
-                "configured Ollama model (the same per-key/all-locales model set in LLM Settings, "
-                "typically a cloud model rather than a local one), updates a rolling summary "
-                "between batches, then requests a final report. Requires loaded translations "
+                "configured LLM server (with the per-key/all-locales model set in LLM Settings), "
+                "updates a rolling summary between batches, then requests a final report. Requires loaded translations "
                 "(e.g. Check Status). Cancel stops between batches; the current request may still finish."
             )
         )
@@ -438,8 +421,8 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._run_llm_btn = QPushButton(_("Run LLM analysis"))
         self._run_llm_btn.setToolTip(
             _(
-                "Uses lib.llm.LLM via Ollama (localhost:11434), with the per-key/all-locales "
-                "model from LLM Settings. May take several minutes."
+                "Uses the LLM server and the per-key/all-locales model from LLM Settings. "
+                "May take several minutes."
             )
         )
         self._run_llm_btn.clicked.connect(self._on_run_llm_analysis)
@@ -457,7 +440,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._simulate_llm_btn.setToolTip(
             _(
                 "Runs the same background worker/thread lifecycle as a real review, but "
-                "answers every model call locally and instantly instead of calling Ollama -- "
+                "answers every model call locally and instantly instead of calling the LLM -- "
                 "no network calls, no LLM credits used. For re-testing the review pipeline "
                 "itself (e.g. after changing its threading code) without paying for a real run."
             )
@@ -944,7 +927,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         if self._llm_worker and self._llm_thread and self._llm_thread.isRunning():
             self._llm_worker.cancel()
             # Detach rather than block: the current in-flight LLM request can't be interrupted
-            # mid-call (LLM.generate_response is a blocking urlopen with up to a several-minute
+            # mid-call (the worker does not cancel it, and it can wait up to a several-minute
             # timeout), so waiting here would freeze the whole app on close. Disconnect the
             # signals that touch this widget so a 'finished'/'progress' emission arriving after
             # the window is gone doesn't try to update a closed window; the worker/thread still

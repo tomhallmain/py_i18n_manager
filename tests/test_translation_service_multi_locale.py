@@ -4,6 +4,7 @@ lib.translation_service imports lib.argos_translate, which is a PyQt6 QObject, s
 the same PyQt6-availability gating as tests/test_ui_smoke.py.
 """
 
+import json
 import os
 
 import pytest
@@ -39,12 +40,16 @@ class TestTranslateWithLlmMultiLocale:
         self._env_ctx.__exit__(None, None, None)
 
     def _stub_llm_multi(self, result_or_exception):
-        def fake_generate_json_dict(**kwargs):
+        """Make the multi-locale model answer with *result_or_exception*: a dict is sent back
+        as JSON text, None as a reply with no JSON object, an exception is raised."""
+        def fake_generate_text(prompt, **kwargs):
             if isinstance(result_or_exception, Exception):
                 raise result_or_exception
-            return result_or_exception
+            if result_or_exception is None:
+                return "Sorry, I cannot help with that."
+            return json.dumps(result_or_exception, ensure_ascii=False)
 
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
 
     def test_uses_a_separate_llm_instance_from_single_locale_mode(self):
         assert self.service.llm_multi is not self.service.llm
@@ -56,7 +61,7 @@ class TestTranslateWithLlmMultiLocale:
 
     def test_empty_target_locales_returns_empty_dict_without_calling_llm(self):
         calls = []
-        self.service.llm_multi.generate_json_dict = lambda **kwargs: calls.append(kwargs) or {}
+        self.service.llm_multi.generate_text = lambda prompt, **kwargs: calls.append(prompt) or "{}"
         assert self.service.translate_with_llm_multi_locale("Hello", []) == {}
         assert calls == []
 
@@ -103,11 +108,11 @@ class TestTranslateWithLlmMultiLocale:
     def test_prompt_lists_every_target_locale_and_context(self):
         captured = {}
 
-        def fake_generate_json_dict(**kwargs):
-            captured["query"] = kwargs.get("query")
-            return {"es": "Hola", "fr": "Bonjour"}
+        def fake_generate_text(prompt, **kwargs):
+            captured["query"] = prompt
+            return json.dumps({"es": "Hola", "fr": "Bonjour"})
 
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
         self.service.translate_with_llm_multi_locale("Hello", ["es", "fr"], context="greeting")
         assert "es, fr" in captured["query"]
         assert "greeting" in captured["query"]
@@ -121,14 +126,14 @@ class TestTranslateWithLlmMultiLocale:
     def test_custom_multi_locale_prompt_template_is_used(self):
         captured = {}
 
-        def fake_generate_json_dict(**kwargs):
-            captured["query"] = kwargs.get("query")
-            return {"es": "Hola"}
+        def fake_generate_text(prompt, **kwargs):
+            captured["query"] = prompt
+            return json.dumps({"es": "Hola"})
 
         self.service.set_prompt_template_multi_locale(
             "CUSTOM PROMPT: {source_text} -> {target_locales} (from {source_locale}) {context}"
         )
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
         self.service.translate_with_llm_multi_locale("Hello", ["es"])
 
         assert captured["query"].startswith("CUSTOM PROMPT: Hello -> es (from en)")
@@ -136,14 +141,14 @@ class TestTranslateWithLlmMultiLocale:
     def test_custom_template_missing_a_referenced_variable_falls_back_to_default(self):
         captured = {}
 
-        def fake_generate_json_dict(**kwargs):
-            captured["query"] = kwargs.get("query")
-            return {"es": "Hola"}
+        def fake_generate_text(prompt, **kwargs):
+            captured["query"] = prompt
+            return json.dumps({"es": "Hola"})
 
         # {locale_typo} isn't a variable this method supplies, so .format() raises KeyError and
         # the service should fall back to the built-in default template rather than crashing.
         self.service.set_prompt_template_multi_locale("Broken template with {locale_typo}")
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
         result = self.service.translate_with_llm_multi_locale("Hello", ["es"])
 
         assert result == {"es": "Hola"}
@@ -158,11 +163,11 @@ class TestTranslateWithLlmMultiLocale:
 
         captured = {}
 
-        def fake_generate_json_dict(**kwargs):
-            captured["query"] = kwargs.get("query")
-            return {"es": "Hola"}
+        def fake_generate_text(prompt, **kwargs):
+            captured["query"] = prompt
+            return json.dumps({"es": "Hola"})
 
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
         self.service.translate_with_llm_multi_locale("Hello", ["es"])
 
         assert captured["query"] == TranslationService.DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE.format(

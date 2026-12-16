@@ -2,9 +2,8 @@
 Batched LLM catalog review with rolling state and a final synthesis pass.
 
 Uses delimiter blocks and separate merge/final prompts to limit drift. Responses are requested in
-the application's UI language where possible. CJK rejection in :class:`lib.llm.LLM` is disabled
-for these calls because catalog text is multilingual; optional CJK ratio logging uses
-:mod:`utils.utils`.
+the application's UI language where possible. Catalog text is multilingual, so responses are not
+filtered by CJK ratio; optional CJK ratio logging uses :mod:`utils.utils`.
 """
 
 from __future__ import annotations
@@ -27,18 +26,15 @@ from .translation_quality_review import (
 )
 
 if TYPE_CHECKING:
-    from lib.llm import LLM
+    from utils.llm_config import ConfiguredLLM
     from utils.settings_manager import SettingsManager
 
 logger = get_logger("llm_catalog_review")
 
 # Keep rolling state bounded so prompts stay within context windows.
 MAX_ROLLING_SUMMARY_CHARS = 8000
-# Always attach system prompts for catalog review (no random drop).
-SYSTEM_PROMPT_ALWAYS = 0.0
-
-# lib.llm.LLM only ever logs a response's *length*, never its content (see LLM.generate_response),
-# so a run's intermediate batch findings and rolling merges exist only in memory unless saved here
+# The LLM client never logs a response's content (its optional prompt/response history is off by
+# default), so a run's intermediate batch findings and rolling merges exist only in memory unless saved here
 # -- if the process dies before the final report is produced (a crash, or the user closing the
 # app), that in-memory history is gone. Each response is written to disk immediately as it comes
 # in, one markdown file per call, so nothing is lost even if a later call in the same run fails.
@@ -119,21 +115,14 @@ class CatalogLlmReviewResult:
 
 
 def _llm_generate(
-    llm: "LLM",
+    llm: "ConfiguredLLM",
     user_prompt: str,
     *,
     system_prompt: Optional[str] = None,
     timeout: int = 2000,
 ) -> str:
-    """Sync LLM call; disables CJK rejection because prompts/responses may be multilingual."""
-    result = llm.generate_response(
-        user_prompt,
-        timeout=timeout,
-        system_prompt=system_prompt,
-        system_prompt_drop_rate=SYSTEM_PROMPT_ALWAYS,
-        cjk_reject_threshold_percentage=None,
-    )
-    return (result.response or "").strip()
+    """Blocking LLM call; returns the answer with any reasoning removed."""
+    return (llm.generate_text(user_prompt, system_prompt=system_prompt, timeout=timeout) or "").strip()
 
 
 def _maybe_log_script_mismatch(
@@ -168,7 +157,7 @@ def _fallback_merge_rolling(previous: str, batch_findings: str) -> str:
 
 
 def merge_rolling_summary_with_llm(
-    llm: "LLM",
+    llm: "ConfiguredLLM",
     previous_summary: str,
     batch_findings: str,
     *,
@@ -272,7 +261,7 @@ def build_final_summary_user_prompt(
 
 
 def run_catalog_llm_review(
-    llm: "LLM",
+    llm: "ConfiguredLLM",
     translations: Dict[TranslationKey, TranslationGroup],
     locales: Sequence[str],
     default_locale: str,

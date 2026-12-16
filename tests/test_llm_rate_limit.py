@@ -1,32 +1,50 @@
-"""Tests for LLM's HTTP error detection: 429 (rate limited) and 403 (forbidden, e.g. a model
-that requires a paid Ollama subscription the account doesn't have) both need to stop a batch
-run rather than be treated like an ordinary per-item failure.
+"""Tests for the LLM client's HTTP error mapping: 429 (rate limited) and 403 (forbidden, e.g. a
+model that requires a paid subscription the account doesn't have) both need to stop a batch
+run rather than be treated like an ordinary per-item failure, as do the daily request limit and
+a server that keeps failing.
 
-No PyQt6 dependency - lib.llm has none.
+No network and no PyQt6 dependency: requests go to a fake opener.
 """
 
 import io
 import json
+import urllib.error
 from email.message import Message
-from urllib.error import HTTPError
 
 import pytest
 
 from lib.llm import (
-    LLM,
+    GenerationRequest,
     LLMBatchStoppingException,
+    LLMClient,
+    LLMDailyLimitReached,
     LLMForbiddenException,
     LLMRateLimitException,
     LLMResponseException,
+    LLMServerFailing,
+    LLMSettings,
+    Message as LLMMessage,
+    reset_shared_state,
 )
+from lib.llm import usage
+from lib.llm.client import FAILURE_THRESHOLD
 
 
-def _make_http_error(code=429, msg="Too Many Requests", body=b"", headers=None):
+@pytest.fixture(autouse=True)
+def _fresh_llm_state():
+    reset_shared_state()
+    usage.reset_usage()
+    yield
+    reset_shared_state()
+    usage.reset_usage()
+
+
+def _http_error(code=429, msg="Too Many Requests", body=b"", headers=None):
     hdrs = Message()
     for key, value in (headers or {}).items():
         hdrs[key] = value
-    return HTTPError(
-        url="http://localhost:11434/api/generate",
+    return urllib.error.HTTPError(
+        url="http://127.0.0.1:8080/v1/chat/completions",
         code=code,
         msg=msg,
         hdrs=hdrs,
@@ -34,131 +52,131 @@ def _make_http_error(code=429, msg="Too Many Requests", body=b"", headers=None):
     )
 
 
+def _raising_opener(err):
+    def _open(req, timeout=None):
+        raise err
+    return _open
+
+
+def _client(opener, state_key, **settings):
+    return LLMClient(
+        LLMSettings(model="test-model", state_key=state_key, **settings), opener=opener
+    )
+
+
+def _request():
+    return GenerationRequest([LLMMessage.user("hello")])
+
+
 class TestExceptionHierarchy:
-    def test_rate_limit_and_forbidden_are_batch_stopping(self):
-        assert issubclass(LLMRateLimitException, LLMBatchStoppingException)
-        assert issubclass(LLMForbiddenException, LLMBatchStoppingException)
+    def test_batch_stopping_errors(self):
+        for cls in (LLMRateLimitException, LLMForbiddenException, LLMDailyLimitReached, LLMServerFailing):
+            assert issubclass(cls, LLMBatchStoppingException)
         assert issubclass(LLMBatchStoppingException, LLMResponseException)
 
 
-class TestBuildHttpErrorMessage:
-    def test_includes_server_error_message(self):
-        err = _make_http_error(body=json.dumps({"error": "rate limit exceeded"}).encode())
-        msg = LLM._build_http_error_message("Rate limited (HTTP 429).", err)
-        assert "429" in msg
-        assert "rate limit exceeded" in msg
-
-    def test_includes_retry_after_only_when_requested(self):
-        err = _make_http_error(body=b"{}", headers={"Retry-After": "30"})
-        with_retry = LLM._build_http_error_message("Rate limited.", err, include_retry_after=True)
-        assert "30" in with_retry
-
-    def test_omits_retry_after_when_not_requested(self):
-        err = _make_http_error(code=403, body=b"{}", headers={"Retry-After": "30"})
-        without_retry = LLM._build_http_error_message("Forbidden.", err, include_retry_after=False)
-        assert "30" not in without_retry
-
-    def test_tolerates_non_json_body(self):
-        err = _make_http_error(body=b"not json")
-        msg = LLM._build_http_error_message("Rate limited (HTTP 429).", err)
-        assert "429" in msg
-
-    def test_tolerates_empty_body_and_no_headers(self):
-        err = _make_http_error(body=b"")
-        msg = LLM._build_http_error_message("Rate limited (HTTP 429).", err)
-        assert "429" in msg
-
-
-def _raising_urlopen(err):
-    """Build a urlopen(req, timeout=...) replacement that always raises err."""
-    def _urlopen(req, timeout=None):
-        raise err
-    return _urlopen
-
-
-class TestGenerateResponseRateLimit:
-    def test_429_raises_llm_rate_limit_exception(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-rate-limit-1")
-        err = _make_http_error(code=429, body=json.dumps({"error": "slow down"}).encode())
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+class TestRateLimit:
+    def test_429_raises_rate_limit_exception_with_server_message(self):
+        err = _http_error(code=429, body=json.dumps({"error": "slow down"}).encode())
+        client = _client(_raising_opener(err), "rate-limit-1")
 
         with pytest.raises(LLMRateLimitException) as exc_info:
-            llm.generate_response("hello")
+            client.generate(_request())
         assert "slow down" in str(exc_info.value)
+        assert "429" in str(exc_info.value)
 
-    def test_other_http_errors_raise_generic_exception_not_a_batch_stopping_one(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-rate-limit-2")
-        err = _make_http_error(code=500, msg="Internal Server Error", body=b'{"error": "internal error"}')
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+    def test_openai_style_error_body(self):
+        body = json.dumps({"error": {"message": "quota exceeded", "type": "rate_limit"}}).encode()
+        client = _client(_raising_opener(_http_error(code=429, body=body)), "rate-limit-2")
+
+        with pytest.raises(LLMRateLimitException) as exc_info:
+            client.generate(_request())
+        assert "quota exceeded" in str(exc_info.value)
+
+    def test_retry_after_is_included(self):
+        err = _http_error(code=429, body=b"{}", headers={"Retry-After": "30"})
+        client = _client(_raising_opener(err), "rate-limit-3")
+
+        with pytest.raises(LLMRateLimitException) as exc_info:
+            client.generate(_request())
+        assert "30" in str(exc_info.value)
+
+    def test_tolerates_non_json_and_empty_bodies(self):
+        for i, body in enumerate((b"not json", b"")):
+            client = _client(_raising_opener(_http_error(code=429, body=body)), f"rate-limit-4-{i}")
+            with pytest.raises(LLMRateLimitException) as exc_info:
+                client.generate(_request())
+            assert "429" in str(exc_info.value)
+
+    def test_other_http_errors_are_not_batch_stopping(self):
+        err = _http_error(code=500, msg="Internal Server Error", body=b'{"error": "internal error"}')
+        client = _client(_raising_opener(err), "rate-limit-5")
 
         with pytest.raises(LLMResponseException) as exc_info:
-            llm.generate_response("hello")
+            client.generate(_request())
         assert not isinstance(exc_info.value, LLMBatchStoppingException)
 
-    def test_rate_limit_type_preserved_through_async_and_json_helpers(self, monkeypatch):
-        # Regression: generate_response_async used to re-wrap every exception into a plain
-        # LLMResponseException, which would lose the LLMRateLimitException type that callers
-        # (TranslationService, the bulk translation worker) need to detect and act on.
-        llm = LLM(model_name="test-model", state_key="test-rate-limit-3")
-        err = _make_http_error(code=429, body=json.dumps({"error": "slow down"}).encode())
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+    def test_failure_count_increments_on_rate_limit(self):
+        client = _client(_raising_opener(_http_error(code=429, body=b"{}")), "rate-limit-6")
 
+        assert client.failure_count() == 0
         with pytest.raises(LLMRateLimitException):
-            llm.generate_json_get_value("hello", json_key="translation")
-
-    def test_failure_count_increments_on_rate_limit(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-rate-limit-4")
-        err = _make_http_error(code=429, body=b"{}")
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
-
-        assert llm.get_failure_count() == 0
-        with pytest.raises(LLMRateLimitException):
-            llm.generate_response("hello")
-        assert llm.get_failure_count() == 1
+            client.generate(_request())
+        assert client.failure_count() == 1
 
 
-class TestGenerateResponseForbidden:
-    def test_403_raises_llm_forbidden_exception(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-forbidden-1")
-        err = _make_http_error(
+class TestForbidden:
+    def test_403_raises_forbidden_exception(self):
+        err = _http_error(
             code=403,
             msg="Forbidden",
-            body=json.dumps(
-                {"error": "this model requires a subscription, upgrade for access: https://ollama.com/upgrade"}
-            ).encode(),
+            body=json.dumps({"error": "this model requires a subscription"}).encode(),
         )
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+        client = _client(_raising_opener(err), "forbidden-1")
 
         with pytest.raises(LLMForbiddenException) as exc_info:
-            llm.generate_response("hello")
+            client.generate(_request())
         assert "requires a subscription" in str(exc_info.value)
         assert "403" in str(exc_info.value)
 
-    def test_403_message_has_no_retry_after_even_if_header_present(self, monkeypatch):
+    def test_403_message_has_no_retry_after_even_if_header_present(self):
         # A 403 is permanent (wrong plan/auth), not transient - retrying after a delay wouldn't
-        # help, so unlike 429 the message shouldn't suggest one even if a header is present.
-        llm = LLM(model_name="test-model", state_key="test-forbidden-2")
-        err = _make_http_error(code=403, body=b"{}", headers={"Retry-After": "30"})
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+        # help, so unlike 429 the message doesn't suggest one even if a header is present.
+        err = _http_error(code=403, body=b"{}", headers={"Retry-After": "30"})
+        client = _client(_raising_opener(err), "forbidden-2")
 
         with pytest.raises(LLMForbiddenException) as exc_info:
-            llm.generate_response("hello")
+            client.generate(_request())
         assert "30" not in str(exc_info.value)
 
-    def test_forbidden_type_preserved_through_async_and_json_helpers(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-forbidden-3")
-        err = _make_http_error(code=403, body=json.dumps({"error": "requires a subscription"}).encode())
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
 
-        with pytest.raises(LLMForbiddenException):
-            llm.generate_json_dict("hello")
+class TestOtherBatchStoppingFailures:
+    def test_repeated_failures_raise_server_failing_without_a_request(self):
+        calls = []
 
-    def test_failure_count_increments_on_forbidden(self, monkeypatch):
-        llm = LLM(model_name="test-model", state_key="test-forbidden-4")
-        err = _make_http_error(code=403, body=b"{}")
-        monkeypatch.setattr("lib.llm.request.urlopen", _raising_urlopen(err))
+        def opener(req, timeout=None):
+            calls.append(req)
+            raise _http_error(code=500, body=b"{}")
 
-        assert llm.get_failure_count() == 0
-        with pytest.raises(LLMForbiddenException):
-            llm.generate_response("hello")
-        assert llm.get_failure_count() == 1
+        client = _client(opener, "failing-1")
+        for _i in range(FAILURE_THRESHOLD):
+            with pytest.raises(LLMResponseException):
+                client.generate(_request())
+        sent = len(calls)
+
+        with pytest.raises(LLMServerFailing):
+            client.generate(_request())
+        assert len(calls) == sent
+
+    def test_daily_limit_for_a_remote_server(self, tmp_path):
+        def opener(req, timeout=None):
+            raise AssertionError("no request should be sent past the daily limit")
+
+        settings = dict(base_url="https://llm.example.com/v1", daily_request_limit=1, history_dir=str(tmp_path))
+        client = _client(_raising_opener(_http_error(code=500, body=b"{}")), "limit-1", **settings)
+        with pytest.raises(LLMResponseException):
+            client.generate(_request())
+
+        client = _client(opener, "limit-2", **settings)
+        with pytest.raises(LLMDailyLimitReached):
+            client.generate(_request())

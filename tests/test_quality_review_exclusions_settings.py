@@ -161,9 +161,9 @@ class TestQualityReviewQuoteStyleOverrideSettings:
 
 
 class TestQualityReviewLlmMaxCatalogTokens:
-    """Catalog review defaults to a large-context cloud model (DEFAULT_LLM_MODEL_MULTI_LOCALE),
-    so the default catalog-slice token budget should be generous (16000), not the old
-    conservative-for-local-models value (2400)."""
+    """Catalog review uses the multi-locale model (DEFAULT_LLM_MODEL_MULTI_LOCALE by default),
+    a large-context model, so the default catalog-slice token budget should be generous (16000),
+    not the old conservative-for-small-models value (2400)."""
 
     def setup_method(self):
         self._tmp = tempfile.TemporaryDirectory()

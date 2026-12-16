@@ -1,8 +1,14 @@
 from typing import Dict, List, Optional
 
-from lib.llm import LLM, LLMBatchStoppingException
+from lib.llm import (
+    LLMBatchStoppingException,
+    LLMGenerationCancelled,
+    extract_json_object,
+    get_json_value,
+)
 from lib.argos_translate import ArgosTranslate
 from concurrent.futures import ThreadPoolExecutor
+from utils.llm_config import STATE_TRANSLATION, STATE_TRANSLATION_MULTI_LOCALE, ConfiguredLLM
 from utils.settings_manager import SettingsManager
 from utils.utils import Utils
 
@@ -67,9 +73,9 @@ Return only the JSON object, no additional text."""
             cjk_reject_threshold_percentage (int, optional): CJK rejection threshold percentage for
                                                             non-CJK locales.
             project_path (str, optional): Project path for project-specific LLM settings.
-            llm_model (str, optional): Ollama model for one-locale-at-a-time requests. If None,
+            llm_model (str, optional): Model for one-locale-at-a-time requests. If None,
                                         resolved from settings.
-            llm_model_multi_locale (str, optional): Ollama model for per-key/all-locales requests.
+            llm_model_multi_locale (str, optional): Model for per-key/all-locales requests.
                                                      If None, resolved from settings.
             prompt_template_multi_locale (str, optional): Custom prompt template for
                                             LLMTranslationMode.PER_KEY_ALL_LOCALES requests. Must
@@ -88,11 +94,10 @@ Return only the JSON object, no additional text."""
             self.cjk_reject_threshold_percentage = int(cjk_reject_threshold_percentage)
         llm_model = llm_model or self.settings_manager.get_llm_model(project_path)
         llm_model_multi_locale = llm_model_multi_locale or self.settings_manager.get_llm_model_multi_locale(project_path)
-        # Separate LLM instances (and failure-tracking state) per mode, since they typically use
-        # different models (e.g. a local model vs. an Ollama cloud model) with independent
-        # reliability characteristics.
-        self.llm = LLM(model_name=llm_model, state_key=llm_model)
-        self.llm_multi = LLM(model_name=llm_model_multi_locale, state_key=llm_model_multi_locale)
+        # Separate failure-tracking state per mode, since the modes can use different models
+        # with independent reliability characteristics.
+        self.llm = ConfiguredLLM(llm_model, STATE_TRANSLATION)
+        self.llm_multi = ConfiguredLLM(llm_model_multi_locale, STATE_TRANSLATION_MULTI_LOCALE)
         self.argos = ArgosTranslate()
         self._executor = ThreadPoolExecutor(max_workers=4)
 
@@ -152,19 +157,20 @@ Return only the JSON object, no additional text."""
         
         # Get translation from LLM
         try:
+            response = self.llm.generate_text(prompt)
+            raw = get_json_value(response, "translation")
+            raw = raw if isinstance(raw, str) else ("" if raw is None else str(raw))
             cjk_reject_threshold = self._get_cjk_reject_threshold_for_locale(target_locale)
-            result = self.llm.generate_json_get_value(
-                query=prompt,
-                json_key="translation",
-                timeout=60,  # Shorter timeout for translations
-                cjk_reject_threshold_percentage=cjk_reject_threshold,
-            )
-            raw = result.response if result else ""
+            if cjk_reject_threshold is not None and Utils.get_cjk_character_ratio(raw, cjk_reject_threshold):
+                return ""
             return normalize_translation_trailing_stop(text, raw, target_locale)
         except LLMBatchStoppingException:
-            # Let rate-limit/forbidden errors propagate - callers (e.g. the bulk translation
-            # worker) need to stop rather than silently treat it like an empty/failed translation.
+            # Let batch-stopping errors (rate limit, forbidden, daily limit, a server failing
+            # repeatedly) propagate - callers (e.g. the bulk translation worker) need to stop
+            # rather than silently treat it like an empty/failed translation.
             raise
+        except LLMGenerationCancelled:
+            return ""
         except Exception as e:
             logger.error(_("LLM translation failed: {0}").format(e))
             return ""
@@ -175,8 +181,8 @@ Return only the JSON object, no additional text."""
         Used by LLMTranslationMode.PER_KEY_ALL_LOCALES: one request per source key instead of
         one request per (key, locale) pair. This is much faster but requires a model that
         reliably follows structured JSON-object instructions covering multiple locales at
-        once - local/small models are often unreliable here, which is why this mode uses a
-        separate, more capable model by default (see ``llm_multi``).
+        once - small models are often unreliable here, which is why this mode has its own
+        model setting (see ``llm_multi``).
 
         Args:
             text (str): The source text to translate
@@ -200,16 +206,14 @@ Return only the JSON object, no additional text."""
         )
 
         try:
-            parsed = self.llm_multi.generate_json_dict(
-                query=prompt,
-                timeout=90,
-                # A batch response legitimately mixes CJK and non-CJK locales, so the blanket
-                # CJK check is disabled here; each locale's text is filtered individually below.
-                cjk_reject_threshold_percentage=None,
-            )
+            # A batch response legitimately mixes CJK and non-CJK locales, so each locale's text
+            # is filtered individually below.
+            parsed = extract_json_object(self.llm_multi.generate_text(prompt))
         except LLMBatchStoppingException:
-            # Let rate-limit/forbidden errors propagate - see translate_with_llm.
+            # Let batch-stopping errors propagate - see translate_with_llm.
             raise
+        except LLMGenerationCancelled:
+            return results
         except Exception as e:
             logger.error(_("LLM multi-locale translation failed: {0}").format(e))
             return results

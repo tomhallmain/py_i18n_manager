@@ -1,7 +1,7 @@
 """Tests for i18n.llm_catalog_review.ReviewResponseLog and its wiring into
 run_catalog_llm_review -- saving each raw LLM prompt/response to its own markdown file under
-llm_review_output/<run timestamp>/ (see REVIEW_LOG_ROOT), since lib.llm.LLM itself only ever
-logs a response's *length*, never its content.
+llm_review_output/<run timestamp>/ (see REVIEW_LOG_ROOT), since the LLM client itself never
+logs a response's content.
 
 See also tests/test_quality_review_window.py, which patches REVIEW_LOG_ROOT for the UI-thread
 tests that start a real _CatalogLlmWorker.
@@ -16,7 +16,6 @@ import pytest
 from i18n import llm_catalog_review
 from i18n.llm_catalog_review import ReviewResponseLog, run_catalog_llm_review
 from i18n.translation_group import TranslationGroup
-from lib.llm import LLMResult
 
 
 @pytest.fixture
@@ -33,29 +32,16 @@ def review_log_root():
 
 
 class _FakeLlm:
-    """Stand-in for lib.llm.LLM: returns a fixed response for every call, no network I/O."""
+    """Stand-in for utils.llm_config.ConfiguredLLM: returns a fixed response for every call,
+    no network I/O."""
 
     def __init__(self, response: str = "fake response"):
         self.response = response
         self.calls: list[str] = []
 
-    def generate_response(self, query, timeout=None, context=None, system_prompt=None,
-                           system_prompt_drop_rate=None, cjk_reject_threshold_percentage=None):
-        self.calls.append(query)
-        return LLMResult(
-            response=self.response,
-            context=None,
-            context_provided=False,
-            created_at="",
-            done=True,
-            done_reason="stop",
-            total_duration=0,
-            load_duration=0,
-            prompt_eval_count=0,
-            prompt_eval_duration=0,
-            eval_count=0,
-            eval_duration=0,
-        )
+    def generate_text(self, prompt, *, system_prompt=None, timeout=None, priority=None):
+        self.calls.append(prompt)
+        return self.response
 
 
 def _make_group(msgid: str, values: dict, default_locale: str = "en") -> TranslationGroup:

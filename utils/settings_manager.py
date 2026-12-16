@@ -22,15 +22,13 @@ class SettingsManager:
     DEFAULT_MAX_RECENT_PROJECTS = 30
     DEFAULT_LLM_CJK_REJECT_THRESHOLD_PERCENTAGE = 30
 
-    # Default model for one-locale-at-a-time requests (mirrors lib.llm.LLM's own default).
-    DEFAULT_LLM_MODEL = "deepseek-r1:14b"
+    # Default model for one-locale-at-a-time requests: Basalt's default Qwen model, served by the
+    # default backend (OpenAI-compatible, see utils.llm_config).
+    DEFAULT_LLM_MODEL = "models/Qwen4-35B-A3B-NVFP4.basalt"
     # Default model for LLMTranslationMode.PER_KEY_ALL_LOCALES requests. That mode asks the model
-    # to return one JSON object covering several locales at once, which small/local models handle
-    # unreliably, so this mode needs a more capable cloud model. Some Ollama cloud models require
-    # a paid subscription (minimax-m2.7:cloud was tried here first and hit a 403 "requires a
-    # subscription" error). glm-4.7:cloud was used next, but was discontinued by its provider;
-    # gpt-oss:120b:cloud is used instead as one that's confirmed accessible.
-    DEFAULT_LLM_MODEL_MULTI_LOCALE = "gpt-oss:120b:cloud"
+    # to return one JSON object covering several locales at once, which small models handle
+    # unreliably; the default model is large enough for it, so both modes share it.
+    DEFAULT_LLM_MODEL_MULTI_LOCALE = DEFAULT_LLM_MODEL
     DEFAULT_QUALITY_REVIEW_SCRIPT_IGNORE_PATTERNS = [
         # Keyboard shortcuts / key combos (e.g. Ctrl+S, Cmd+Shift+P).
         r"(?i)\b(?:Ctrl|Cmd|Shift)(?:(?:\+Shift)?\+[A-Za-z])?\b",
@@ -50,9 +48,9 @@ class SettingsManager:
         r"(?i)\.(?:json|yml|yaml|xml|csv|tsv|txt|log|md|pdf|png|jpe?g|gif|webp|svg|mp3|mp4|wav|zip|tar|gz|7z|exe|msi|dmg|apk|ipa|js|ts|jsx|tsx|py|rb|java|kt|go|rs|c|cpp|h|hpp|ini|cfg|conf|toml|lock|sql)\b",
     ]
 
-    # Catalog review defaults to a large-context cloud model (DEFAULT_LLM_MODEL_MULTI_LOCALE),
-    # so this can afford to be generous; catalog slice only (system + reply live outside this
-    # budget). Lower per-project if pointed at a smaller-context / local model.
+    # Catalog review uses the multi-locale model (DEFAULT_LLM_MODEL_MULTI_LOCALE by default);
+    # catalog slice only (system + reply live outside this budget). Lower per-project if the
+    # model's context window is smaller.
     DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS = 16000
     
     def __init__(self):
@@ -935,7 +933,7 @@ class SettingsManager:
             project_path (str, optional): Path to project for project-specific override.
 
         Returns:
-            str: The Ollama model name.
+            str: The model name.
         """
         model = None
         if project_path:
@@ -968,7 +966,7 @@ class SettingsManager:
             project_path (str, optional): Path to project for project-specific override.
 
         Returns:
-            str: The Ollama model name.
+            str: The model name.
         """
         model = None
         if project_path:

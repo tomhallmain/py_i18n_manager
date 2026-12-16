@@ -32,8 +32,23 @@
         "show_success_message": true,
         "llm_cjk_reject_threshold_percentage": 30,
         "llm_prompt_template": "Translate the following text from {source_locale} to {target_locale}.\nReturn the response as a JSON object with a single key \"translation\" containing the translated text.\n\nSource text: {source_text}\n\n{context}\n\nRules:\n1. Maintain any placeholders like {{0}}, {{1}}, %s, %d, etc.\n2. Preserve any special characters or formatting\n3. Keep the same tone and style as the original\n4. If the text contains technical terms, translate them appropriately for the target language\n\nReturn only the JSON object, no additional text.",
-        "llm_model": "deepseek-r1:14b",
-        "llm_model_multi_locale": "gpt-oss:120b:cloud"
+        "llm_model": "models/Qwen4-35B-A3B-NVFP4.basalt",
+        "llm_model_multi_locale": "models/Qwen4-35B-A3B-NVFP4.basalt"
+    },
+    "llm": {
+        "backend": "openai_compatible",
+        "base_url": "",
+        "api_key": "",
+        "timeout_seconds": 180,
+        "thinking_model": "auto",
+        "max_concurrent_requests": 1,
+        "use_streaming": false,
+        "stream_redundancy": false,
+        "thinking_budget_chars": null,
+        "track_prompts_and_responses": false,
+        "context_length": null,
+        "keep_alive": "",
+        "daily_request_limit": 0
     },
     "files": {
         "settings_dir": ".i18n_manager",

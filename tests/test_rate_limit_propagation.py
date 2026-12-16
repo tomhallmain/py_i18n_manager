@@ -52,10 +52,10 @@ class TestTranslationServicePropagatesBatchStoppingErrors:
 
         exc_type = getattr(llm_module, exc_name)
 
-        def fake_generate_json_get_value(**kwargs):
+        def fake_generate_text(prompt, **kwargs):
             raise exc_type("provider error")
 
-        self.service.llm.generate_json_get_value = fake_generate_json_get_value
+        self.service.llm.generate_text = fake_generate_text
 
         with pytest.raises(exc_type):
             self.service.translate_with_llm("Hello", "es")
@@ -66,10 +66,10 @@ class TestTranslationServicePropagatesBatchStoppingErrors:
 
         exc_type = getattr(llm_module, exc_name)
 
-        def fake_generate_json_get_value(**kwargs):
+        def fake_generate_text(prompt, **kwargs):
             raise exc_type("provider error")
 
-        self.service.llm.generate_json_get_value = fake_generate_json_get_value
+        self.service.llm.generate_text = fake_generate_text
 
         with pytest.raises(exc_type):
             self.service.translate("Hello", "es", use_llm=True)
@@ -80,10 +80,10 @@ class TestTranslationServicePropagatesBatchStoppingErrors:
 
         exc_type = getattr(llm_module, exc_name)
 
-        def fake_generate_json_dict(**kwargs):
+        def fake_generate_text(prompt, **kwargs):
             raise exc_type("provider error")
 
-        self.service.llm_multi.generate_json_dict = fake_generate_json_dict
+        self.service.llm_multi.generate_text = fake_generate_text
 
         with pytest.raises(exc_type):
             self.service.translate_with_llm_multi_locale("Hello", ["es", "fr"])
@@ -93,10 +93,10 @@ class TestTranslationServicePropagatesBatchStoppingErrors:
         keep the existing best-effort behavior (return empty string/dict, no exception to the
         caller)."""
 
-        def fake_generate_json_get_value(**kwargs):
+        def fake_generate_text(prompt, **kwargs):
             raise RuntimeError("some other failure")
 
-        self.service.llm.generate_json_get_value = fake_generate_json_get_value
+        self.service.llm.generate_text = fake_generate_text
 
         assert self.service.translate_with_llm("Hello", "es") == ""
 

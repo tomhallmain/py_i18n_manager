@@ -1,15 +1,17 @@
-"""Dialog for configuring LLM translation settings: prompt templates (one per mode), the
-translation mode itself, per-mode models, and CJK response filtering."""
+"""Dialog for configuring LLM translation settings: the LLM server, prompt templates (one per
+mode), the translation mode itself, per-mode models, and CJK response filtering."""
 
 from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
                             QLabel, QTextEdit, QFrame, QCheckBox,
                             QMessageBox, QGroupBox, QScrollArea, QWidget, QSpinBox,
-                            QRadioButton, QButtonGroup, QLineEdit)
+                            QRadioButton, QButtonGroup, QLineEdit, QComboBox, QFormLayout)
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 
+from lib.llm.settings import BACKEND_ANTHROPIC, BACKEND_OLLAMA, BACKEND_OPENAI_COMPATIBLE
 from lib.multi_display import SmartDialog
 from utils.globals import LLMTranslationMode
+from utils.llm_config import default_base_url, llm_server_config, save_llm_server_config
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.translations import _
@@ -73,6 +75,8 @@ class LLMSettingsDialog(SmartDialog):
         info_label.setWordWrap(True)
         layout.addWidget(info_label)
 
+        layout.addWidget(self._build_server_group())
+
         # Translation mode + model settings
         mode_group = QGroupBox(_("Translation Mode & Model"))
         mode_layout = QVBoxLayout(mode_group)
@@ -113,13 +117,10 @@ class LLMSettingsDialog(SmartDialog):
         mode_layout.addLayout(multi_model_layout)
 
         model_note = QLabel(
-            _("Models are Ollama model names (Ollama supports both local and cloud-hosted "
-              "models). The default for \"all locales per key\" is {0}, a capable cloud "
-              "model that follows multi-locale JSON instructions more reliably than typical "
-              "local models. Some Ollama cloud models require a paid subscription - if you see "
-              "a \"403 Forbidden\" error, try a different model here or run \"ollama run "
-              "<model>\" in a terminal to check access first.").format(
-                SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE,
+            _("Model names are the ones the LLM server lists; the default is {0}, Basalt's "
+              "default model. Some hosted models require a paid subscription - if you see a "
+              "\"403 Forbidden\" error, try a different model here.").format(
+                SettingsManager.DEFAULT_LLM_MODEL,
             )
         )
         model_note.setWordWrap(True)
@@ -235,6 +236,54 @@ class LLMSettingsDialog(SmartDialog):
 
         layout.addLayout(button_layout)
 
+    # --- LLM server ----------------------------------------------------------------------
+
+    def _build_server_group(self) -> QGroupBox:
+        """Backend, address and API key of the LLM server. Global: saved for all projects."""
+        group = QGroupBox(_("LLM Server (all projects)"))
+        form = QFormLayout(group)
+
+        self.backend_combo = QComboBox()
+        for backend, label in (
+            (BACKEND_OPENAI_COMPATIBLE, _("OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)")),
+            (BACKEND_OLLAMA, _("Ollama")),
+            (BACKEND_ANTHROPIC, _("Anthropic")),
+        ):
+            self.backend_combo.addItem(label, backend)
+        self.backend_combo.currentIndexChanged.connect(self._update_base_url_placeholder)
+        form.addRow(_("Backend:"), self.backend_combo)
+
+        self.base_url_edit = QLineEdit()
+        self.base_url_edit.setToolTip(_("Leave empty to use the backend's default address."))
+        form.addRow(_("Server URL:"), self.base_url_edit)
+
+        self.api_key_edit = QLineEdit()
+        self.api_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self.api_key_edit.setToolTip(_("Needed for hosted APIs; local servers usually take none."))
+        form.addRow(_("API key:"), self.api_key_edit)
+        return group
+
+    def _selected_backend(self) -> str:
+        return self.backend_combo.currentData() or BACKEND_OPENAI_COMPATIBLE
+
+    def _update_base_url_placeholder(self, *_args):
+        self.base_url_edit.setPlaceholderText(default_base_url(self._selected_backend()))
+
+    def _load_server_settings(self):
+        server = llm_server_config()
+        index = self.backend_combo.findData(server["backend"])
+        self.backend_combo.setCurrentIndex(index if index >= 0 else 0)
+        self._update_base_url_placeholder()
+        self.base_url_edit.setText(server["base_url"] or "")
+        self.api_key_edit.setText(server["api_key"] or "")
+
+    def _save_server_settings(self) -> bool:
+        return save_llm_server_config(
+            backend=self._selected_backend(),
+            base_url=self.base_url_edit.text().strip(),
+            api_key=self.api_key_edit.text().strip(),
+        )
+
     # --- Mode-aware template editor -------------------------------------------------------
 
     def _current_mode_selection(self) -> LLMTranslationMode:
@@ -302,6 +351,7 @@ class LLMSettingsDialog(SmartDialog):
         """Load current settings into the dialog."""
         self._loading_settings = True
         try:
+            self._load_server_settings()
             self._single_locale_template_text = self.settings_manager.get_llm_prompt_template(self.project_path)
             self._multi_locale_template_text = self.settings_manager.get_llm_prompt_template_multi_locale(
                 self.project_path
@@ -501,6 +551,7 @@ class LLMSettingsDialog(SmartDialog):
         target_project_path = self.project_path if save_to_project else None
 
         success = all([
+            self._save_server_settings(),
             self.settings_manager.save_llm_prompt_template(single_template, target_project_path),
             self.settings_manager.save_llm_prompt_template_multi_locale(multi_template, target_project_path),
             self.settings_manager.save_llm_cjk_reject_threshold_percentage(cjk_threshold, target_project_path),

@@ -205,9 +205,8 @@ class TestTranslationQualityReviewWindow:
 
 @pytest.mark.skipif(not _HAS_PYQT6, reason="PyQt6 not installed in this environment")
 class TestCatalogLlmWorkerModelSelection:
-    """The catalog-wide "LLM review" tab should use the same per-key/all-locales model
-    configured in LLM Settings (a cloud model by default), not lib.llm.LLM's own hardcoded
-    single-locale default (deepseek-r1:14b, a local model)."""
+    """The catalog-wide "LLM review" tab should use the per-key/all-locales model configured in
+    LLM Settings, not the single-locale one."""
 
     @classmethod
     def setup_class(cls):
@@ -228,7 +227,7 @@ class TestCatalogLlmWorkerModelSelection:
         class _FakeSettingsManager:
             def get_llm_model_multi_locale(self, project_path):
                 assert project_path == "C:/tmp/some-project"
-                return "mistral"
+                return "models/Custom-Review-Model.basalt"
 
         worker = self._make_worker(_FakeSettingsManager())
         with patch(
@@ -243,7 +242,7 @@ class TestCatalogLlmWorkerModelSelection:
 
         assert mock_run.called
         llm_arg = mock_run.call_args[0][0]
-        assert llm_arg.model_name == "mistral"
+        assert llm_arg.model_name == "models/Custom-Review-Model.basalt"
 
     def test_falls_back_to_default_multi_locale_model_when_no_settings_manager(self):
         from utils.settings_manager import SettingsManager
@@ -264,24 +263,24 @@ class TestCatalogLlmWorkerModelSelection:
 
 
 class _InstantFailLlm:
-    """Stand-in for lib.llm.LLM that fails immediately with no real network I/O.
+    """Stand-in for utils.llm_config.ConfiguredLLM that fails immediately with no real network I/O.
 
     TestLlmCatalogReviewThreading starts a real _CatalogLlmWorker/QThread on purpose (that's the
-    thing under test), but originally relied on "no Ollama server is listening on localhost, so
+    thing under test), but originally relied on "no LLM server is listening on localhost, so
     the connection fails instantly" to keep that real thread short-lived. That assumption doesn't
     hold in every sandbox -- a firewalled/dropped connection can hang for the full multi-minute
     LLM timeout instead of failing instantly, which raced QThread.wait(5000) in teardown against
     isolated_settings_and_cache_env's temp-dir cleanup and could leave a stray
     tests/.tmp_llm_catalog_threading_*/ directory behind (still being written into by the still-
-    running background thread when shutil.rmtree ran). Using this fake instead of the real LLM
-    class removes the network dependency entirely: the worker thread now fails synchronously,
+    running background thread when shutil.rmtree ran). Using this fake instead of the real
+    ConfiguredLLM class removes the network dependency entirely: the worker thread now fails synchronously,
     with no I/O and no timing assumptions.
     """
 
     def __init__(self, *args, **kwargs) -> None:
         pass
 
-    def generate_response(self, *args, **kwargs):
+    def generate_text(self, *args, **kwargs):
         from lib.llm import LLMResponseException
 
         raise LLMResponseException("no server in tests")
@@ -298,7 +297,7 @@ class TestLlmCatalogReviewThreading:
        the in-flight LLM HTTP call can't be interrupted mid-request, so this froze the UI on
        close instead of letting the background thread finish/cancel on its own.
 
-    Starts a real worker thread (see _InstantFailLlm for why lib.llm.LLM itself is patched out):
+    Starts a real worker thread (see _InstantFailLlm for why ConfiguredLLM itself is patched out):
     QThread.isRunning() is documented to become true synchronously as part of start(), before the
     underlying OS thread necessarily runs any code, so this is still exercising real Qt threading
     behavior, just without a real network call underneath it.
@@ -324,7 +323,7 @@ class TestLlmCatalogReviewThreading:
         )
         self._review_log_root_patcher.start()
 
-        self._llm_class_patcher = patch("lib.llm.LLM", _InstantFailLlm)
+        self._llm_class_patcher = patch("utils.llm_config.ConfiguredLLM", _InstantFailLlm)
         self._llm_class_patcher.start()
 
         from ui.translation_windows.translation_quality_review_window import TranslationQualityReviewWindow
