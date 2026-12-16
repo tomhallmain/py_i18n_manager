@@ -56,6 +56,24 @@ class AppStyle:
         return "#555555"
 
     @staticmethod
+    def get_write_action_button_css() -> str:
+        """Stylesheet for buttons that write changes (e.g. Save), so they stand apart from
+        buttons that only open dialogs or close the window."""
+        if AppStyle.get_theme_name() == AppStyle.DARK_THEME:
+            bg, border, fg, hover = "#1f4d34", "#3ddc84", "#e8f5e9", "#2a6344"
+            disabled_bg, disabled_border, disabled_fg = "#2a2a2a", "#3d3d3d", "#777777"
+        else:
+            bg, border, fg, hover = "#e8f5e9", "#43a047", "#1b5e20", "#c8e6c9"
+            disabled_bg, disabled_border, disabled_fg = "#f0f0f0", "#cccccc", "#999999"
+        return (
+            f"QPushButton {{ background-color: {bg}; border: 1px solid {border}; color: {fg};"
+            f" font-weight: bold; border-radius: 3px; padding: 4px 12px; }}"
+            f" QPushButton:hover {{ background-color: {hover}; }}"
+            f" QPushButton:disabled {{ background-color: {disabled_bg};"
+            f" border-color: {disabled_border}; color: {disabled_fg}; }}"
+        )
+
+    @staticmethod
     def get_translation_highlight_colors() -> dict[str, QColor]:
         """Theme-aware highlight colors for translation status cells."""
         if AppStyle.get_theme_name() == AppStyle.DARK_THEME:

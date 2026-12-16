@@ -105,6 +105,10 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         # queue was built (see translation_orchestrator.BackgroundTranslationController).
         self._key_to_row = {}
         self._prefill = DuplicatePrefillState()
+        # Cell texts as last loaded or saved; compared against the table to detect unsaved edits.
+        self._clean_cell_texts = {}
+        # Set for closes the window starts itself (after a save, or when nothing is left).
+        self._closing_without_prompt = False
 
         self.setup_properties()
         self.setup_ui()
@@ -116,18 +120,72 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._batch_eta = None
 
     def closeEvent(self, event):
-        """Handle cleanup when the window is closed."""
-        if self.is_translating:
-            reply = QMessageBox.question(self, _('Translation in Progress'),
-                                       _('Translation is in progress. Are you sure you want to close?'),
-                                       QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-            if reply == QMessageBox.StandardButton.No:
+        """Confirm before discarding unsaved edits or a running batch, then clean up."""
+        if not self._closing_without_prompt:
+            if self.is_translating:
+                reply = QMessageBox.question(self, _('Translation in Progress'),
+                                           _('Translation is in progress. Are you sure you want to close?'),
+                                           QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                if reply == QMessageBox.StandardButton.No:
+                    event.ignore()
+                    return
+            if self._has_unsaved_changes() and not self._confirm_discard_unsaved_changes():
                 event.ignore()
                 return
+        self._closing_without_prompt = False
+        if self.is_translating:
             self._detach_translation_controller()
         if hasattr(self, 'translation_service'):
             del self.translation_service
         super().closeEvent(event)
+
+    def _close_without_prompt(self):
+        """Close after the window has saved or run out of items; nothing is left to lose."""
+        self._closing_without_prompt = True
+        self.close()
+        self._closing_without_prompt = False
+
+    def _table_cell_texts(self):
+        texts = {}
+        for row in range(self.table.rowCount()):
+            for col in range(1, self.table.columnCount()):
+                item = self.table.item(row, col)
+                texts[(row, col)] = item.text() if item else ""
+        return texts
+
+    def _mark_clean(self):
+        self._clean_cell_texts = self._table_cell_texts()
+
+    def _has_unsaved_changes(self):
+        """True if table cells differ from the last load/save, or duplicate-prefill updates
+        are still queued (they are only sent to the main window on save)."""
+        if self._prefill.pending_prefill_update_count() > 0:
+            return True
+        return self._table_cell_texts() != self._clean_cell_texts
+
+    def _confirm_discard_unsaved_changes(self):
+        """Ask what to do with unsaved changes. Returns True if the close should go ahead.
+
+        Choosing Save starts save_changes once this close has been refused: a close() made
+        from inside closeEvent is ignored by Qt, and save_changes closes the window itself.
+        Save is not offered during a batch translation, when the Save button is disabled.
+        """
+        if self.is_translating:
+            buttons = QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel
+            message = _("This window has unsaved changes. They will be lost if you close it now.\n\n"
+                        "Discard the changes and close?")
+        else:
+            buttons = (QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
+                       | QMessageBox.StandardButton.Cancel)
+            message = _("This window has unsaved changes. They will be lost if you close it now.\n\n"
+                        "Save the changes before closing?")
+        reply = QMessageBox.warning(
+            self, _("Unsaved Changes"), message, buttons, QMessageBox.StandardButton.Cancel
+        )
+        if reply == QMessageBox.StandardButton.Save:
+            QTimer.singleShot(0, self.save_changes)
+            return False
+        return reply == QMessageBox.StandardButton.Discard
 
     def _detach_translation_controller(self):
         """Cancel the running batch and stop it from reaching back into this window.
@@ -197,6 +255,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
         self.save_btn = QPushButton(_("Save Changes"))
         self.save_btn.clicked.connect(self.save_changes)
+        self.save_btn.setToolTip(_("Send the edits in this window to the main window and write them to the project's translation files"))
+        AppStyle.sync_theme_from_widget(self)
+        self.save_btn.setStyleSheet(AppStyle.get_write_action_button_css())
         close_btn = QPushButton(_("Close"))
         close_btn.clicked.connect(self.close)
 
@@ -376,7 +437,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 if parent and hasattr(parent, "process_batched_updates"):
                     logger.debug("Outstanding list exhausted after delete; triggering immediate batched update")
                     QTimer.singleShot(0, parent.process_batched_updates)
-                self.close()
+                self._close_without_prompt()
 
     def open_replace_key_window(self, row=None):
         """Open ReplaceKeyWindow for ``row``, or the currently selected row if not given."""
@@ -431,7 +492,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             if parent and hasattr(parent, "process_batched_updates"):
                 logger.debug("Outstanding list exhausted after key replace; triggering immediate batched update")
                 QTimer.singleShot(0, parent.process_batched_updates)
-            self.close()
+            self._close_without_prompt()
 
     def _clamp_key_column_width(self, logical_index: int, _old_size: int, new_size: int):
         """Keep the first column (Translation Key) at or above its content-based minimum."""
@@ -1002,6 +1063,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         for col in range(1, self.table.columnCount()):
             self.table.setColumnWidth(col, OTHER_COLUMN_MIN_WIDTH)
         self._min_key_column_width = KEY_COLUMN_MIN_WIDTH
+        self._mark_clean()
 
         # Return True only when there are rows to display.
         has_items = len(all_invalid_groups) > 0
@@ -1083,6 +1145,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     key_to_value.setdefault(key, value)
             self._prefill.clear_pending_prefill_changes()
             self._prefill.update_notice(self.prefill_notice_label)
+            self._mark_clean()
 
             logger.debug(f"Emitting batches for {len(merged_changes_by_locale)} locales...")
             for i, (locale, key_to_value) in enumerate(merged_changes_by_locale.items()):
@@ -1098,7 +1161,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 logger.debug(
                     "Outstanding save complete; closing window and immediately processing batched updates."
                 )
-                self.close()
+                self._close_without_prompt()
                 QTimer.singleShot(0, parent.process_batched_updates)
                 return
 
@@ -1106,7 +1169,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             has_items = self.load_data(self.translations, self.locales, skip_duplicate_prompt=True)
             if not has_items:
                 logger.debug("No remaining outstanding translations; closing window.")
-                self.close()
+                self._close_without_prompt()
 
         except Exception as e:
             logger.error(_("Error during save changes: {0}").format(e))
@@ -1132,6 +1195,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                                 else group.get_translation_unescaped_as_text(locale)
                             )
                             item.setText(txt)
+                            # A display-mode change, not an edit
+                            self._clean_cell_texts[(row, col)] = txt
 
     def toggle_unicode_display(self):
         """Toggle the Unicode display mode."""

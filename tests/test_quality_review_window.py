@@ -228,7 +228,7 @@ class TestCatalogLlmWorkerModelSelection:
         class _FakeSettingsManager:
             def get_llm_model_multi_locale(self, project_path):
                 assert project_path == "C:/tmp/some-project"
-                return "glm-4.7:cloud"
+                return "mistral"
 
         worker = self._make_worker(_FakeSettingsManager())
         with patch(
@@ -243,7 +243,7 @@ class TestCatalogLlmWorkerModelSelection:
 
         assert mock_run.called
         llm_arg = mock_run.call_args[0][0]
-        assert llm_arg.model_name == "glm-4.7:cloud"
+        assert llm_arg.model_name == "mistral"
 
     def test_falls_back_to_default_multi_locale_model_when_no_settings_manager(self):
         from utils.settings_manager import SettingsManager
