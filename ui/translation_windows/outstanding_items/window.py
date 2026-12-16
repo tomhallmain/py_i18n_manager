@@ -827,8 +827,33 @@ class OutstandingItemsWindow(BaseTranslationWindow):
     def export_outstanding_to_tsv(self):
         """Export current outstanding rows and invalid locale buckets to a TSV file."""
         tsv_export.export_outstanding_to_tsv(
-            self, self._current_invalid_groups, self.project_path, self.locales
+            self,
+            self._current_invalid_groups,
+            self.project_path,
+            self.locales,
+            filled_values=self._filled_values_by_key(),
+            duplicate_groups=self._prefill.outstanding_duplicate_groups,
+            translations=self.translations,
         )
+
+    def _filled_values_by_key(self):
+        """``{key: {locale: text}}`` of the unsaved values save_changes would send: pending
+        duplicate-prefill updates, overridden by non-empty table cells changed since load."""
+        filled = {}
+        for locale, changes in self._prefill.iter_pending_prefill_changes():
+            for key, value in changes:
+                group = self.translations.get(key)
+                text = group.value_as_text(value) if group else str(value)
+                filled.setdefault(key, {})[locale] = text
+        for row in range(self.table.rowCount()):
+            key = self._get_key_from_row(row)
+            for col in range(1, self.table.columnCount()):
+                item = self.table.item(row, col)
+                text = item.text() if item else ""
+                if text and text != self._clean_cell_texts.get((row, col), ""):
+                    locale = self.table.horizontalHeaderItem(col).text()
+                    filled.setdefault(key, {})[locale] = text
+        return filled
 
     def load_data(self, translations, locales, skip_duplicate_prompt=False):
         """Load translation data into the table.

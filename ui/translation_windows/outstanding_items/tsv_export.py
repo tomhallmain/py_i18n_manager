@@ -1,8 +1,5 @@
-"""TSV/Markdown export of outstanding translation rows for the Outstanding Items window.
-
-Extracted as-is from OutstandingItemsWindow.export_outstanding_to_tsv and its formatting
-helpers.
-"""
+"""TSV/Markdown export of outstanding translation rows for the Outstanding Items window:
+each row's invalid locale buckets as loaded, and the unsaved values filled in for them."""
 
 from __future__ import annotations
 
@@ -58,6 +55,22 @@ def format_locale_value_pairs(group, locales_set, locales):
     return " | ".join(values)
 
 
+def format_filled_value_pairs(locale_to_text, locales):
+    """``locale=value`` pairs for filled values, in the current locale order."""
+    if not locale_to_text:
+        return ""
+    ordered = [loc for loc in locales if loc in locale_to_text]
+    extras = sorted([loc for loc in locale_to_text if loc not in locales])
+    return " | ".join(
+        f"{locale}={sanitize_export_text(locale_to_text[locale])}" for locale in ordered + extras
+    )
+
+
+def _key_msgid(key):
+    """Display text for a translations-dict key (TranslationKey, or a plain string)."""
+    return getattr(key, "msgid", None) or str(key)
+
+
 def export_columns():
     """``(column_id, label)`` pairs for the outstanding export, in TSV column order.
 
@@ -75,11 +88,27 @@ def export_columns():
         ("invalid_newline", _("Invalid Newline")),
         ("invalid_character_set", _("Invalid Character Set")),
         ("invalid_locale_values", _("Invalid Locale Values")),
+        ("filled", _("Filled Locales")),
+        ("still_outstanding", _("Still Outstanding")),
+        ("filled_locale_values", _("Filled Locale Values")),
     ]
 
 
-def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, locales):
+def export_outstanding_to_tsv(
+    parent,
+    current_invalid_groups,
+    project_path,
+    locales,
+    filled_values=None,
+    duplicate_groups=None,
+    translations=None,
+):
     """Export the current outstanding rows and invalid locale buckets to a TSV file.
+
+    The invalid-locale columns describe the rows as loaded. The filled columns describe what
+    a save would send on top of that: Filled Locales, Still Outstanding (invalid locales with
+    no filled value yet, so a partly filled row shows what is left) and Filled Locale Values.
+    Filled values are not re-validated.
 
     Args:
         parent: Widget to parent dialogs on.
@@ -87,7 +116,15 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
             ``OutstandingItemsWindow.load_data``.
         project_path: Current project directory; used as the save dialog's default directory.
         locales: Ordered list of locale codes, used to order multi-locale cells.
+        filled_values: ``{key: {locale: text}}`` of unsaved values a save would send. Keys not
+            in ``current_invalid_groups`` (duplicate-prefill updates to keys hidden from the
+            table) are listed in their own Markdown section.
+        duplicate_groups: ``{representative_key: [keys]}``; a save applies a representative
+            row's values to every key in its group.
+        translations: The translations catalog, for the msgid and default value of hidden keys.
     """
+    filled_values = filled_values or {}
+    duplicate_groups = duplicate_groups or {}
     if not current_invalid_groups:
         QMessageBox.information(parent, _("No Data"), _("There are no outstanding rows to export."))
         return
@@ -95,13 +132,14 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
     default_locale = config_manager.get('translation.default_locale', 'en')
     columns = export_columns()
     # The Markdown table leaves out the long per-locale values; they go in the details section.
-    markdown_columns = [(col_id, label) for col_id, label in columns if col_id != "invalid_locale_values"]
+    long_value_columns = ("invalid_locale_values", "filled_locale_values")
+    markdown_columns = [(col_id, label) for col_id, label in columns if col_id not in long_value_columns]
 
     lines = ["\t".join(label for _col_id, label in columns)]
     markdown_rows = []
     markdown_details = []
 
-    for _key, (invalid_locales, group) in current_invalid_groups.items():
+    for key, (invalid_locales, group) in current_invalid_groups.items():
         # Keep Invalid Unicode aligned with current outstanding UI behavior
         # where invalid indices are grouped as critical with unicode.
         invalid_unicode = set(invalid_locales.invalid_unicode_locales) | set(invalid_locales.invalid_index_locales)
@@ -132,6 +170,9 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
             defined_without_error.add(default_locale)
 
         invalid_locale_values = format_locale_value_pairs(group, all_error_locales, locales)
+        filled = filled_values.get(key, {})
+        still_outstanding = all_error_locales - set(filled)
+        filled_locale_values = format_filled_value_pairs(filled, locales)
         row = {
             "key": group.key.msgid,
             "default_value": default_value,
@@ -143,6 +184,9 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
             "invalid_newline": format_locale_list(invalid_newline, locales),
             "invalid_character_set": format_locale_list(invalid_character_set, locales),
             "invalid_locale_values": truncate_export_text(invalid_locale_values),
+            "filled": format_locale_list(set(filled), locales),
+            "still_outstanding": format_locale_list(still_outstanding, locales),
+            "filled_locale_values": truncate_export_text(filled_locale_values),
         }
         # Keep TSV shape stable (no tabs/newlines in cell content)
         lines.append("\t".join(sanitize_export_text(row[col_id]) for col_id, _label in columns))
@@ -158,6 +202,21 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
                 "invalid_newline": invalid_newline,
                 "invalid_character_set": invalid_character_set,
                 "group": group,
+                "filled_locale_values": filled_locale_values,
+                "also_applied_to": [k for k in duplicate_groups.get(key, []) if k != key],
+            }
+        )
+
+    hidden_filled = []
+    for key, locale_to_text in filled_values.items():
+        if key in current_invalid_groups or not locale_to_text:
+            continue
+        group = (translations or {}).get(key)
+        hidden_filled.append(
+            {
+                "key": group.key.msgid if group else str(key),
+                "default": group.get_translation_as_text(default_locale) if group else "",
+                "filled_locale_values": format_filled_value_pairs(locale_to_text, locales),
             }
         )
 
@@ -213,7 +272,27 @@ def export_outstanding_to_tsv(parent, current_invalid_groups, project_path, loca
                 )
                 f.write("- " + _("Invalid locale values: {0}").format(
                     escape_markdown(format_locale_value_pairs(detail["group"], error_locales, locales)),
-                ) + "\n\n")
+                ) + "\n")
+                if detail["filled_locale_values"]:
+                    f.write("- " + _("Filled locale values: {0}").format(
+                        escape_markdown(detail["filled_locale_values"]),
+                    ) + "\n")
+                    if detail["also_applied_to"]:
+                        f.write("- " + _("Also applied on save to: {0}").format(
+                            escape_markdown(", ".join(_key_msgid(k) for k in detail["also_applied_to"])),
+                        ) + "\n")
+                f.write("\n")
+
+            if hidden_filled:
+                f.write("## " + _("Pre-filled Keys Not Shown in the Table") + "\n\n")
+                for entry in hidden_filled:
+                    f.write(f"### {escape_markdown(entry['key'])}\n")
+                    f.write("- " + _("Default locale value: {0}").format(
+                        escape_markdown(entry["default"]),
+                    ) + "\n")
+                    f.write("- " + _("Filled locale values: {0}").format(
+                        escape_markdown(entry["filled_locale_values"]),
+                    ) + "\n\n")
 
         QMessageBox.information(
             parent,
