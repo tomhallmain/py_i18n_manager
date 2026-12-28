@@ -7,6 +7,7 @@ only if it occurs in an existing translation of a text with that term.
 """
 
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -30,6 +31,9 @@ MAX_PAIRS_LENGTH = 6000
 MAX_HABITS = 3
 MAX_HABIT_LENGTH = 150
 MAX_TERMS_PER_TEXT = 10
+# Translations that start with this many equal letters, and at least half of the shorter one,
+# are forms or compounds of one word.
+MIN_COMMON_START = 5
 
 ADDRESS_FORMAL = "formal"
 ADDRESS_INFORMAL = "informal"
@@ -37,14 +41,18 @@ ADDRESS_MIXED = "mixed"
 ADDRESS_UNCLEAR = "unclear"
 _ADDRESS_VALUES = (ADDRESS_FORMAL, ADDRESS_INFORMAL, ADDRESS_MIXED, ADDRESS_UNCLEAR)
 
+# Marks a remark about the catalog's flaws, which says nothing about how to translate.
+_CRITICISM = re.compile(
+    r"\b(inconsisten\w*|misspell\w*|typos?|mistakes?|sometimes|var(y|ies)|versus)\b", re.IGNORECASE
+)
 _ADDRESSES_USER = re.compile(r"\b(you|your|please)\b", re.IGNORECASE)
 
 _PROMPT = """These are existing translations into {locale} from one software application. New translations have to match them. Report only what these translations show.
 
 Return a JSON object with these keys:
-- "terms": an object with an entry for each term listed below. The value is a list of the {locale} translations used for that term, copied exactly as they appear. Leave out terms without a clear translation.
+- "terms": an object with an entry for each term listed below. The value is a list of the {locale} translations used for that term, copied exactly as they appear. Give the translation of the term itself, not of a longer word or phrase that contains it. Leave out terms without a clear translation.
 - "address": how the user is addressed: "formal", "informal", "mixed" or "unclear".
-- "habits": a list of at most {max_habits} short English sentences about noticeable habits, such as the verb form on buttons or words left in the source language. Use an empty list if there are none.
+- "habits": a list of at most {max_habits} short English sentences about habits that new translations should follow, such as the verb form on buttons or words left in the source language. Do not mention errors or inconsistencies. Use an empty list if there are none.
 
 Terms: {terms}
 
@@ -175,7 +183,9 @@ class CatalogSurvey:
         habits = _value(answer, "habits")
         for habit in habits if isinstance(habits, list) else [habits]:
             habit = " ".join(habit.split()) if isinstance(habit, str) else ""
-            if habit and len(habit) <= MAX_HABIT_LENGTH and len(result.habits) < MAX_HABITS:
+            if not habit or len(habit) > MAX_HABIT_LENGTH or _CRITICISM.search(habit):
+                continue
+            if len(result.habits) < MAX_HABITS:
                 result.habits.append(habit)
 
         ignored = []
@@ -210,11 +220,7 @@ class CatalogSurvey:
         if not found:
             return None
         best = found.most_common(1)[0][0]
-        # An inflected or compound form of the same translation is not an alternative.
-        others = tuple(
-            text for text in found
-            if best.casefold() not in text.casefold() and text.casefold() not in best.casefold()
-        )
+        others = tuple(text for text in found if not _same_word(best, text))
         return Term(word, best, others)
 
     def report(self) -> str:
@@ -253,6 +259,13 @@ def _contains_term(translation: str, term: str) -> bool:
         return term in translation
     escaped = re.escape(term)
     return re.search(rf"(?<!\w){escaped}|{escaped}(?!\w)", translation) is not None
+
+
+def _same_word(first: str, second: str) -> bool:
+    """Whether one is an inflected or compound form of the other, or both are of a third word."""
+    first, second = first.casefold(), second.casefold()
+    common = len(os.path.commonprefix([first, second]))
+    return first in second or second in first or common >= max(MIN_COMMON_START, min(len(first), len(second)) / 2)
 
 
 def _value(answer: dict, key: str):

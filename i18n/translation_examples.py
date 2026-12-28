@@ -1,7 +1,8 @@
 """Existing translations of similar texts, as examples in LLM translation prompts.
 
 Similar means sharing words, with rare words counting more than common ones: an example keeps a
-term consistent only if it contains that term.
+term consistent only if it contains that term. A measure of closeness in meaning can be added:
+it then chooses among the texts with a term, and adds texts that say the same in other words.
 """
 
 import copy
@@ -85,8 +86,11 @@ class TranslationExamples:
         translations: Mapping[Any, TranslationGroup],
         default_locale: str,
         ignore_patterns: Tuple[str, ...] = (),
+        closeness: Optional[Callable[[str, Sequence[str]], Sequence[float]]] = None,
     ):
+        """``closeness`` returns how close in meaning a text is to each of the others."""
         self._ignore_patterns = ignore_patterns
+        self._closeness = closeness
         self._entries: List[_Entry] = []
         self._entries_with_word: Dict[str, List[int]] = defaultdict(list)
         self._invalid_locales: Dict[int, Set[str]] = {}
@@ -138,10 +142,18 @@ class TranslationExamples:
                 yield source_text, text
 
     def _select(self, key: Any, source_text: str, locales: Sequence[str]) -> List[str]:
-        """The most similar entries, then entries with words still missing, then similar ones."""
+        """The most similar entries, then entries with words still missing, then similar ones.
+
+        With a measure of closeness, one of the first entries is the closest in meaning, the
+        closest are preferred among those sharing the same words, and they fill the rest.
+        """
         limit = MAX_EXAMPLES if len(locales) == 1 else MAX_EXAMPLES_MULTI_LOCALE
         words = significant_words(source_text)
-        ranking = self._ranking(words)
+        closeness: Sequence[float] = ()
+        if self._closeness and self._entries:
+            closeness = self._closeness(source_text, [entry.source_text for entry in self._entries])
+        ranking = self._ranking(words, closeness)
+        by_meaning = sorted(range(len(closeness)), key=lambda i: (-closeness[i], i))
         missing = set(words)
         chosen: Dict[str, None] = {}
 
@@ -158,20 +170,26 @@ class TranslationExamples:
                     added += 1
             return added > 0
 
-        choose(iter(ranking), MOST_SIMILAR_FIRST)
-        while missing and len(chosen) < limit and choose(iter(self._ranking(missing)), 1):
+        if by_meaning:
+            choose(iter(ranking), MOST_SIMILAR_FIRST - 1)
+            choose(iter(by_meaning), 1)
+        else:
+            choose(iter(ranking), MOST_SIMILAR_FIRST)
+        while missing and len(chosen) < limit and choose(iter(self._ranking(missing, closeness)), 1):
             pass
-        choose(iter(ranking), limit)
+        choose(iter(by_meaning or ranking), limit)
         return list(chosen)
 
-    def _ranking(self, words: Set[str] | FrozenSet[str]) -> List[int]:
-        """Entries sharing any of ``words``, best first; shorter texts first among equals."""
+    def _ranking(self, words: Set[str] | FrozenSet[str], closeness: Sequence[float] = ()) -> List[int]:
+        """Entries sharing any of ``words``, best first; among equals the closest, then the shortest."""
         scores: Dict[int, float] = defaultdict(float)
         for word in sorted(words):
             indexes = self._entries_with_word.get(word, ())
             for index in indexes:
                 scores[index] += math.log(1 + len(self._entries) / len(indexes))
-        return sorted(scores, key=lambda i: (-round(scores[i], 6), len(self._entries[i].source_text), i))
+        return sorted(scores, key=lambda i: (
+            -round(scores[i], 6), -closeness[i] if closeness else 0, len(self._entries[i].source_text), i
+        ))
 
     def _format(self, index: int, locales: Sequence[str]) -> Optional[str]:
         """One line with the usable translations of an entry; None if there are none."""

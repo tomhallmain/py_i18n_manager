@@ -82,6 +82,23 @@ def test_inflected_form_is_not_an_alternative():
     assert survey.results["de"].terms[next(iter(survey.results["de"].terms))].alternatives == ()
 
 
+def test_compounds_of_the_same_word_are_not_alternatives():
+    survey = _survey(
+        {"All translations": "Alle Übersetzungen", "Translation error": "Übersetzungsfehler",
+         "New translation": "Neue Übertragung"},
+        ["Delete translation"],
+    )
+    _run(survey, {"terms": {"translation": ["Übersetzungen", "Übersetzungsfehler", "Übertragung"]}})
+    (term,) = survey.results["de"].terms.values()
+    assert (term.translation, term.alternatives) == ("Übersetzungen", ("Übertragung",))
+
+
+def test_criticism_of_the_catalog_is_not_sent_as_a_rule():
+    survey = _survey({}, ["Unknown"])
+    _run(survey, {"habits": ["Spelling and wording are inconsistent.", "Tool names are consistently kept."]})
+    assert survey.results["de"].habits == ["Tool names are consistently kept."]
+
+
 def test_short_translation_has_to_be_at_a_word_boundary():
     survey = _survey({"Open file": "Datei anzeigen"}, ["Delete file"])
     _run(survey, {"terms": {"file": "ze"}})

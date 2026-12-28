@@ -114,6 +114,21 @@ def test_key_based_entries_use_the_default_locale_text():
     assert _lines([group], "Open file now") == ['- "Open file" -> de: "Datei öffnen"']
 
 
+def test_closeness_in_meaning_adds_to_shared_words():
+    groups = [
+        _group("Application name", de="Name"), _group("Use the application", de="Verwenden"),
+        _group("Accept changes", de="Annehmen"), _group("Red", de="Rot"),
+    ]
+    meaning = {"Use the application": 0.8, "Accept changes": 0.9, "Application name": 0.1, "Red": 0.0}
+    examples = TranslationExamples(
+        {g.key: g for g in groups}, "en", closeness=lambda text, others: [meaning[other] for other in others]
+    )
+    lines = examples.text_for(None, "Confirm application", ["de"]).split("\n")[1:]
+    assert [line.split('"')[1] for line in lines] == [
+        "Use the application", "Accept changes", "Application name", "Red"
+    ]
+
+
 def test_later_catalog_changes_are_not_seen():
     group = _group("Open file", de="Datei öffnen")
     catalog = {group.key: group}
