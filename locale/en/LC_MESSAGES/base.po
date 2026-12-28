@@ -352,6 +352,18 @@ msgstr "Could not open the fault log: {0}"
 msgid "Application started at {0}"
 msgstr "Application started at {0}"
 
+#: app.py:488
+msgid "Could not check translation files for plural forms: {0}"
+msgstr "Could not check translation files for plural forms: {0}"
+
+#: app.py:493
+msgid ""
+"Nothing was written. Your changes are kept in memory until the project is "
+"reloaded."
+msgstr ""
+"Nothing was written. Your changes are kept in memory until the project is "
+"reloaded."
+
 #: i18n/bulk_pot_analyzer.py:188 i18n/cross_project_analyzer.py:150
 msgid "Failed to load translations for project {0}: {1}"
 msgstr "Failed to load translations for project {0}: {1}"
@@ -773,6 +785,18 @@ msgstr "Failed writing JS translations for {0}: {1}"
 #: i18n/javascript/javascript_i18n_manager.py:452
 msgid "Failed to write JS locale files for locales: {0}"
 msgstr "Failed to write JS locale files for locales: {0}"
+
+#: i18n/plural_forms.py:17
+msgid "{0}: {1} plural entries"
+msgstr "{0}: {1} plural entries"
+
+#: i18n/plural_forms.py:31
+msgid ""
+"Nothing was written, because these files contain plural forms that would be lost:\n"
+"{0}"
+msgstr ""
+"Nothing was written, because these files contain plural forms that would be lost:\n"
+"{0}"
 
 #: i18n/python/python_i18n_manager.py:96
 msgid ""
@@ -2117,6 +2141,24 @@ msgstr "Country code must be exactly two letters when provided."
 msgid "Invalid locale"
 msgstr "Invalid locale"
 
+#: ui/plural_loss_prompt.py:15
+msgid "Plural Forms Would Be Lost"
+msgstr "Plural Forms Would Be Lost"
+
+#: ui/plural_loss_prompt.py:16
+msgid ""
+"These files contain plural forms (msgid_plural), which this application cannot preserve:\n"
+"\n"
+"{0}\n"
+"\n"
+"Writing the translation files deletes these forms. Write anyway?"
+msgstr ""
+"These files contain plural forms (msgid_plural), which this application cannot preserve:\n"
+"\n"
+"{0}\n"
+"\n"
+"Writing the translation files deletes these forms. Write anyway?"
+
 #: ui/quality_review_exclusions_dialog.py:58
 msgid ""
 "Configure per-project exclusions used by quality review and invalid "
@@ -2449,6 +2491,12 @@ msgstr "Stale Translations:"
 #: ui/translation_progress_dialog.py:56
 msgid "Translation Progress"
 msgstr "Translation Progress"
+
+#: ui/translation_progress_dialog.py:72
+#: ui/translation_windows/outstanding_items/window.py:606
+#: ui/translation_windows/outstanding_items/window.py:647
+msgid "LLM"
+msgstr "LLM"
 
 #: ui/translation_progress_dialog.py:74
 #: ui/translation_windows/outstanding_items/window.py:647

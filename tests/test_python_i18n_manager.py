@@ -248,3 +248,68 @@ class TestPythonI18NManagerWritePOFile:
             with open(po_path, encoding="utf-8") as f:
                 content = f.read()
             assert "Bonjour" in content
+
+
+_PLURAL_ENTRY = textwrap.dedent("""\
+
+    msgid "{0} file"
+    msgid_plural "{0} files"
+    msgstr[0] "{0} fichier"
+    msgstr[1] "{0} fichiers"
+""")
+
+
+class TestPythonI18NManagerPluralForms:
+    """Writing rebuilds PO files without plural forms, so it needs explicit consent."""
+
+    @staticmethod
+    def _project_with_plural(root, entry=_PLURAL_ENTRY):
+        _build_python_project(root)
+        mgr = PythonI18NManager(root)
+        po_path = mgr.get_po_file_path("fr")
+        with open(po_path, "a", encoding="utf-8") as f:
+            f.write(entry)
+        mgr.manage_translations(TranslationAction.CHECK_STATUS)
+        return mgr, po_path
+
+    @staticmethod
+    def _read(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
+    def test_find_plural_entries_names_file_and_count(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._project_with_plural(tmpdir)
+            assert mgr.find_plural_entries() == {po_path: 1}
+            assert mgr.find_plural_entries(["fr"]) == {po_path: 1}
+            assert mgr.find_plural_entries(["de"]) == {}
+
+    def test_obsolete_plural_entries_are_ignored(self):
+        obsolete = '\n#~ msgid "a"\n#~ msgid_plural "b"\n#~ msgstr[0] "c"\n#~ msgstr[1] "d"\n'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, _po_path = self._project_with_plural(tmpdir, obsolete)
+            assert mgr.find_plural_entries() == {}
+
+    def test_write_action_is_refused_and_leaves_file_untouched(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._project_with_plural(tmpdir)
+            before = self._read(po_path)
+            result = mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"})
+            assert not result.action_successful
+            assert po_path in result.error_message
+            assert self._read(po_path) == before
+
+    def test_direct_write_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._project_with_plural(tmpdir)
+            before = self._read(po_path)
+            assert not mgr.write_locale_po_file("fr")
+            assert self._read(po_path) == before
+
+    def test_write_goes_ahead_with_consent(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._project_with_plural(tmpdir)
+            mgr.set_plural_loss_allowed(True)
+            result = mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"})
+            assert result.action_successful
+            assert "Bonjour" in self._read(po_path)

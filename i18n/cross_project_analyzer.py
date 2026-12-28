@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .i18n_manager import I18NManager
+from .plural_forms import PluralFormsError
 from .translation_group import TranslationGroup, TranslationKey
 from .translation_manager_results import TranslationAction
 from utils.logging_setup import get_logger
@@ -398,7 +399,8 @@ class CrossProjectAnalyzer:
                                 analysis: CrossProjectAnalysis,
                                 apply_all_matches: bool = False, 
                                 apply_selected_matches: bool = False,
-                                dry_run: bool = True) -> Dict[str, int]:
+                                dry_run: bool = True,
+                                allow_plural_loss: bool = False) -> Dict[str, int]:
         """Apply found translation matches to the target project.
         
         Args:
@@ -407,9 +409,14 @@ class CrossProjectAnalyzer:
                                     if False, only apply missing translations
             apply_selected_matches (bool): If True, apply selected matches, if False, apply all matches
             dry_run (bool): If True, only show what would be applied without making changes
+            allow_plural_loss (bool): If True, write even if that deletes plural forms
             
         Returns:
             Dict[str, int]: Summary of applied changes by locale
+
+        Raises:
+            PluralFormsError: If writing would delete plural forms and that is not allowed;
+                              nothing has been changed then, in memory or on disk
         """
         # Choose which matches to apply
         if apply_selected_matches:
@@ -432,6 +439,11 @@ class CrossProjectAnalyzer:
             ))
             return {}
         
+        if not dry_run and not allow_plural_loss:
+            plural_files = target_manager.find_plural_entries({m.target_locale for m in matches_to_apply})
+            if plural_files:
+                raise PluralFormsError(plural_files)
+
         applied_changes = {}
         
         for match in matches_to_apply:
@@ -469,10 +481,14 @@ class CrossProjectAnalyzer:
         if not dry_run and applied_changes:
             # Write PO files for affected locales
             affected_locales = set(applied_changes.keys())
-            results = target_manager.manage_translations(
-                action=TranslationAction.WRITE_PO_FILES,
-                modified_locales=affected_locales
-            )
+            target_manager.set_plural_loss_allowed(allow_plural_loss)
+            try:
+                results = target_manager.manage_translations(
+                    action=TranslationAction.WRITE_PO_FILES,
+                    modified_locales=affected_locales
+                )
+            finally:
+                target_manager.set_plural_loss_allowed(False)
             
             if not results.action_successful:
                 logger.error(_("Failed to write PO files after applying translations: {0}").format(

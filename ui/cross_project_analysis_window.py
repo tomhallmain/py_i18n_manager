@@ -10,6 +10,8 @@ from PyQt6.QtGui import QFont
 
 from lib.multi_display import SmartDialog
 from i18n.cross_project_analyzer import CrossProjectAnalyzer, CrossProjectAnalysis, MsgIdMatchGroup, TranslationMatch
+from i18n.plural_forms import PluralFormsError
+from ui.plural_loss_prompt import confirm_plural_loss
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.translations import _
@@ -532,12 +534,21 @@ class CrossProjectAnalysisWindow(SmartDialog):
             
         try:
             # Apply matches with the selected mode
-            applied_changes = self.analyzer.apply_matches_to_target(
-                temp_analysis, 
-                apply_all_matches=apply_all_matches,
-                apply_selected_matches=is_selected,
-                dry_run=False, 
-            )
+            def apply(allow_plural_loss):
+                return self.analyzer.apply_matches_to_target(
+                    temp_analysis,
+                    apply_all_matches=apply_all_matches,
+                    apply_selected_matches=is_selected,
+                    dry_run=False,
+                    allow_plural_loss=allow_plural_loss,
+                )
+
+            try:
+                applied_changes = apply(allow_plural_loss=False)
+            except PluralFormsError as e:
+                if not confirm_plural_loss(self, e.plural_files):
+                    return
+                applied_changes = apply(allow_plural_loss=True)
             
             if applied_changes:
                 # Show success message

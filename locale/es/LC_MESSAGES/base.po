@@ -365,34 +365,34 @@ msgstr "Aplicación iniciada a las {0}"
 
 #: docs/llm/client.py:217 lib/llm/client.py:217
 msgid "LLM failure count increased to {0} for \"{1}\""
-msgstr "El número de errores del LLM aumentó a {0} para \"{1}\""
+msgstr "El número de errores del MLL aumentó a {0} para \"{1}\""
 
 #: docs/llm/client.py:255 lib/llm/client.py:255
 msgid "The LLM server at {0} lists no models"
-msgstr "El servidor de LLM en {0} no lista ningún modelo"
+msgstr "El servidor de MLL en {0} no lista ningún modelo"
 
 #: docs/llm/client.py:270 lib/llm/client.py:270
 msgid "The configured LLM does not accept images"
-msgstr "El LLM configurado no acepta imágenes"
+msgstr "El MLL configurado no acepta imágenes"
 
 #: docs/llm/client.py:272 lib/llm/client.py:272
 msgid "The configured LLM does not accept video"
-msgstr "El LLM configurado no admite vídeo"
+msgstr "El MLL configurado no admite vídeo"
 
 #: docs/llm/client.py:274 lib/llm/client.py:274
 msgid "The configured LLM does not accept documents"
-msgstr "El LLM configurado no admite documentos"
+msgstr "El MLL configurado no admite documentos"
 
 #: docs/llm/client.py:276 lib/llm/client.py:276
 msgid "The configured LLM does not accept audio"
-msgstr "El LLM configurado no acepta audio"
+msgstr "El MLL configurado no acepta audio"
 
 #: docs/llm/client.py:315 lib/llm/client.py:317
 msgid ""
 "The LLM server at {0} failed {1} times in a row; requests resume after a "
 "pause"
 msgstr ""
-"El servidor LLM en {0} falló {1} veces seguidas; las solicitudes se reanudan"
+"El servidor MLL en {0} falló {1} veces seguidas; las solicitudes se reanudan"
 " tras una pausa"
 
 #: docs/llm/client.py:345 lib/llm/client.py:347
@@ -401,23 +401,23 @@ msgstr "El servidor {0} en {1} no conoce el modelo \"{2}\": {3}"
 
 #: docs/llm/client.py:358 lib/llm/client.py:360
 msgid "LLM generation failed: {0}"
-msgstr "La generación del LLM falló: {0}"
+msgstr "La generación del MLL falló: {0}"
 
 #: docs/llm/client.py:405 lib/llm/client.py:407
 msgid "The LLM did not finish within {0} seconds"
-msgstr "El LLM no terminó en {0} segundos"
+msgstr "El MLL no terminó en {0} segundos"
 
 #: docs/llm/client.py:473 lib/llm/client.py:475
 msgid "Could not write the LLM prompt/response history: {0}"
-msgstr "No se pudo escribir el historial de instrucciones/respuestas del LLM: {0}"
+msgstr "No se pudo escribir el historial de instrucciones/respuestas del MLL: {0}"
 
 #: docs/llm/json_extract.py:63 lib/llm/json_extract.py:63
 msgid "The LLM response contains no JSON object"
-msgstr "La respuesta del LLM no contiene ningún objeto JSON"
+msgstr "La respuesta del MLL no contiene ningún objeto JSON"
 
 #: docs/llm/json_extract.py:67 lib/llm/json_extract.py:67
 msgid "The LLM response has no JSON key \"{0}\""
-msgstr "La respuesta del LLM no tiene la clave JSON \"{0}\""
+msgstr "La respuesta del MLL no tiene la clave JSON \"{0}\""
 
 #: docs/llm/media.py:80
 msgid "Cannot read the image {0}: {1}"
@@ -425,7 +425,7 @@ msgstr "No se puede leer la imagen {0}: {1}"
 
 #: docs/llm/media.py:119
 msgid "{0} is not a video type the LLM can read"
-msgstr "{0} no es un tipo de vídeo que el LLM pueda leer"
+msgstr "{0} no es un tipo de vídeo que el MLL pueda leer"
 
 #: docs/llm/media.py:123
 msgid "Cannot read the video {0}: {1}"
@@ -438,41 +438,41 @@ msgstr "El vídeo {0} es más grande que {1} MB"
 #: docs/llm/transport.py:99 docs/llm/transport.py:106 lib/llm/transport.py:119
 #: lib/llm/transport.py:126
 msgid "The LLM server at {0} did not respond within {1} seconds"
-msgstr "El servidor LLM en {0} no respondió en {1} segundos"
+msgstr "El servidor MLL en {0} no respondió en {1} segundos"
 
 #: docs/llm/transport.py:102 docs/llm/transport.py:109
 #: lib/llm/transport.py:122 lib/llm/transport.py:129
 msgid "Cannot reach the LLM server at {0}: {1}"
-msgstr "No se puede acceder al servidor LLM en {0}: {1}"
+msgstr "No se puede acceder al servidor MLL en {0}: {1}"
 
 #: docs/llm/transport.py:129 lib/llm/transport.py:176
 msgid "The LLM server at {0} answered HTTP {1}: {2}"
-msgstr "El servidor LLM en {0} respondió con HTTP {1}: {2}"
+msgstr "El servidor MLL en {0} respondió con HTTP {1}: {2}"
 
 #: docs/llm/transport.py:140 lib/llm/transport.py:187
 msgid "The LLM server at {0} sent a response that is not JSON: {1}"
 msgstr ""
-"El servidor de LLM en {0} ha enviado una respuesta que no es JSON: {1}"
+"El servidor de MLL en {0} ha enviado una respuesta que no es JSON: {1}"
 
 #: docs/llm/transport.py:154 lib/llm/transport.py:201
 msgid "The LLM server stopped sending for {0} seconds"
-msgstr "El servidor de LLM dejó de enviar durante {0} segundos"
+msgstr "El servidor de MLL dejó de enviar durante {0} segundos"
 
 #: docs/llm/transport.py:159 lib/llm/transport.py:206
 msgid "The LLM response stream broke off: {0}"
-msgstr "El flujo de respuesta del LLM se ha interrumpido: {0}"
+msgstr "El flujo de respuesta del MLL se ha interrumpido: {0}"
 
 #: docs/llm/usage.py:93 lib/llm/usage.py:93
 msgid "The daily limit of {0} LLM requests to {1} is reached"
-msgstr "Se alcanzó el límite diario de {0} solicitudes de LLM a {1}"
+msgstr "Se alcanzó el límite diario de {0} solicitudes de MLL a {1}"
 
 #: docs/llm/backends/__init__.py:35 lib/llm/backends/__init__.py:31
 msgid "The LLM backend \"{0}\" is not available yet"
-msgstr "El backend de LLM \"{0}\" aún no está disponible"
+msgstr "El backend de MLL \"{0}\" aún no está disponible"
 
 #: docs/llm/backends/anthropic.py:77 lib/llm/backends/anthropic.py:77
 msgid "This LLM backend does not accept {0}"
-msgstr "Este backend de LLM no admite {0}"
+msgstr "Este backend de MLL no admite {0}"
 
 #: docs/llm/backends/anthropic.py:162 lib/llm/backends/anthropic.py:162
 msgid "The model {0} rejected adaptive thinking; sending requests without it"
@@ -482,12 +482,12 @@ msgstr ""
 #: docs/llm/backends/anthropic.py:206 docs/llm/backends/openai_compat.py:270
 #: lib/llm/backends/anthropic.py:206 lib/llm/backends/openai_compat.py:270
 msgid "The LLM server sent a stream event that is not JSON: {0}"
-msgstr "El servidor de LLM envió un evento de flujo que no es JSON: {0}"
+msgstr "El servidor de MLL envió un evento de flujo que no es JSON: {0}"
 
 #: docs/llm/backends/anthropic.py:213 docs/llm/backends/openai_compat.py:276
 #: lib/llm/backends/anthropic.py:213 lib/llm/backends/openai_compat.py:276
 msgid "The LLM server reported an error: {0}"
-msgstr "El servidor LLM informó de un error: {0}"
+msgstr "El servidor MLL informó de un error: {0}"
 
 #: docs/llm/backends/ollama.py:57 lib/llm/backends/ollama.py:57
 msgid "Ollama accepts images only, not video or documents"
@@ -517,23 +517,23 @@ msgstr "Ollama envió una línea de flujo que no es JSON: {0}"
 
 #: docs/llm/backends/openai_compat.py:90 lib/llm/backends/openai_compat.py:90
 msgid "This LLM backend does not accept documents"
-msgstr "Este backend de LLM no acepta documentos"
+msgstr "Este backend de MLL no acepta documentos"
 
 #: docs/llm/backends/openai_compat.py:92 lib/llm/backends/openai_compat.py:92
 msgid "This LLM backend does not accept audio"
-msgstr "Este backend de LLM no acepta audio"
+msgstr "Este backend de MLL no acepta audio"
 
 #: docs/llm/backends/openai_compat.py:220
 #: lib/llm/backends/openai_compat.py:220
 msgid "The LLM server at {0} rejected some request fields; adjusted: {1}"
 msgstr ""
-"El servidor LLM en {0} rechazó algunos campos de la solicitud; ajustados: "
+"El servidor MLL en {0} rechazó algunos campos de la solicitud; ajustados: "
 "{1}"
 
 #: docs/llm/backends/openai_compat.py:249
 #: lib/llm/backends/openai_compat.py:249
 msgid "The LLM response contains no choices"
-msgstr "La respuesta del LLM no contiene opciones"
+msgstr "La respuesta del MLL no contiene opciones"
 
 #: docs/llm/backends/systemone.py:62
 msgid "The audio service needs a question"
@@ -670,15 +670,15 @@ msgstr "Tipo de proyecto cambiado de {0} a {1}, recreando el manager"
 
 #: i18n/llm_catalog_review.py:59
 msgid "Could not create LLM review log directory: {0}"
-msgstr "No se pudo crear el directorio de registro de revisión LLM: {0}"
+msgstr "No se pudo crear el directorio de registro de revisión MLL: {0}"
 
 #: i18n/llm_catalog_review.py:61
 msgid "Could not create LLM review log directory ({0})."
-msgstr "No se pudo crear el directorio del registro de revisión LLM ({0})."
+msgstr "No se pudo crear el directorio del registro de revisión MLL ({0})."
 
 #: i18n/llm_catalog_review.py:75
 msgid "Could not write LLM review log file {0}: {1}"
-msgstr "No se pudo escribir el archivo de registro de revisión LLM {0}: {1}"
+msgstr "No se pudo escribir el archivo de registro de revisión MLL {0}: {1}"
 
 #: i18n/llm_catalog_review.py:141
 msgid ""
@@ -730,7 +730,7 @@ msgstr ""
 
 #: i18n/llm_catalog_review.py:204
 msgid "Rolling merge LLM failed: {0}"
-msgstr "Fallo en la fusión continua del LLM: {0}"
+msgstr "Fallo en la fusión continua del MLL: {0}"
 
 #: i18n/llm_catalog_review.py:206
 msgid "Rolling merge failed ({0}); using local merge fallback."
@@ -781,7 +781,7 @@ msgstr "No hay datos de catálogo que enviar (proyecto o lotes vacíos)."
 
 #: i18n/llm_catalog_review.py:297
 msgid "Saving LLM responses to {0}"
-msgstr "Guardando respuestas del LLM en {0}"
+msgstr "Guardando respuestas del MLL en {0}"
 
 #: i18n/llm_catalog_review.py:300
 msgid ""
@@ -812,7 +812,7 @@ msgstr "Lote {0} / {1}: enviando a modelo..."
 
 #: i18n/llm_catalog_review.py:335
 msgid "Batch LLM failed: {0}"
-msgstr "Error en el lote del LLM: {0}"
+msgstr "Error en el lote del MLL: {0}"
 
 #: i18n/llm_catalog_review.py:341
 msgid "Batch {0} failed: {1}"
@@ -832,7 +832,7 @@ msgstr "Generando resumen final..."
 
 #: i18n/llm_catalog_review.py:383
 msgid "Final summary LLM failed: {0}"
-msgstr "Resumen final LLM falló: {0}"
+msgstr "Resumen final MLL falló: {0}"
 
 #: i18n/llm_catalog_review.py:385
 msgid ""
@@ -1338,7 +1338,7 @@ msgid ""
 "Argos Translate is not available ({0}: {1}); translations will use the LLM."
 msgstr ""
 "Argos Translate no está disponible ({0}: {1}); las traducciones usarán el "
-"LLM."
+"MLL."
 
 #: lib/argos_translate.py:76
 msgid "Failed to initialize Argos Translate: {0}"
@@ -1410,15 +1410,15 @@ msgstr "Error al obtener los paquetes instalados: {0}"
 
 #: lib/translation_service.py:175
 msgid "LLM translation failed: {0}"
-msgstr "Error en la traducción del LLM: {0}"
+msgstr "Error en la traducción del MLL: {0}"
 
 #: lib/translation_service.py:218
 msgid "LLM multi-locale translation failed: {0}"
-msgstr "Error en la traducción del LLM para varias configuraciones regionales: {0}"
+msgstr "Error en la traducción del MLL para varias configuraciones regionales: {0}"
 
 #: lib/translation_service.py:280
 msgid "Argos Translate is not usable, using LLM"
-msgstr "Argos Translate no es utilizable, usando LLM"
+msgstr "Argos Translate no es utilizable, usando MLL"
 
 #: lib/translation_service.py:316
 msgid "Invalid variable in prompt template: {0}. Using default template."
@@ -1432,11 +1432,11 @@ msgstr "Variable no válida en la plantilla de instrucciones para varias configu
 
 #: lib/llm/transport.py:164
 msgid "Rate limited by the LLM provider (HTTP 429)."
-msgstr "Limitado por el proveedor LLM (HTTP 429)."
+msgstr "Limitado por el proveedor MLL (HTTP 429)."
 
 #: lib/llm/transport.py:165
 msgid "Forbidden by the LLM provider (HTTP 403)."
-msgstr "Prohibido por el proveedor de LLM (HTTP 403)."
+msgstr "Prohibido por el proveedor de MLL (HTTP 403)."
 
 #: lib/llm/transport.py:172
 msgid "Retry after {0} seconds."
@@ -1529,7 +1529,7 @@ msgstr "Valor en la configuración regional predeterminada: {0}"
 #: ui/translation_windows/outstanding_items/context_menus.py:79
 #: ui/translation_windows/replace_key_window.py:163
 msgid "Translate with LLM"
-msgstr "Traducir con LLM"
+msgstr "Traducir con MLL"
 
 #: tests/test_outstanding_items_window.py:776
 #: ui/translation_windows/all_translations_window.py:491
@@ -1997,13 +1997,13 @@ msgstr "Cargando"
 
 #: ui/llm_settings_dialog.py:65
 msgid "LLM Translation Settings"
-msgstr "Configuraciones de traducción del LLM"
+msgstr "Configuración de traducción del modelo de lenguaje grande (MLL)"
 
 #: ui/llm_settings_dialog.py:93
 msgid ""
 "Configure the prompt templates used when translating with LLM.\n"
 "Use the variables below to customize how translation requests are formatted."
-msgstr "Configura las plantillas de instrucciones usadas al traducir con LLM.\nUsa las variables siguientes para personalizar el formato de las solicitudes de traducción."
+msgstr "Configura las plantillas de instrucciones usadas al traducir con MLL.\nUsa las variables siguientes para personalizar el formato de las solicitudes de traducción."
 
 #: ui/llm_settings_dialog.py:102
 msgid "Translation Mode & Model"
@@ -2017,7 +2017,7 @@ msgid ""
 "response - local models are often unreliable at this. Translating one locale"
 " at a time is slower but works better with small/local models. Each mode has"
 " its own prompt template, below."
-msgstr "Elige cómo «Traducir todo (LLM)» emite solicitudes. Traducir todas las configuraciones regionales de una clave a la vez es mucho más rápido (muchas menos solicitudes), pero requiere un modelo que devuelva JSON estructurado con varias configuraciones regionales en una sola respuesta; los modelos locales suelen ser poco fiables en esto. Traducir una configuración regional a la vez es más lento pero funciona mejor con modelos pequeños/locales. Cada modo tiene su propia plantilla de instrucciones, abajo."
+msgstr "Elige cómo «Traducir todo (MLL)» emite solicitudes. Traducir todas las configuraciones regionales de una clave a la vez es mucho más rápido (muchas menos solicitudes), pero requiere un modelo que devuelva JSON estructurado con varias configuraciones regionales en una sola respuesta; los modelos locales suelen ser poco fiables en esto. Traducir una configuración regional a la vez es más lento pero funciona mejor con modelos pequeños/locales. Cada modo tiene su propia plantilla de instrucciones, abajo."
 
 #: ui/llm_settings_dialog.py:117
 msgid "Translate one locale at a time (default)"
@@ -2041,7 +2041,7 @@ msgid ""
 "default model. Some hosted models require a paid subscription - if you see a"
 " \"403 Forbidden\" error, try a different model here."
 msgstr ""
-"Los nombres de los modelos son los que lista el servidor LLM; el "
+"Los nombres de los modelos son los que lista el servidor MLL; el "
 "predeterminado es {0}, el modelo predeterminado de Basalt. Algunos modelos "
 "alojados requieren una suscripción de pago - si ve un error \"403 "
 "Forbidden\", pruebe aquí con otro modelo."
@@ -2074,7 +2074,7 @@ msgstr "Filtrado deRespuestas CJK"
 msgid ""
 "Reject LLM responses with high CJK character ratio for non-CJK target locales.\n"
 "CJK target locales always bypass this filter."
-msgstr "Rechazar respuestas LLM con una alta proporción de caracteres CJK para configuraciones regionales de destino que no sean CJK.\nLas configuraciones regionales de destino CJK siempre omiten este filtro."
+msgstr "Rechazar respuestas MLL con una alta proporción de caracteres CJK para configuraciones regionales de destino que no sean CJK.\nLas configuraciones regionales de destino CJK siempre omiten este filtro."
 
 #: ui/llm_settings_dialog.py:197
 msgid "Reject threshold:"
@@ -2134,7 +2134,7 @@ msgstr "Cancelar"
 
 #: ui/llm_settings_dialog.py:264
 msgid "LLM Server (all projects)"
-msgstr "Servidor de LLM (todos los proyectos)"
+msgstr "Servidor de MLL (todos los proyectos)"
 
 #: ui/llm_settings_dialog.py:269
 msgid "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
@@ -2318,7 +2318,7 @@ msgstr "global"
 
 #: ui/llm_settings_dialog.py:690
 msgid "LLM settings saved to {0} settings"
-msgstr "Configuración de LLM guardada en {0} ajustes"
+msgstr "Configuración de MLL guardada en {0} ajustes"
 
 #: ui/llm_settings_dialog.py:699
 msgid "Failed to save settings."
@@ -2754,6 +2754,12 @@ msgstr "Traducciones:"
 msgid "Translation Progress"
 msgstr "Progreso de traducción"
 
+#: ui/translation_progress_dialog.py:72
+#: ui/translation_windows/outstanding_items/window.py:606
+#: ui/translation_windows/outstanding_items/window.py:647
+msgid "LLM"
+msgstr "MLL"
+
 #: ui/translation_progress_dialog.py:74
 #: ui/translation_windows/outstanding_items/window.py:647
 msgid "Translation Method: {0}"
@@ -3103,7 +3109,7 @@ msgid ""
 "translations for other locales are carried over as a starting point -- edit "
 "or clear any that no longer apply. Right-click a locale cell to translate it"
 " with Argos or an LLM."
-msgstr "Edite el texto de la clave en la primera columna a continuación para definir la nueva clave. Las traducciones existentes para otras configuraciones regionales se conservan como punto de partida — edite o elimine las que ya no apliquen. Haga clic con el botón derecho en una celda de configuración regional para traducirla con Argos o un LLM."
+msgstr "Edite el texto de la clave en la primera columna a continuación para definir la nueva clave. Las traducciones existentes para otras configuraciones regionales se conservan como punto de partida — edite o elimine las que ya no apliquen. Haga clic con el botón derecho en una celda de configuración regional para traducirla con Argos o un MLL."
 
 #: ui/translation_windows/replace_key_window.py:101
 msgid "Optional -- leave blank unless this project uses msgctxt"
@@ -3145,7 +3151,7 @@ msgid ""
 "exclusions and business rules per project, and use the LLM tab when catalog "
 "review is enabled. Findings may be false positives—verify before changing "
 "translations."
-msgstr "Revisar posibles problemas (menor severidad que los Elementos pendientes), gestionar exclusiones y reglas empresariales por proyecto, y utilizar la pestaña del LLM cuando está habilitado el examen del catálogo. Los resultados pueden ser falsos positivos; verifique antes de realizar cambios en las traducciones."
+msgstr "Revisar posibles problemas (menor severidad que los Elementos pendientes), gestionar exclusiones y reglas empresariales por proyecto, y utilizar la pestaña del MLL cuando está habilitado el examen del catálogo. Los resultados pueden ser falsos positivos; verifique antes de realizar cambios en las traducciones."
 
 #: ui/translation_windows/translation_quality_review_window.py:210
 msgid "Possible issues"
@@ -3159,7 +3165,7 @@ msgstr "Reglas de negocio"
 #: ui/translation_windows/translation_quality_review_window.py:726
 #: ui/translation_windows/translation_quality_review_window.py:732
 msgid "LLM review"
-msgstr "Revisión de LLM"
+msgstr "Revisión de MLL"
 
 #: ui/translation_windows/translation_quality_review_window.py:220
 msgid ""
@@ -3298,7 +3304,7 @@ msgid ""
 "Settings), updates a rolling summary between batches, then requests a final "
 "report. Requires loaded translations (e.g. Check Status). Cancel stops "
 "between batches; the current request may still finish."
-msgstr "La revisión opcional de todo el catálogo mediante LLM envía fragmentos TSV agrupados por tokens a su servidor LLM configurado (con el modelo para todas las configuraciones regionales por clave definido en Ajustes de LLM), actualiza un resumen continuo entre lotes y después solicita un informe final. Requiere traducciones cargadas (p. ej., Comprobar estado). Cancelar detiene entre lotes; la solicitud actual puede aún finalizarse."
+msgstr "La revisión opcional de todo el catálogo mediante MLL envía fragmentos TSV agrupados por tokens a su servidor MLL configurado (con el modelo para todas las configuraciones regionales por clave definido en Ajustes de MLL), actualiza un resumen continuo entre lotes y después solicita un informe final. Requiere traducciones cargadas (p. ej., Comprobar estado). Cancelar detiene entre lotes; la solicitud actual puede aún finalizarse."
 
 #: ui/translation_windows/translation_quality_review_window.py:416
 msgid ""
@@ -3310,13 +3316,13 @@ msgstr ""
 #: ui/translation_windows/translation_quality_review_window.py:421
 #: ui/translation_windows/translation_quality_review_window.py:714
 msgid "Run LLM analysis"
-msgstr "Ejecutar análisis del LLM"
+msgstr "Ejecutar análisis del MLL"
 
 #: ui/translation_windows/translation_quality_review_window.py:424
 msgid ""
 "Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
 " take several minutes."
-msgstr "Usa el servidor LLM y el modelo para todas las configuraciones regionales por clave de Ajustes de LLM. Puede tardar varios minutos."
+msgstr "Usa el servidor MLL y el modelo para todas las configuraciones regionales por clave de Ajustes de MLL. Puede tardar varios minutos."
 
 #: ui/translation_windows/translation_quality_review_window.py:432
 msgid "Request stop after the current batch completes."
@@ -3326,12 +3332,12 @@ msgstr ""
 #: ui/translation_windows/outstanding_items/window.py:236
 #: ui/translation_windows/translation_quality_review_window.py:435
 msgid "LLM Settings"
-msgstr "Configuraciones del LLM"
+msgstr "Configuraciones del MLL"
 
 #: ui/translation_windows/outstanding_items/window.py:238
 #: ui/translation_windows/translation_quality_review_window.py:437
 msgid "Configure LLM translation prompt template"
-msgstr "Configurar la plantilla de instrucciones de traducción del LLM"
+msgstr "Configurar la plantilla de instrucciones de traducción del MLL"
 
 #: ui/translation_windows/translation_quality_review_window.py:439
 #: ui/translation_windows/translation_quality_review_window.py:715
@@ -3345,7 +3351,7 @@ msgid ""
 " no network calls, no LLM credits used. For re-testing the review pipeline "
 "itself (e.g. after changing its threading code) without paying for a real "
 "run."
-msgstr "Ejecuta el mismo ciclo de vida de proceso/hilo en segundo plano que una revisión real, pero responde cada llamada al modelo de forma local e instantánea en lugar de llamar al LLM -- sin llamadas de red, sin gastar créditos del LLM. Para volver a probar la propia revisión (p. ej. tras modificar su código de hilos) sin pagar por una ejecución real."
+msgstr "Ejecuta el mismo ciclo de vida de proceso/hilo en segundo plano que una revisión real, pero responde cada llamada al modelo de forma local e instantánea en lugar de llamar al MLL -- sin llamadas de red, sin gastar créditos del MLL. Para volver a probar la propia revisión (p. ej. tras modificar su código de hilos) sin pagar por una ejecución real."
 
 #: ui/translation_windows/translation_quality_review_window.py:468
 msgid "Select a project with settings support."
@@ -3430,11 +3436,11 @@ msgid ""
 " (the LLM call in progress cannot be interrupted mid-flight)."
 msgstr ""
 "Cancelación solicitada — se detendrá tras completar el lote/solicitud actual"
-" (la llamada LLM en curso no puede interrumpirse a mitad de ejecución)."
+" (la llamada MLL en curso no puede interrumpirse a mitad de ejecución)."
 
 #: ui/translation_windows/translation_quality_review_window.py:787
 msgid "Starting catalog LLM review…"
-msgstr "Iniciando el catálogo de revisión del modelo de lenguaje grande..."
+msgstr "Iniciando la revisión MLL del catálogo…"
 
 #: ui/translation_windows/translation_quality_review_window.py:797
 #: ui/translation_windows/translation_quality_review_window.py:843
@@ -3444,7 +3450,7 @@ msgstr "Corriendo…"
 
 #: ui/translation_windows/translation_quality_review_window.py:833
 msgid "Starting simulated LLM review (no network, no credits)…"
-msgstr "Iniciando revisión simulada de LLM (sin red, sin créditos)…"
+msgstr "Iniciando revisión simulada de MLL (sin red, sin créditos)…"
 
 #: ui/translation_windows/translation_quality_review_window.py:848
 msgid "No project or translation manager available."
@@ -3568,7 +3574,7 @@ msgstr "Rellenar huecos en Fila con traducción por defecto"
 #: ui/translation_windows/outstanding_items/context_menus.py:84
 msgid "Disabled while a background LLM translation batch is running."
 msgstr ""
-"Desactivado mientras se ejecuta un lote de traducción LLM en segundo plano."
+"Desactivado mientras se ejecuta un lote de traducción MLL en segundo plano."
 
 #: ui/translation_windows/outstanding_items/duplicate_prefill.py:111
 msgid ""
@@ -3844,21 +3850,21 @@ msgstr "No se han encontrado traducciones pendientes."
 
 #: ui/translation_windows/outstanding_items/window.py:596
 msgid "LLM (all locales per key)"
-msgstr "LLM (todas las configuraciones regionales por clave)"
+msgstr "MLL (todas las configuraciones regionales por clave)"
 
 #: ui/translation_windows/outstanding_items/window.py:598
 msgid ""
 "\n"
 "\n"
 "This will make {0} LLM request(s), one per key covering all its missing locales at once, using model \"{1}\"."
-msgstr "\n\nEsto hará {0} solicitud(es) LLM, una por clave, que cubre todas sus configuraciones regionales faltantes a la vez, usando el modelo «{1}»."
+msgstr "\n\nEsto hará {0} solicitud(es) MLL, una por clave, que cubre todas sus configuraciones regionales faltantes a la vez, usando el modelo «{1}»."
 
 #: ui/translation_windows/outstanding_items/window.py:611
 msgid ""
 "\n"
 "\n"
 "This will make one LLM request per missing locale, using model \"{0}\"."
-msgstr "\n\nEsto hará una solicitud LLM por cada configuración regional faltante, usando el modelo «{0}»."
+msgstr "\n\nEsto hará una solicitud MLL por cada configuración regional faltante, usando el modelo «{0}»."
 
 #: ui/translation_windows/outstanding_items/window.py:617
 msgid "Confirm Translation"
@@ -3875,7 +3881,7 @@ msgid ""
 msgstr ""
 "Esto traducirá {0} elementos faltantes usando {1}.\n"
 "\n"
-"Las traducciones LLM son de mayor calidad pero más lentas.\n"
+"Las traducciones MLL son de mayor calidad pero más lentas.\n"
 "Las traducciones Argos son más rápidas pero pueden ser menos precisas.{2}\n"
 "\n"
 "¿Continuar?"
@@ -4093,7 +4099,7 @@ msgstr "Desajuste de estilo de comillas"
 
 #: utils/llm_config.py:118
 msgid "The LLM configuration is invalid: {0}"
-msgstr "La configuración del LLM no es válida: {0}"
+msgstr "La configuración del MLL no es válida: {0}"
 
 #: utils/project_detector.py:26
 msgid "Project path does not exist: {0}"

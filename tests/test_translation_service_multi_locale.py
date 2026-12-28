@@ -117,6 +117,20 @@ class TestTranslateWithLlmMultiLocale:
         assert "es, fr" in captured["query"]
         assert "greeting" in captured["query"]
 
+    def test_prompt_names_the_given_source_locale(self):
+        prompts = []
+
+        def fake_generate_text(prompt, **kwargs):
+            prompts.append(prompt)
+            return json.dumps({"es": "Hola"})
+
+        self.service.set_prompt_template_multi_locale("from {source_locale} to {target_locales}: {source_text}")
+        self.service.llm_multi.generate_text = fake_generate_text
+        self.service.translate_with_llm_multi_locale("Hallo", ["es"], source_locale="de")
+        self.service.translate_with_llm_multi_locale("Hello", ["es"])
+        assert prompts[0].startswith("from de to")
+        assert prompts[1].startswith("from en to")
+
     def test_set_llm_model_multi_locale_updates_only_the_multi_locale_client(self):
         original_single = self.service.llm.model_name
         self.service.set_llm_model_multi_locale("gpt-oss:120b-cloud")

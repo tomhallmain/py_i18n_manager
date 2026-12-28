@@ -25,6 +25,7 @@ from ui.bulk_pot_analysis_window import BulkPotAnalysisWindow
 from ui.cross_project_analysis_window import CrossProjectAnalysisWindow
 from ui.translation_windows.outstanding_items.window import OutstandingItemsWindow
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
+from ui.plural_loss_prompt import confirm_plural_loss
 from ui.recent_projects_dialog import RecentProjectsDialog
 from ui.setup_translation_project_window import SetupTranslationProjectWindow
 from ui.stats_widget import StatsWidget
@@ -444,18 +445,21 @@ class MainWindow(SmartMainWindow):
             logger.debug("Ignoring translation task request because one is already running")
             return
             
+        # Get intro details from config
+        intro_details = self.settings_manager.get_intro_details()
+
+        # Create I18NManager if needed
+        if not self.i18n_manager:
+            self.i18n_manager = I18NManager(self.current_project, intro_details=intro_details, settings_manager=self.settings_manager)
+
+        if action == TranslationAction.WRITE_PO_FILES and not self._confirm_write(self.pending_updates):
+            return
+
         logger.debug(f"Starting translation task with action: {action.name}, modified locales: {self.pending_updates.keys()}")
         self.stats_widget.set_loading_state()
         self._show_task_progress_dialog(action)
         self._set_task_running(True)
         
-        # Get intro details from config
-        intro_details = self.settings_manager.get_intro_details()
-        
-        # Create I18NManager if needed
-        if not self.i18n_manager:
-            self.i18n_manager = I18NManager(self.current_project, intro_details=intro_details, settings_manager=self.settings_manager)
-            
         self.worker = TranslationWorker(
             self.current_project, 
             action, 
@@ -471,6 +475,28 @@ class MainWindow(SmartMainWindow):
         self.worker.translations_ready.connect(self.handle_translations_ready)
         self.worker.start()
         
+    def _confirm_write(self, locales) -> bool:
+        """Ask before a write that deletes plural forms; returns whether to go on.
+
+        Consent is recorded on the manager and has to be withdrawn once the write is done.
+        An empty ``locales`` means all of them.
+        """
+        try:
+            plural_files = self.i18n_manager.find_plural_entries(set(locales) or None)
+        except OSError as e:
+            # Go on without consent: the manager checks again and reports the unreadable file.
+            logger.warning(_("Could not check translation files for plural forms: {0}").format(e))
+            return True
+        if not plural_files:
+            return True
+        if not confirm_plural_loss(self, plural_files):
+            self.status_text.append("\n" + _(
+                "Nothing was written. Your changes are kept in memory until the project is reloaded."
+            ))
+            return False
+        self.i18n_manager.set_plural_loss_allowed(True)
+        return True
+
     def handle_task_finished(self, results: TranslationManagerResults):
         """Handle completion of a translation task."""
         logger.debug(f"Translation task finished - action: {results.action.name}, success: {results.action_successful}")
@@ -514,6 +540,8 @@ class MainWindow(SmartMainWindow):
                     skip_duplicate_prompt=True,
                 )
         finally:
+            if self.i18n_manager:
+                self.i18n_manager.set_plural_loss_allowed(False)
             self._hide_task_progress_dialog()
             self._set_task_running(False)
 
@@ -819,6 +847,8 @@ class MainWindow(SmartMainWindow):
             # Use project-specific default locale if available, otherwise fall back to global
             default_locale = self.settings_manager.get_project_default_locale(self.current_project)
             if default_locale in self.locales:
+                if not self._confirm_write([default_locale]):
+                    return
                 self.status_text.append("\n" + _("Writing translation file for default locale ({0})...").format(
                     default_locale,
                 ))
@@ -847,6 +877,8 @@ class MainWindow(SmartMainWindow):
                 _("Error"),
                 _("Failed to write default locale translation file: {0}").format(e),
             )
+        finally:
+            self.i18n_manager.set_plural_loss_allowed(False)
 
     def generate_base_file(self):
         """Refresh the base translation set (POT for Python, i18n-tasks for Ruby, etc.)."""

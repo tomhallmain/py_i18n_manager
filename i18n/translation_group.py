@@ -298,6 +298,20 @@ class TranslationGroup():
                 return self.key.msgid
             return ""
 
+    def get_source_text(self, default_locale) -> tuple[str, str]:
+        """Text to translate from and the locale it is in.
+
+        Prefers the default locale, then ``en``. The key itself is used when either of them has
+        no entry at all. The text is empty when there is nothing to translate from.
+        """
+        for locale in (default_locale, "en"):
+            text = self.value_as_text(self.values.get(locale))
+            if text:
+                return text, locale
+        if default_locale not in self.values or "en" not in self.values:
+            return self.key.msgid, default_locale
+        return "", default_locale
+
     def get_translation_escaped(self, locale, fail_on_key_error=False):
         translation = self.get_translation(locale, fail_on_key_error)
         if isinstance(translation, list):
@@ -677,13 +691,29 @@ class TranslationGroup():
                     
                 self.values[locale] = translation
 
-    def fix_invalid_explicit_newlines(self):
-        """Fix invalid newlines in translations by replacing explicit newlines with actual newlines."""
-        fixed = False
+    def fix_invalid_explicit_newlines(self, default_locale=None):
+        """Replace a literal ``\\n`` in translations with a newline where the original has newlines.
 
+        A literal ``\\n`` can be intended (``C:\\new``), so a translation is changed only if the
+        original has no literal ``\\n`` and the result has as many newlines as the original.
+        The default locale's own value is never changed.
+
+        Args:
+            default_locale (str, optional): The project's default locale. Defaults to the
+                                            globally configured one.
+        """
+        default_locale = default_locale or self.default_locale
+        original = self.value_as_text(self.values.get(default_locale)) or self.key.msgid
+        if "\\n" in original:
+            return False
+
+        fixed = False
         for locale, translation in self.values.items():
-            if isinstance(translation, str) and "\\n" in translation:
-                self.values[locale] = translation.replace("\\n", "\n")
+            if locale == default_locale or not isinstance(translation, str) or "\\n" not in translation:
+                continue
+            candidate = translation.replace("\\n", "\n")
+            if candidate.count("\n") == original.count("\n"):
+                self.values[locale] = candidate
                 fixed = True
 
         return fixed

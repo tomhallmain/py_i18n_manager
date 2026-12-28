@@ -14,6 +14,7 @@ from i18n.translation_group import TranslationGroup, TranslationKey
 from ..translation_manager_results import TranslationManagerResults, TranslationAction, LocaleStatus
 from ..invalid_translation_groups import InvalidTranslationGroups
 from ..i18n_manager_base import I18NManagerBase
+from ..plural_forms import PluralFormsError, count_plural_entries
 
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -404,6 +405,17 @@ class PythonI18NManager(I18NManagerBase):
             print(_("Writing new file {0} to {1}").format(locale, PO))
             self.write_po_file(PO, locale)
 
+    def find_plural_entries(self, locales=None) -> dict[str, int]:
+        """PO files with plural forms; :meth:`write_po_file` rebuilds files without them."""
+        if locales is None:
+            po_files = glob.glob(os.path.join(
+                glob.escape(os.path.join(self._directory, self._locale_dir)), "*", "LC_MESSAGES", "base.po"
+            ))
+        else:
+            po_files = [self.get_po_file_path(locale) for locale in locales]
+        counts = {path: count_plural_entries(path) for path in po_files if os.path.isfile(path)}
+        return {path: count for path, count in counts.items() if count}
+
     def write_po_files(self, modified_locales: set[str], results: TranslationManagerResults):
         """Write PO files for modified locales.
         
@@ -413,6 +425,15 @@ class PythonI18NManager(I18NManagerBase):
         """
         locales_to_update = modified_locales or results.locale_statuses.keys()
         successful_updates = []
+
+        if not self._plural_loss_allowed:
+            # Checked for all locales up front so that a refusal leaves every file untouched.
+            plural_files = self.find_plural_entries(locales_to_update)
+            if plural_files:
+                error = PluralFormsError(plural_files)
+                logger.warning(str(error))
+                results.extend_error_message(str(error))
+                return
         
         for locale in locales_to_update:
             if locale in results.locale_statuses:
@@ -437,7 +458,15 @@ class PythonI18NManager(I18NManagerBase):
         Args:
             po_file (str): Path to the PO file
             locale (str): Locale code
+
+        Raises:
+            PluralFormsError: If the existing file has plural forms and losing them is not allowed
         """
+        if not self._plural_loss_allowed and os.path.isfile(po_file):
+            plural_count = count_plural_entries(po_file)
+            if plural_count:
+                raise PluralFormsError({po_file: plural_count})
+
         try:
             logger.debug(f"Starting to write PO file for locale {locale}: {po_file}")
             
@@ -1009,23 +1038,3 @@ msgstr ""
             tool_name,
         ))
         return ""
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        raise Exception("No input file specified")
-    create_new_po_files = False
-    create_mo_files = False
-    if len(sys.argv) > 2:
-        try: 
-            arg = int(sys.argv[2])
-        except ValueError as e:
-            raise Exception("Invalid argument, must be an integer: " + str(e))
-        if arg > 1 or arg < 0:
-            raise Exception("Invalid argument, must be either 0 (for new PO files) or 1 (for creation of MO files)")
-        if arg == 0:
-            create_new_po_files = True
-        if arg == 1:
-            create_mo_files = True
-    sys.exit(PythonI18NManager(sys.argv[1]).manage_translations(create_new_po_files=create_new_po_files, create_mo_files=create_mo_files))
-
-

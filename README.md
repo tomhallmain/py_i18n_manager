@@ -102,6 +102,7 @@ The manager writes translation files according to the detected project type. In 
   - Updates locale PO files for keys present in the base POT.
   - Supports MO compilation as a separate explicit action.
   - May remove stale (not-in-base) entries as part of normal synchronization.
+  - Does not preserve plural forms (`msgid_plural`). If a PO file contains any, the app names the files and asks before writing; the default is not to write.
 
 - **Ruby (Rails YAML)**:
   - Preserves Rails-oriented YAML structure and attempts to keep file topology consistent with the default locale.

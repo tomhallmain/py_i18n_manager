@@ -136,13 +136,14 @@ Return only the JSON object, no additional text."""
         if hasattr(self, '_executor'):
             self._executor.shutdown(wait=True)
         
-    def translate_with_llm(self, text, target_locale, context=None):
+    def translate_with_llm(self, text, target_locale, context=None, source_locale=None):
         """Translate text to the target locale using LLM.
         
         Args:
             text (str): The text to translate
             target_locale (str): The target locale code (e.g., 'es', 'fr')
             context (str, optional): Additional context about the text
+            source_locale (str, optional): Source locale code. Defaults to default_locale.
             
         Returns:
             str: The translated text
@@ -150,7 +151,7 @@ Return only the JSON object, no additional text."""
         # Construct the prompt
         prompt = self._create_translation_prompt(
             text=text,
-            source_locale=self.default_locale,
+            source_locale=source_locale or self.default_locale,
             target_locale=target_locale,
             context=context
         )
@@ -175,7 +176,8 @@ Return only the JSON object, no additional text."""
             logger.error(_("LLM translation failed: {0}").format(e))
             return ""
 
-    def translate_with_llm_multi_locale(self, text, target_locales: List[str], context=None) -> Dict[str, str]:
+    def translate_with_llm_multi_locale(self, text, target_locales: List[str], context=None,
+                                        source_locale=None) -> Dict[str, str]:
         """Translate text into several target locales with a single LLM call.
 
         Used by LLMTranslationMode.PER_KEY_ALL_LOCALES: one request per source key instead of
@@ -188,6 +190,7 @@ Return only the JSON object, no additional text."""
             text (str): The source text to translate
             target_locales (list[str]): Target locale codes (e.g. ['es', 'fr'])
             context (str, optional): Additional context about the text
+            source_locale (str, optional): Source locale code. Defaults to default_locale.
 
         Returns:
             dict[str, str]: Mapping of target locale -> translated text. Locales the model
@@ -200,7 +203,7 @@ Return only the JSON object, no additional text."""
 
         prompt = self._create_multi_locale_translation_prompt(
             text=text,
-            source_locale=self.default_locale,
+            source_locale=source_locale or self.default_locale,
             target_locales=target_locales,
             context=context,
         )
@@ -263,7 +266,7 @@ Return only the JSON object, no additional text."""
         raw = self.argos.translate(text, target_locale, source_locale)
         return normalize_translation_trailing_stop(text, raw, target_locale)
             
-    def translate(self, text, target_locale, context=None, use_llm=False):
+    def translate(self, text, target_locale, context=None, use_llm=False, source_locale=None):
         """Translate text using the specified or default method.
         
         Args:
@@ -271,6 +274,7 @@ Return only the JSON object, no additional text."""
             target_locale (str): The target locale code (e.g., 'es', 'fr')
             context (str, optional): Additional context about the text
             use_llm (bool, optional): Whether to use LLM instead of Argos Translate
+            source_locale (str, optional): Source locale code. Defaults to default_locale.
             
         Returns:
             str: The translated text
@@ -278,8 +282,8 @@ Return only the JSON object, no additional text."""
         if use_llm or not self.argos.is_usable:
             if not use_llm:
                 logger.warning(_("Argos Translate is not usable, using LLM"))
-            return self.translate_with_llm(text, target_locale, context)
-        return self.translate_with_argos(text, target_locale)
+            return self.translate_with_llm(text, target_locale, context, source_locale)
+        return self.translate_with_argos(text, target_locale, source_locale)
             
     def _create_translation_prompt(self, text, source_locale, target_locale, context=None):
         """Create a structured prompt for the LLM translation request.

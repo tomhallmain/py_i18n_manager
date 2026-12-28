@@ -104,6 +104,7 @@ class TestMainWindowMessages:
     def _with_loaded_project(self):
         self.window.current_project = str(self.project_dir)
         self.window.i18n_manager = MagicMock(translations={"key": object()})
+        self.window.i18n_manager.find_plural_entries.return_value = {}
         self.window.locales = ["en", "fr"]
 
     def test_asserted_msgids_are_translated_in_test_locale(self):
@@ -238,6 +239,40 @@ class TestMainWindowMessages:
             _("Error"),
             _("Failed to write default locale translation file: {0}").format("disk full"),
         )
+
+    def test_write_default_locale_with_plural_forms_declined_writes_nothing(self):
+        self._with_loaded_project()
+        self.window.i18n_manager.find_plural_entries.return_value = {"base.po": 2}
+        with patch.object(
+            self.window.settings_manager, "get_project_default_locale", return_value="en"
+        ), patch.object(self.app_module, "confirm_plural_loss", return_value=False) as mock_confirm:
+            self.window.write_default_locale()
+
+        mock_confirm.assert_called_once_with(self.window, {"base.po": 2})
+        self.window.i18n_manager.write_locale_po_file.assert_not_called()
+
+    def test_write_default_locale_with_plural_forms_accepted_writes_and_withdraws_consent(self):
+        self._with_loaded_project()
+        manager = self.window.i18n_manager
+        manager.find_plural_entries.return_value = {"base.po": 2}
+        with patch.object(
+            self.window.settings_manager, "get_project_default_locale", return_value="en"
+        ), patch.object(self.app_module, "confirm_plural_loss", return_value=True):
+            self.window.write_default_locale()
+
+        manager.write_locale_po_file.assert_called_once_with("en")
+        assert [c.args for c in manager.set_plural_loss_allowed.call_args_list] == [(True,), (False,)]
+
+    def test_update_task_with_plural_forms_declined_does_not_start(self):
+        self._with_loaded_project()
+        self.window.i18n_manager.find_plural_entries.return_value = {"base.po": 2}
+        with patch.object(self.app_module, "confirm_plural_loss", return_value=False), patch.object(
+            self.app_module, "TranslationWorker"
+        ) as mock_worker:
+            self.window.run_translation_task(TranslationAction.WRITE_PO_FILES)
+
+        mock_worker.assert_not_called()
+        assert not self.window._task_running
 
     def test_generate_base_file_failure_warns(self):
         self._with_loaded_project()

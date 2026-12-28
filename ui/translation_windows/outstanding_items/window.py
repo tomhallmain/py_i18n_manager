@@ -542,23 +542,22 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         Args:
             use_llm (bool): If True, use LLM for translation; otherwise use Argos Translate.
         """
-        default_locale = config_manager.get('translation.default_locale', 'en')
-
         # Group missing cells by key so LLM per-key mode can request every locale for a key in
         # one call. Argos and LLM per-locale mode simply flatten this back to per-cell. Rows are
         # only used here to discover what's currently missing; results are addressed by key, not
         # row, so this snapshot doesn't go stale if the table's rows shift mid-batch (see
         # translation_orchestrator.py).
         row_entries = []  # (key, source_text, [(col, locale), ...])
+        source_locales = {}  # key -> source locale, only where it is not the project's default
         for row in range(self.table.rowCount()):
             key = self._get_key_from_row(row)
 
             # Get source text for this key
             source_text = None
             if key in self.translations:
-                g = self.translations[key]
-                raw = g.get_translation('en') or g.get_translation(default_locale)
-                source_text = g.value_as_text(raw)
+                source_text, source_locale = self.translations[key].get_source_text(self.default_locale)
+                if source_locale != self.default_locale:
+                    source_locales[key] = source_locale
 
             if not source_text:
                 continue
@@ -604,7 +603,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 for key, source_text, cols in row_entries
                 for col, locale in cols
             ]
-            method_name = "LLM" if use_llm else "Argos Translate"
+            method_name = _("LLM") if use_llm else "Argos Translate"
             confirm_note = ""
             if use_llm:
                 confirm_note = _(
@@ -645,7 +644,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._batch_eta = ETATracker()
         self._batch_error_label.hide()
         method_text = _("Translation Method: {0}").format(
-            "LLM" if use_llm else "Argos Translate",
+            _("LLM") if use_llm else "Argos Translate",
         )
         self._batch_mode_label.setText(
             f"{method_text}\n{mode_label}" if mode_label else method_text
@@ -685,6 +684,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             total=total_missing,
             row_for_key=self._key_to_row.get,
             is_stale=is_stale,
+            source_locales=source_locales,
         )
 
     def _on_translation_progress(self, completed, total, current_item):

@@ -69,7 +69,7 @@ class TranslationProgressDialog(QDialog):
         layout = QVBoxLayout(self)
 
         # Method label
-        method_text = "LLM" if self.use_llm else "Argos Translate"
+        method_text = _("LLM") if self.use_llm else "Argos Translate"
         self.method_label = QLabel(
             _("Translation Method: {0}").format(method_text)
         )

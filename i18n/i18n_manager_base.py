@@ -35,6 +35,7 @@ class I18NManagerBase(ABC):
         self.translations: Dict[TranslationKey, TranslationGroup] = {}
         self.written_locales: Set[str] = set()
         self.pending_deleted_keys: Set[str] = set()
+        self._plural_loss_allowed = False
         self.intro_details = intro_details or {
             "first_author": "AUTHOR NAME <author@example.com>",
             "last_translator": "Translator Name <translator@example.com>",
@@ -54,6 +55,18 @@ class I18NManagerBase(ABC):
     def clear_queued_deleted_keys(self) -> None:
         """Clear queued translation-key deletions after successful persistence."""
         self.pending_deleted_keys.clear()
+
+    def find_plural_entries(self, locales: Optional[Iterable[str]] = None) -> Dict[str, int]:
+        """Files whose plural forms a write for ``locales`` (default: all) would delete.
+
+        Returns a mapping of file path to number of plural entries. Empty for formats whose
+        write path has no such loss.
+        """
+        return {}
+
+    def set_plural_loss_allowed(self, allowed: bool) -> None:
+        """Record whether the user agreed to lose plural forms; writes refuse otherwise."""
+        self._plural_loss_allowed = allowed
 
     def get_quality_review_excluded_msgids(self) -> frozenset:
         """Msgids excluded from heuristic quality review for this project (see SettingsManager)."""
@@ -331,7 +344,7 @@ class I18NManagerBase(ABC):
 
         # Fix invalid explicit newlines
         for key, group in self.translations.items():
-            if group.fix_invalid_explicit_newlines():
+            if group.fix_invalid_explicit_newlines(self.default_locale):
                 fixes_applied = True
 
         return fixes_applied

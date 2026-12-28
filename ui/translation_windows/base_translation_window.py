@@ -9,7 +9,6 @@ from i18n.translation_group import TranslationGroup, TranslationKey
 from lib.multi_display import SmartWindow
 from lib.translation_service import TranslationService
 from ui.frozen_table_widget import FrozenTableWidget
-from utils.config import config_manager
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.translations import _
@@ -96,9 +95,9 @@ class BaseTranslationWindow(SmartWindow):
     def setup_translation_service(self, project_path: Optional[str] = None) -> None:
         """Create :class:`~lib.translation_service.TranslationService` for Argos/LLM cell translation."""
         self.project_path = project_path
-        self.default_locale = config_manager.get("translation.default_locale", "en")
         if not hasattr(self, "settings_manager") or self.settings_manager is None:
             self.settings_manager = SettingsManager()
+        self.default_locale = self.settings_manager.get_project_default_locale(self.project_path)
         prompt_template = self.settings_manager.get_llm_prompt_template(self.project_path)
         prompt_template_multi_locale = self.settings_manager.get_llm_prompt_template_multi_locale(
             self.project_path
@@ -191,8 +190,7 @@ class BaseTranslationWindow(SmartWindow):
         if not getattr(self, "translation_service", None):
             return
         group = cat[key]
-        default_locale = self.default_locale
-        source_text = group.get_translation("en") or group.get_translation(default_locale)
+        source_text, source_locale = group.get_source_text(self.default_locale)
         if not source_text:
             return
         context = self._prompt_context_for_key(key, source_text)
@@ -203,6 +201,7 @@ class BaseTranslationWindow(SmartWindow):
                     target_locale=locale,
                     context=context,
                     use_llm=use_llm,
+                    source_locale=source_locale,
                 )
                 if translated:
                     new_item = QTableWidgetItem(translated)

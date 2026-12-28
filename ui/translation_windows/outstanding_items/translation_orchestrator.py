@@ -65,7 +65,8 @@ class TranslationWorker(QObject):
     batch_stopped_error = pyqtSignal(str)
 
     def __init__(self, translation_service, queue, use_llm=False,
-                 mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None):
+                 mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
+                 source_locales=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -83,6 +84,13 @@ class TranslationWorker(QObject):
         # default -- e.g. a worker built directly in a test, or running in PER_LOCALE mode where
         # it's simply never consulted) means never skip.
         self.row_precheck = row_precheck
+        # key -> locale of its source text, for keys whose text is not in the translation
+        # service's default locale.
+        self.source_locales = source_locales or {}
+
+    def _source_locale_kwargs(self, key):
+        """``source_locale`` argument for ``key``; empty when the service's default applies."""
+        return {"source_locale": self.source_locales[key]} if key in self.source_locales else {}
 
     def cancel(self):
         """Cancel the translation process."""
@@ -135,7 +143,8 @@ class TranslationWorker(QObject):
                 text=source_text,
                 target_locale=locale,
                 context=context,
-                use_llm=self.use_llm
+                use_llm=self.use_llm,
+                **self._source_locale_kwargs(key),
             )
 
             if translated and not self._cancelled:
@@ -181,6 +190,7 @@ class TranslationWorker(QObject):
                 text=source_text,
                 target_locales=locales,
                 context=context,
+                **self._source_locale_kwargs(key),
             )
             for col, locale in locale_cols:
                 translated = translations.get(locale, "")
@@ -238,7 +248,8 @@ class BackgroundTranslationController(QObject):
         self._row_for_key = None
         self._is_stale = None
 
-    def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale):
+    def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
+              source_locales=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -266,6 +277,9 @@ class BackgroundTranslationController(QObject):
         LLM call on a row the user has since finished filling in by hand while it sat behind
         other keys in the queue (the queue-build-time filter in ``translate_all_missing`` only
         catches this at the moment the batch starts, not while it's running).
+
+        ``source_locales`` maps a key to the locale of its source text where that is not the
+        translation service's default locale.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -277,6 +291,7 @@ class BackgroundTranslationController(QObject):
             mode=mode,
             total=total,
             row_precheck=self._check_row_fully_filled,
+            source_locales=source_locales,
         )
         self.worker.moveToThread(self.thread)
 

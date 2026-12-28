@@ -2728,6 +2728,12 @@ msgstr "Traduzioni obsolete:"
 msgid "Translation Progress"
 msgstr "Progresso traduzione"
 
+#: ui/translation_progress_dialog.py:72
+#: ui/translation_windows/outstanding_items/window.py:606
+#: ui/translation_windows/outstanding_items/window.py:647
+msgid "LLM"
+msgstr "LLM"
+
 #: ui/translation_progress_dialog.py:74
 #: ui/translation_windows/outstanding_items/window.py:647
 msgid "Translation Method: {0}"
