@@ -10,12 +10,17 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QMessageBox
 
+from i18n.translation_group import TranslationKey
 from utils.globals import config_manager
 from utils.translations import _
 
 
 def detect_duplicate_values(translations, locales, ignore_patterns=()):
     """Detect duplicate translation values in the default locale.
+
+    Entries with a different ``msgctxt`` are never duplicates: the context exists because the
+    same text means different things. In the results below, a value with a ``msgctxt`` is
+    represented by a ``TranslationKey`` of both, any other by its text.
 
     Returns:
         tuple: (existing_to_outstanding_matches, outstanding_duplicates)
@@ -31,9 +36,10 @@ def detect_duplicate_values(translations, locales, ignore_patterns=()):
             continue
         default_text = group.get_translation_as_text(default_locale)
         if default_text and default_text.strip():
-            if default_text not in value_to_keys:
-                value_to_keys[default_text] = []
-            value_to_keys[default_text].append(key)
+            value = default_text
+            if group.message_context:
+                value = TranslationKey(default_text, context=group.message_context)
+            value_to_keys.setdefault(value, []).append(key)
 
     # Find duplicates (values with multiple keys)
     existing_to_outstanding_matches = {}  # {default_value: [(existing_key, outstanding_key), ...]}

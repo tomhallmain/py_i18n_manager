@@ -319,7 +319,7 @@ class JavaScriptI18NManager(I18NManagerBase):
             values = self._flatten_dict(self._unwrap_locale_wrapper(data, self.default_locale))
             for key, value in values.items():
                 tkey = TranslationKey(key, context=bundle_id)
-                group = TranslationGroup(key, is_in_base=True, context=bundle_id)
+                group = TranslationGroup(key, is_in_base=True, context=bundle_id, context_is_bundle=True)
                 group.add_translation(self.default_locale, value)
                 self.translations[tkey] = group
                 self._topology_manager.set_source_file(str(tkey), self.default_locale, info["path"])
@@ -333,7 +333,9 @@ class JavaScriptI18NManager(I18NManagerBase):
                 for key, value in values.items():
                     tkey = TranslationKey(key, context=bundle_id)
                     if tkey not in self.translations:
-                        self.translations[tkey] = TranslationGroup(key, is_in_base=False, context=bundle_id)
+                        self.translations[tkey] = TranslationGroup(
+                            key, is_in_base=False, context=bundle_id, context_is_bundle=True
+                        )
                     self.translations[tkey].add_translation(locale, value)
                     if self._topology_manager.get_source_file(str(tkey), locale) is None:
                         self._topology_manager.set_source_file(str(tkey), locale, info["path"])

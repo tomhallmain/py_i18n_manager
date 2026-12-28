@@ -517,6 +517,13 @@ class OutstandingItemsWindow(BaseTranslationWindow):
     def _get_translations_catalog(self):
         return self.translations
 
+    def _groups_for_key(self, key):
+        """Every group a table row stands for: its own first, then its combined duplicates."""
+        keys = self._prefill.outstanding_duplicate_groups.get(key, ())
+        return [self.translations[key]] + [
+            self.translations[k] for k in keys if k != key and k in self.translations
+        ]
+
     def _get_key_from_row(self, row):
         """Extract the translation key from a table row (stored in UserRole when populated).
         Falls back to display text for backward compatibility (e.g. Ruby where key is string).
@@ -582,7 +589,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             # the first place for a row that needs nothing.
             if missing_cols:
                 row_entries.append((key, source_text, missing_cols))
-                contexts[key] = build_prompt_context(self.translations[key], source_text)
+                contexts[key] = build_prompt_context(self._groups_for_key(key), source_text)
 
         total_missing = sum(len(cols) for _, _, cols in row_entries)
         if total_missing == 0:
@@ -960,7 +967,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     # Store all matched keys
                     self._prefill.outstanding_duplicate_groups[representative_key] = duplicate_keys
                     logger.debug(f"Grouped duplicate outstanding translations: {representative_key} represents {duplicate_keys}")
-                    default_value_display = default_value[:50] + "..." if len(default_value) > 50 else default_value
+                    default_value_display = str(default_value)
+                    if len(default_value_display) > 50:
+                        default_value_display = default_value_display[:50] + "..."
                     logger.debug(f"  Default value: '{default_value_display}'")
                     logger.debug(f"  Will show only '{representative_key}' in table, apply to all {len(duplicate_keys)} keys on save")
 

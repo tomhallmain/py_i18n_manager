@@ -22,6 +22,15 @@ from utils.utils import Utils
 
 logger = get_logger("python_i18n_manager")
 
+# Argument positions Babel extracts per function; ``(n, 'c')`` marks the message context.
+GETTEXT_KEYWORDS = {
+    '_': None,
+    'gettext': None,
+    'ngettext': (1, 2),
+    'pgettext': ((1, 'c'), 2),
+    'npgettext': ((1, 'c'), 2, 3),
+}
+
 class PythonI18NManager(I18NManagerBase):
     """Manages the Python internationalization (i18n) workflow for translation files.
     
@@ -780,10 +789,7 @@ msgstr ""
             for filename, lineno, message, comments, context in extract_from_dir(
                 project_dir,
                 method_map=method_map,
-                keywords={
-                    '_': None, 'gettext': None, 'ngettext': (1, 2),
-                    'pgettext': (1, 2), 'npgettext': (1, 2, 3)  # context, (singular, plural), count
-                },
+                keywords=GETTEXT_KEYWORDS,
                 comment_tags=('TRANSLATORS:',),
                 strip_comment_tags=True
             ):
@@ -817,10 +823,7 @@ msgstr ""
             for filename, lineno, message, comments, context in extract_from_dir(
                 project_dir,
                 method_map=[('**.py', 'python')],
-                keywords={
-                    '_': None, 'gettext': None, 'ngettext': (1, 2),
-                    'pgettext': (1, 2), 'npgettext': (1, 2, 3)  # context, (singular, plural), count
-                },
+                keywords=GETTEXT_KEYWORDS,
                 comment_tags=('TRANSLATORS:',),
                 strip_comment_tags=True,
                 # NOTE the below doesn't actually work, it was an attempt to preserve the location

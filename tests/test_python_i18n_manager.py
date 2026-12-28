@@ -313,3 +313,27 @@ class TestPythonI18NManagerPluralForms:
             result = mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"})
             assert result.action_successful
             assert "Bonjour" in self._read(po_path)
+
+
+class TestPythonI18NManagerMessageContext:
+    def test_pgettext_calls_become_entries_with_msgctxt(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            _build_python_project(tmpdir)
+            with open(os.path.join(tmpdir, "app.py"), "w", encoding="utf-8") as f:
+                f.write('pgettext("menu", "Open")\npgettext("status", "Open")\n_("Plain")\n')
+            mgr = PythonI18NManager(tmpdir)
+            assert mgr.generate_pot_file()
+            mgr.manage_translations(TranslationAction.CHECK_STATUS)
+            in_base = {(k.context, k.msgid) for k, g in mgr.translations.items() if g.is_in_base}
+            assert in_base == {("menu", "Open"), ("status", "Open"), ("", "Plain")}
+
+    def test_npgettext_keeps_context_out_of_the_text(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            _build_python_project(tmpdir)
+            with open(os.path.join(tmpdir, "app.py"), "w", encoding="utf-8") as f:
+                f.write('npgettext("disk", "{0} file", "{0} files", n)\n')
+            mgr = PythonI18NManager(tmpdir)
+            assert mgr.generate_pot_file()
+            with open(mgr.get_pot_file_path(), encoding="utf-8") as f:
+                pot = f.read()
+            assert 'msgctxt "disk"\nmsgid "{0} file"\nmsgid_plural "{0} files"' in pot

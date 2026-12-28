@@ -337,7 +337,9 @@ class JavaI18NManager(I18NManagerBase):
             value = self._decode_properties_value(value)
 
             if translation_key not in self.translations:
-                self.translations[translation_key] = TranslationGroup(key, is_in_base=is_base, context=bundle_id)
+                self.translations[translation_key] = TranslationGroup(
+                    key, is_in_base=is_base, context=bundle_id, context_is_bundle=True
+                )
             group = self.translations[translation_key]
             if is_base:
                 group.is_in_base = True

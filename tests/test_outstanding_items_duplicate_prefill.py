@@ -88,6 +88,33 @@ class TestDetectDuplicateValues:
         assert existing_to_outstanding == {}
         assert outstanding_dupes == {}
 
+    def test_entries_with_different_msgctxt_are_not_duplicates(self):
+        from i18n.translation_group import TranslationGroup
+        from ui.translation_windows.outstanding_items.duplicate_prefill import detect_duplicate_values
+
+        groups = []
+        for context, es in (("menu", "Abrir"), ("status", ""), (None, "")):
+            g = TranslationGroup("Open", is_in_base=True, context=context)
+            g.add_translation("en", "Open")
+            g.add_translation("es", es)
+            groups.append(g)
+
+        assert detect_duplicate_values({g.key: g for g in groups}, ["en", "es"]) == ({}, {})
+
+    def test_same_text_in_different_resource_bundles_is_a_duplicate(self):
+        from i18n.translation_group import TranslationGroup
+        from ui.translation_windows.outstanding_items.duplicate_prefill import detect_duplicate_values
+
+        groups = []
+        for bundle in ("messages", "errors"):
+            g = TranslationGroup("open", is_in_base=True, context=bundle, context_is_bundle=True)
+            g.add_translation("en", "Open")
+            g.add_translation("es", "")
+            groups.append(g)
+
+        _existing, duplicates = detect_duplicate_values({g.key: g for g in groups}, ["en", "es"])
+        assert duplicates == {"Open": [g.key for g in groups]}
+
     def test_groups_not_in_base_are_ignored(self):
         from ui.translation_windows.outstanding_items.duplicate_prefill import detect_duplicate_values
 

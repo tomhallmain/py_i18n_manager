@@ -93,6 +93,10 @@ class BaseTranslationWindow(SmartWindow):
         """In-memory ``TranslationKey`` → :class:`~i18n.translation_group.TranslationGroup`` map."""
         return None
 
+    def _groups_for_key(self, key: Any) -> list[TranslationGroup]:
+        """Groups that a translation of ``key`` is written to; ``key`` must be in the catalog."""
+        return [self._get_translations_catalog()[key]]
+
     def setup_translation_service(self, project_path: Optional[str] = None) -> None:
         """Create :class:`~lib.translation_service.TranslationService` for Argos/LLM cell translation."""
         self.project_path = project_path
@@ -180,7 +184,7 @@ class BaseTranslationWindow(SmartWindow):
         source_text, source_locale = group.get_source_text(self.default_locale)
         if not source_text:
             return
-        context = build_prompt_context(group, source_text)
+        context = build_prompt_context(self._groups_for_key(key), source_text)
         for attempt in range(2):
             try:
                 translated = self.translation_service.translate(

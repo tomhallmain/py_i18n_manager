@@ -208,6 +208,7 @@ class ReplaceKeyWindow(BaseTranslationWindow):
             usage_comment=self.group.usage_comment,
             tcomment=self.group.tcomment,
             context=new_context or None,
+            context_is_bundle=self.group.context_is_bundle,
         )
         new_group.occurrences = list(self.group.occurrences)
         for col, locale in enumerate(self.locales, 1):

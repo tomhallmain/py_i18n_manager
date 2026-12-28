@@ -250,9 +250,13 @@ class PlaceholderSignature:
 
 
 class TranslationGroup():
-    def __init__(self, msgid, is_in_base=False, usage_comment=None, tcomment=None, context=None):
+    def __init__(self, msgid, is_in_base=False, usage_comment=None, tcomment=None, context=None,
+                 context_is_bundle=False):
         self.key = TranslationKey(msgid, context=context or '')
         self.values = {}
+        # Java and JavaScript managers store the resource bundle in the key's context, where
+        # gettext has the msgctxt that tells apart different meanings of one text.
+        self.context_is_bundle = context_is_bundle
         self.is_in_base = is_in_base
         self.usage_comment = usage_comment
         self.tcomment = tcomment
@@ -284,6 +288,11 @@ class TranslationGroup():
             group.occurrences = list(entry.occurrences)
             
         return group
+
+    @property
+    def message_context(self) -> str:
+        """The gettext ``msgctxt``; empty if there is none."""
+        return "" if self.context_is_bundle else self.key.context
 
     def add_translation(self, locale, msgstr):
         self.values[locale] = msgstr
