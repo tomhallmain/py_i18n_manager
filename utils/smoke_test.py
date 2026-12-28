@@ -128,7 +128,7 @@ class SmokeTest:
 
         config = ConfigManager()
         self.check("default config", config.default_config_path.is_file()
-                   and bool(config.get("translation.llm_prompt_template")), str(config.default_config_path))
+                   and bool(config.get("translation.llm_model")), str(config.default_config_path))
 
     def check_user_data(self) -> None:
         """Config, settings and cache saved to the scratch data dir and read back."""

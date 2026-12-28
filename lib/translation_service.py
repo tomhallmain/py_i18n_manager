@@ -9,6 +9,7 @@ from lib.llm import (
 from lib.argos_translate import ArgosTranslate
 from concurrent.futures import ThreadPoolExecutor
 from utils.llm_config import STATE_TRANSLATION, STATE_TRANSLATION_MULTI_LOCALE, ConfiguredLLM
+from i18n.prompt_templates import DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE, DEFAULT_PROMPT_TEMPLATE
 from utils.settings_manager import SettingsManager
 from utils.utils import Utils
 
@@ -20,46 +21,14 @@ from utils.translations import _
 
 logger = get_logger("translation_service")
 
+# What str.format raises for a faulty template: an unknown variable, an unescaped ``{0}``, a
+# single brace, or access to an attribute or item of a variable.
+TEMPLATE_ERRORS = (KeyError, IndexError, ValueError, AttributeError, TypeError)
 
 
 class TranslationService:
-    # Default prompt template used as fallback
-    DEFAULT_PROMPT_TEMPLATE = """Translate the following text from {source_locale} to {target_locale}.
-Return the response as a JSON object with a single key "translation" containing the translated text.
-
-Source text: {source_text}
-
-{context}
-
-Rules:
-1. Maintain any placeholders like {{0}}, {{1}}, %s, %d, etc.
-2. Preserve any special characters or formatting
-3. Keep the same tone and style as the original
-4. If the text contains technical terms, translate them appropriately for the target language
-5. Where possible, try to match the length of the source text in the target language, to help keep UI layouts consistent
-
-Return only the JSON object, no additional text."""
-
-    # Default prompt template for LLMTranslationMode.PER_KEY_ALL_LOCALES: one LLM call per key,
-    # requesting translations for every missing locale at once as a single JSON object.
-    DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE = """Translate the following text from {source_locale} into every one of the target locales listed below.
-Return the response as a single JSON object whose keys are exactly the target locale codes listed below and whose values are the translated text for that locale.
-
-Source text: {source_text}
-
-Target locales (use exactly these as the JSON keys): {target_locales}
-
-{context}
-
-Rules:
-1. Maintain any placeholders like {{0}}, {{1}}, %s, %d, etc.
-2. Preserve any special characters or formatting
-3. Keep the same tone and style as the original
-4. If the text contains technical terms, translate them appropriately for each target language
-5. Where possible, try to match the length of the source text in each target language, to help keep UI layouts consistent
-6. Return exactly one key per target locale listed above, and no other keys
-
-Return only the JSON object, no additional text."""
+    DEFAULT_PROMPT_TEMPLATE = DEFAULT_PROMPT_TEMPLATE
+    DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE = DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE
 
     def __init__(self, default_locale='en', prompt_template: Optional[str] = None,
                  cjk_reject_threshold_percentage: Optional[int] = None, project_path: Optional[str] = None,
@@ -316,7 +285,7 @@ Return only the JSON object, no additional text."""
                 source_text=text,
                 context=context_str
             )
-        except KeyError as e:
+        except TEMPLATE_ERRORS as e:
             logger.warning(_("Invalid variable in prompt template: {0}. Using default template.").format(
                 e,
             ))
@@ -359,7 +328,7 @@ Return only the JSON object, no additional text."""
                 source_text=text,
                 context=context_str,
             )
-        except KeyError as e:
+        except TEMPLATE_ERRORS as e:
             logger.warning(_(
                 "Invalid variable in multi-locale prompt template: {0}. Using "
                 "default template."

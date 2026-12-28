@@ -3931,11 +3931,13 @@ msgstr ""
 msgid "The text to be translated"
 msgstr "The text to be translated"
 
-#: utils/settings_manager.py:1071 utils/settings_manager.py:1080
+#: utils/settings_manager.py:1024 utils/settings_manager.py:1033
 msgid ""
-"Optional context about the translation (key info when different from text)"
+"What is known about the message: key, message context, translator comments, "
+"places of use and, if enabled, source code"
 msgstr ""
-"Optional context about the translation (key info when different from text)"
+"What is known about the message: key, message context, translator comments, "
+"places of use and, if enabled, source code"
 
 #: utils/settings_manager.py:1077
 msgid "Target language code (e.g., 'es', 'fr')"

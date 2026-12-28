@@ -706,12 +706,12 @@ class LLMSettingsDialog(SmartDialog):
 
         # Validate each template has its own required variables
         missing_notes = []
-        single_missing = [v for v in ("{source_text}", "{target_locale}") if v not in single_template]
+        single_missing = [v for v in ("{source_text}", "{target_locale}", "{context}") if v not in single_template]
         if single_missing:
             missing_notes.append(
                 _("\"One locale at a time\" template is missing: {0}").format(", ".join(single_missing))
             )
-        multi_missing = [v for v in ("{source_text}", "{target_locales}") if v not in multi_template]
+        multi_missing = [v for v in ("{source_text}", "{target_locales}", "{context}") if v not in multi_template]
         if multi_missing:
             missing_notes.append(
                 _("\"All locales per key\" template is missing: {0}").format(", ".join(multi_missing))

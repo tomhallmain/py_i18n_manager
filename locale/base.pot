@@ -3728,8 +3728,10 @@ msgstr ""
 msgid "The text to be translated"
 msgstr ""
 
-#: utils/settings_manager.py:1071 utils/settings_manager.py:1080
-msgid "Optional context about the translation (key info when different from text)"
+#: utils/settings_manager.py:1024 utils/settings_manager.py:1033
+msgid ""
+"What is known about the message: key, message context, translator comments, "
+"places of use and, if enabled, source code"
 msgstr ""
 
 #: utils/settings_manager.py:1077

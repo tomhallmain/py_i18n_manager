@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 from utils.app_paths import SETTINGS_PATH_ENV, env_override, user_data_path
 from utils.globals import LLMTranslationMode, SourceExcerptMode
+from i18n.prompt_templates import MULTI_LOCALE_TEMPLATE, SINGLE_LOCALE_TEMPLATE, PromptTemplate
 from utils.logging_setup import get_logger
 from utils.translations import _
 from utils.utils import Utils
@@ -692,42 +693,40 @@ class SettingsManager:
         except Exception as e:
             logger.error(_("Error saving intro details: {0}").format(e))
 
-    def get_llm_prompt_template(self, project_path: Optional[str] = None) -> str:
-        """Get the LLM prompt template, with project override if available.
-        
-        Args:
-            project_path (str, optional): Path to the project for project-specific override
-            
-        Returns:
-            str: The prompt template (project-specific if set, otherwise global default)
-        """
-        # Try project-specific override first
+    def _get_prompt_template(self, kind: PromptTemplate, project_path: Optional[str]) -> str:
+        """Template of the project if it has one, else the global one, else the default."""
+        template = None
         if project_path:
-            project_template = self.get_project_setting(project_path, 'llm_prompt_template')
-            if project_template:
-                return project_template
-        
-        # Fall back to global default from config_manager
-        from utils.config import config_manager
-        return config_manager.get('translation.llm_prompt_template', self.get_default_llm_prompt_template())
-    
-    def save_llm_prompt_template(self, template: str, project_path: Optional[str] = None) -> bool:
-        """Save the LLM prompt template.
-        
-        Args:
-            template (str): The prompt template to save
-            project_path (str, optional): If provided, saves as project-specific override
-            
-        Returns:
-            bool: True if successful, False otherwise
-        """
-        if project_path:
-            return self.save_project_setting(project_path, 'llm_prompt_template', template)
-        else:
-            # Save to global config
+            template = kind.resolve(self.get_project_setting(project_path, kind.key))
+        if template is None:
             from utils.config import config_manager
-            return config_manager.set('translation.llm_prompt_template', template)
-    
+            template = kind.resolve(config_manager.get(f'translation.{kind.key}'))
+        return kind.default if template is None else template
+
+    def _save_prompt_template(self, kind: PromptTemplate, template: str, project_path: Optional[str]) -> bool:
+        """Store a template only if it differs from what applies without it.
+
+        A stored copy would keep later changes of the default or the global template from
+        taking effect.
+        """
+        template = kind.resolve(template) or kind.default
+        if project_path:
+            if template == self._get_prompt_template(kind, None):
+                return self._clear_project_setting_key(project_path, kind.key)
+            return self.save_project_setting(project_path, kind.key, template)
+        from utils.config import config_manager
+        if template == kind.default:
+            return config_manager.remove(f'translation.{kind.key}')
+        return config_manager.set(f'translation.{kind.key}', template)
+
+    def get_llm_prompt_template(self, project_path: Optional[str] = None) -> str:
+        """Get the template for one-locale-at-a-time requests (project, global, default)."""
+        return self._get_prompt_template(SINGLE_LOCALE_TEMPLATE, project_path)
+
+    def save_llm_prompt_template(self, template: str, project_path: Optional[str] = None) -> bool:
+        """Save the template for one-locale-at-a-time requests, for one project or globally."""
+        return self._save_prompt_template(SINGLE_LOCALE_TEMPLATE, template, project_path)
+
     def _clear_project_setting_key(self, project_path: str, key: str) -> bool:
         """Remove a single key from a project's settings block, if present.
 
@@ -788,40 +787,12 @@ class SettingsManager:
         return self.get_project_setting(project_path, 'llm_prompt_template') is not None
 
     def get_llm_prompt_template_multi_locale(self, project_path: Optional[str] = None) -> str:
-        """Get the LLM prompt template used by LLMTranslationMode.PER_KEY_ALL_LOCALES, with
-        project override if available.
-
-        Args:
-            project_path (str, optional): Path to the project for project-specific override
-
-        Returns:
-            str: The prompt template (project-specific if set, otherwise global default)
-        """
-        if project_path:
-            project_template = self.get_project_setting(project_path, 'llm_prompt_template_multi_locale')
-            if project_template:
-                return project_template
-
-        from utils.config import config_manager
-        return config_manager.get(
-            'translation.llm_prompt_template_multi_locale',
-            self.get_default_llm_prompt_template_multi_locale(),
-        )
+        """Get the template for PER_KEY_ALL_LOCALES requests (project, global, default)."""
+        return self._get_prompt_template(MULTI_LOCALE_TEMPLATE, project_path)
 
     def save_llm_prompt_template_multi_locale(self, template: str, project_path: Optional[str] = None) -> bool:
-        """Save the LLM prompt template used by LLMTranslationMode.PER_KEY_ALL_LOCALES.
-
-        Args:
-            template (str): The prompt template to save
-            project_path (str, optional): If provided, saves as project-specific override
-
-        Returns:
-            bool: True if successful, False otherwise
-        """
-        if project_path:
-            return self.save_project_setting(project_path, 'llm_prompt_template_multi_locale', template)
-        from utils.config import config_manager
-        return config_manager.set('translation.llm_prompt_template_multi_locale', template)
+        """Save the template for PER_KEY_ALL_LOCALES requests, for one project or globally."""
+        return self._save_prompt_template(MULTI_LOCALE_TEMPLATE, template, project_path)
 
     def clear_project_llm_prompt_template_multi_locale(self, project_path: str) -> bool:
         """Clear the project-specific multi-locale LLM prompt template override."""
@@ -1022,56 +993,13 @@ class SettingsManager:
 
     @staticmethod
     def get_default_llm_prompt_template() -> str:
-        """Get the hardcoded default LLM prompt template.
-        
-        Returns:
-            str: The default prompt template
-        """
-        return """Translate the following text from {source_locale} to {target_locale}.
-Return the response as a JSON object with a single key "translation" containing the translated text.
-
-Source text: {source_text}
-
-{context}
-
-Rules:
-1. Maintain any placeholders like {{0}}, {{1}}, %s, %d, etc.
-2. Preserve any special characters or formatting
-3. Keep the same tone and style as the original
-4. If the text contains technical terms, translate them appropriately for the target language
-5. Where possible, try to match the length of the source text in the target language, to help keep UI layouts consistent
-
-Return only the JSON object, no additional text."""
+        """Get the default template for one-locale-at-a-time requests."""
+        return SINGLE_LOCALE_TEMPLATE.default
 
     @staticmethod
     def get_default_llm_prompt_template_multi_locale() -> str:
-        """Get the hardcoded default LLM prompt template for LLMTranslationMode.PER_KEY_ALL_LOCALES.
-
-        Must keep requesting one JSON object keyed by ``{target_locales}`` - that shape is what
-        :meth:`~lib.translation_service.TranslationService.translate_with_llm_multi_locale`
-        parses the response with.
-
-        Returns:
-            str: The default multi-locale prompt template
-        """
-        return """Translate the following text from {source_locale} into every one of the target locales listed below.
-Return the response as a single JSON object whose keys are exactly the target locale codes listed below and whose values are the translated text for that locale.
-
-Source text: {source_text}
-
-Target locales (use exactly these as the JSON keys): {target_locales}
-
-{context}
-
-Rules:
-1. Maintain any placeholders like {{0}}, {{1}}, %s, %d, etc.
-2. Preserve any special characters or formatting
-3. Keep the same tone and style as the original
-4. If the text contains technical terms, translate them appropriately for each target language
-5. Where possible, try to match the length of the source text in each target language, to help keep UI layouts consistent
-6. Return exactly one key per target locale listed above, and no other keys
-
-Return only the JSON object, no additional text."""
+        """Get the default template for LLMTranslationMode.PER_KEY_ALL_LOCALES requests."""
+        return MULTI_LOCALE_TEMPLATE.default
 
     @staticmethod
     def get_llm_prompt_variables(multi_locale: bool = False) -> list[dict[str, str]]:
@@ -1094,8 +1022,8 @@ Return only the JSON object, no additional text."""
                 )},
                 {"name": "{source_text}", "description": _("The text to be translated")},
                 {"name": "{context}", "description": _(
-                    "Optional context about the translation (key info when different from "
-                    "text)"
+                    "What is known about the message: key, message context, translator comments, "
+                    "places of use and, if enabled, source code"
                 )},
             ]
         return [
@@ -1103,7 +1031,7 @@ Return only the JSON object, no additional text."""
             {"name": "{target_locale}", "description": _("Target language code (e.g., 'es', 'fr')")},
             {"name": "{source_text}", "description": _("The text to be translated")},
             {"name": "{context}", "description": _(
-                "Optional context about the translation (key info when different from "
-                "text)"
+                "What is known about the message: key, message context, translator comments, "
+                "places of use and, if enabled, source code"
             )},
         ]

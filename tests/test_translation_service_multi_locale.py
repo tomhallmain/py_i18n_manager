@@ -169,6 +169,17 @@ class TestTranslateWithLlmMultiLocale:
         assert "Broken template" not in captured["query"]
         assert "Translate the following text" in captured["query"]  # from the default template
 
+    @pytest.mark.parametrize("template", ["keep {0}", "a { brace", "a } brace", "{source_text.missing}", "{source_text[a]}"])
+    def test_faulty_custom_template_falls_back_to_default_in_both_modes(self, template):
+        self.service.prompt_template = template
+        self.service.set_prompt_template_multi_locale(template)
+
+        single = self.service._create_translation_prompt("Hello", "en", "es")
+        multi = self.service._create_multi_locale_translation_prompt("Hello", "en", ["es"])
+
+        assert single.startswith("Translate the following text") and "Hello" in single
+        assert multi.startswith("Translate the following text") and "Hello" in multi
+
     def test_set_prompt_template_multi_locale_back_to_none_restores_default(self):
         from lib.translation_service import TranslationService
 

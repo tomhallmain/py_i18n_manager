@@ -101,6 +101,19 @@ class ConfigManager:
         current[keys[-1]] = value
         return self.save_user_config(self.config)
 
+    def remove(self, key):
+        """Remove a value using dot notation, so that its default applies again."""
+        *parents, last = key.split('.')
+        current = self.config
+        for k in parents:
+            current = current.get(k)
+            if not isinstance(current, dict):
+                return True
+        if last not in current:
+            return True
+        del current[last]
+        return self.save_user_config(self.config)
+
 
 # Single shared instance; all config reads/writes go through this.
 config_manager = ConfigManager()
