@@ -173,6 +173,48 @@ class TranslationKey:
         return cls(entry.msgid, context=context)
 
 
+# `{0}`, `{name}`, `{0!r}`, `{0:.2f}`, `{0:%d.%m.%Y}` and Java's `{0,number}`. The format must be
+# a known one, so that braces around ordinary text (`{key: value}`) are not taken for a placeholder.
+_BRACE_PLACEHOLDER = (
+    r"\{([0-9]+|[A-Za-z_][A-Za-z0-9_]*)"
+    r"(![rsa](?=[:}]))?"
+    r"(:(?:[^{}]?[<>=^])?[+\-]?#?0?[0-9]*[,_]?(?:\.[0-9]+)?[bcdeEfFgGnosxX%]?"
+    r"|:[^{}]*%[A-Za-z][^{}]*"
+    r"|\s*,\s*(?:number|date|time|choice)\b[^{}]*)?\}"
+)
+_UNESCAPED_BRACE_PLACEHOLDER = r"(?<!\{)" + _BRACE_PLACEHOLDER + r"(?!\})"
+
+
+def _brace_placeholder_format(field_name: str, conversion: str, spec: str) -> str:
+    """Comparable form of a placeholder with conversion or format; empty if it has neither.
+
+    Date patterns and Java format styles can differ by language, so only their kind is kept.
+    """
+    if re.search(r"%[A-Za-z]", spec):
+        spec = ":date"
+    elif "," in spec and not spec.startswith(":"):
+        spec = "," + re.search(r"[a-z]+", spec).group()
+    return f"{field_name}{conversion}{spec}" if conversion or spec else ""
+
+
+def _printf_type(conversion: str) -> str:
+    """``i`` and ``u`` print the same as ``d``."""
+    return re.sub(r"[iu]$", "d", conversion)
+
+
+def _drop_repeated_placeholders(text: str) -> str:
+    """Keep only the first use of each brace placeholder, so repeating one leaves bracket counts equal."""
+    seen = set()
+
+    def _first_only(match):
+        if match.group() in seen:
+            return ""
+        seen.add(match.group())
+        return match.group()
+
+    return re.sub(_UNESCAPED_BRACE_PLACEHOLDER, _first_only, text)
+
+
 @dataclass(frozen=True)
 class PlaceholderSignature:
     """Normalized interpolation token signature for translation compatibility checks."""
@@ -184,6 +226,12 @@ class PlaceholderSignature:
     printf_positional_count: int = 0
     ruby_interpolation: tuple[str, ...] = ()
     has_malformed_ruby_named: bool = False
+    # Brace placeholders with a conversion or format, e.g. "0!r" or "0:.2f".
+    brace_formats: tuple[str, ...] = ()
+    # Name and format of printf_named, e.g. ("total", ".2f").
+    printf_named_formats: tuple[tuple[str, str], ...] = ()
+    # Conversion letters in text order; these placeholders are filled by position.
+    printf_positional_types: tuple[str, ...] = ()
 
     @classmethod
     def from_text(cls, text: str | None) -> "PlaceholderSignature":
@@ -201,8 +249,10 @@ class PlaceholderSignature:
 
         # Handle escaped braces so they do not get treated as placeholders.
         unescaped = text.replace("{{", "").replace("}}", "")
-        indexed = tuple(sorted(int(m) for m in re.findall(r"\{([0-9]+)\}", unescaped)))
-        brace_named = tuple(sorted(re.findall(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", unescaped)))
+        brace_matches = re.findall(_BRACE_PLACEHOLDER, unescaped)
+        indexed = tuple(sorted(int(name) for name, _conv, _spec in brace_matches if name.isdigit()))
+        brace_named = tuple(sorted(name for name, _conv, _spec in brace_matches if not name.isdigit()))
+        brace_formats = tuple(sorted(filter(None, (_brace_placeholder_format(*m) for m in brace_matches))))
 
         # Use real printf conversion letters and ensure the token does not spill
         # into an adjacent word (e.g. "100% de" must not count as "%d").
@@ -211,10 +261,17 @@ class PlaceholderSignature:
         # is extremely common, and short one-letter words that happen to be printf conversion
         # letters (Portuguese "o" = "the", Italian/Portuguese "e" = "and", ...) would otherwise
         # be misparsed as "%o"/"%e" placeholders.
-        printf_named_pattern = r"%\(([A-Za-z_][A-Za-z0-9_]*)\)[#0\-+]?(?:\d+)?(?:\.\d+)?[diouxXeEfFgGcrs](?![A-Za-z0-9_])"
-        printf_positional_pattern = r"(?<!%)%(?:[#0\-+]?(?:\d+)?(?:\.\d+)?[diouxXeEfFgGcrs])(?![A-Za-z0-9_])"
-        printf_named = tuple(sorted(re.findall(printf_named_pattern, text)))
-        printf_positional_count = len(re.findall(printf_positional_pattern, text))
+        printf_named_pattern = r"%\(([A-Za-z_][A-Za-z0-9_]*)\)([#0\-+]?(?:\d+)?(?:\.\d+)?[diouxXeEfFgGcrs])(?![A-Za-z0-9_])"
+        printf_positional_pattern = r"(?<!%)%[#0\-+]?(?:\d+)?(?:\.\d+)?([diouxXeEfFgGcrs])(?![A-Za-z0-9_])"
+        printf_named_formats = tuple(sorted(
+            (name, _printf_type(fmt)) for name, fmt in re.findall(printf_named_pattern, text)
+        ))
+        printf_named = tuple(name for name, _fmt in printf_named_formats)
+        # The `%d` in `{0:%d.%m.%Y}` belongs to the brace placeholder.
+        text_without_braces = re.sub(_BRACE_PLACEHOLDER, " ", text)
+        printf_positional_types = tuple(
+            _printf_type(t) for t in re.findall(printf_positional_pattern, text_without_braces)
+        )
 
         # `#{...}` is Ruby code interpolation (usually invalid for i18n YAML values).
         ruby_interpolation = tuple(sorted(re.findall(r"#\{([A-Za-z_][A-Za-z0-9_]*)\}", text)))
@@ -224,19 +281,27 @@ class PlaceholderSignature:
             brace_named=brace_named,
             ruby_named=ruby_named,
             printf_named=printf_named,
-            printf_positional_count=printf_positional_count,
+            printf_positional_count=len(printf_positional_types),
             ruby_interpolation=ruby_interpolation,
             has_malformed_ruby_named=has_malformed_ruby_named,
+            brace_formats=brace_formats,
+            printf_named_formats=printf_named_formats,
+            printf_positional_types=printf_positional_types,
         )
 
     def matches(self, reference: "PlaceholderSignature") -> bool:
-        """Check placeholder/token compatibility with a reference signature."""
+        """Check placeholder/token compatibility with a reference signature.
+
+        Placeholders with a number or name may be repeated. Printf placeholders without a
+        name must agree in number, order and type.
+        """
         return (
-            self.indexed == reference.indexed and
-            self.ruby_named == reference.ruby_named and
-            self.brace_named == reference.brace_named and
-            self.printf_named == reference.printf_named and
-            self.printf_positional_count == reference.printf_positional_count
+            set(self.indexed) == set(reference.indexed) and
+            set(self.ruby_named) == set(reference.ruby_named) and
+            set(self.brace_named) == set(reference.brace_named) and
+            set(self.brace_formats) == set(reference.brace_formats) and
+            set(self.printf_named_formats) == set(reference.printf_named_formats) and
+            self.printf_positional_types == reference.printf_positional_types
         )
 
     def is_invalid_for(self, reference: "PlaceholderSignature") -> bool:
@@ -429,7 +494,8 @@ class TranslationGroup():
     def get_invalid_brace_locales(self):
         """Check for mismatched structural brackets across locales.
 
-        ``[]``, ``<>``, ``{}``: open/close counts must match the default locale.
+        ``[]``, ``<>``, ``{}``: open/close counts must match the default locale. A repeated
+        placeholder (``{0} … {0}``) counts once.
 
         ``()``: usually **balance-only** (open count equals close count) so translators may add or
         drop parentheticals for tone. Exception: when the default **or** the locale string is a
@@ -485,7 +551,7 @@ class TranslationGroup():
         close_paren_count = -1
         for open_brace, close_brace in brace_pairs:
             default_counts[open_brace] = _brace_pair_counts(
-                default_translation, open_brace, close_brace
+                _drop_repeated_placeholders(default_translation), open_brace, close_brace
             )
             if open_brace == '(':
                 open_paren_count = default_counts[open_brace][0]
@@ -501,7 +567,7 @@ class TranslationGroup():
                 continue
 
             loc_full_paren = False
-            text = self.value_as_text(translation)
+            text = _drop_repeated_placeholders(self.value_as_text(translation))
 
             for open_brace, close_brace in brace_pairs:
                 open_count, close_count = _brace_pair_counts(text, open_brace, close_brace)

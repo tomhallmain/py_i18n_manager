@@ -10,6 +10,8 @@ Covers all placeholder formats parsed by PlaceholderSignature:
   - Malformed ruby named: %{} / %{123}
 """
 
+import pytest
+
 from i18n.translation_group import PlaceholderSignature, TranslationGroup
 
 
@@ -333,3 +335,54 @@ class TestGetInvalidIndexLocales:
     def test_no_placeholders_all_valid(self):
         g = self._make_group("Simple string", {"fr": "Chaîne simple", "de": "Einfache Zeichenkette"})
         assert g.get_invalid_index_locales() == []
+
+
+# ---------------------------------------------------------------------------
+# Formats, repetition and order
+# ---------------------------------------------------------------------------
+
+def _is_valid(en_text: str, translation: str) -> bool:
+    g = TranslationGroup(en_text)
+    g.default_locale = "en"
+    g.add_translation("en", en_text)
+    g.add_translation("de", translation)
+    return not g.get_invalid_index_locales() and not g.get_invalid_brace_locales()
+
+
+@pytest.mark.parametrize("en_text, translation", [
+    ("{0} to {1}", "{0} bis {1}, {0}"),
+    ("{name} and {name}", "{name}"),
+    ("%{count} of %{count}", "%{count}"),
+    ("{0:.2f} GiB", "{0:.2f} GiB, {0:.2f}"),
+    ("{0:<5} {0:<5}", "{0:<5}"),
+    ("On {0:%m/%d/%Y}", "Am {0:%d.%m.%Y}"),
+    ("{0,number} files", "{0,number} Dateien"),
+    ("{0,date,MM/dd}", "{0,date,dd.MM.}"),
+    ("%d files", "%i Dateien"),
+    ("%.1f GiB", "%.2f GiB"),
+    ("50 % of the limit", "50 % des Limits"),
+    # Braces around ordinary text
+    ("Use {key: value}", "Verwenden Sie {Name: Wert}"),
+    ("Use {a, b}", "Verwenden Sie {x, y}"),
+    ("Use {count: 5}", "Verwenden Sie {Anzahl: 5}"),
+])
+def test_valid_translations(en_text, translation):
+    assert _is_valid(en_text, translation)
+
+
+@pytest.mark.parametrize("en_text, translation", [
+    ("{0!r} or {1!r}", "{0!r} oder {0!r}"),
+    ("{0!r}", "{0}"),
+    ("{0:.0f} GiB", "{0:.2f} GiB"),
+    ("{0:02d}", "{1:02d}"),
+    ("{0,number} files", "{1,number} Dateien"),
+    ("{0} to {1}", "{0} bis {0}"),
+    ("%s of %d", "%d von %s"),
+    ("%s", "%d"),
+    ("%s", "%s %s"),
+    ("%(count)d files", "%(count)s Dateien"),
+    ("Hello {name}", "Hallo name"),
+    ("{} {}", "{}"),
+])
+def test_invalid_translations(en_text, translation):
+    assert not _is_valid(en_text, translation)
