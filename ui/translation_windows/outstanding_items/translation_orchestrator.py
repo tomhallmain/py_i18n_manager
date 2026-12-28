@@ -17,7 +17,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QObject, QThread, Qt, pyqtSignal
 
 from i18n.prompt_context import join_context
-from lib.llm import LLMBatchStoppingException
+from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -52,6 +52,8 @@ class TranslationWorker(QObject):
     life of one ``load_data`` locale set and only rows shift under a running batch.
     """
     progress_updated = pyqtSignal(int, int, str)  # completed, total, current_key
+    survey_started = pyqtSignal(str)  # locale whose existing translations are being checked
+    survey_completed = pyqtSignal(str)  # report for the user, empty if nothing was found
     translation_completed = pyqtSignal(object, int, str, str)  # key, col, locale, translated_text
     finished = pyqtSignal()
     error = pyqtSignal(str)
@@ -61,7 +63,8 @@ class TranslationWorker(QObject):
 
     def __init__(self, translation_service, queue, use_llm=False,
                  mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
-                 source_locales=None, contexts=None, source_excerpts=None, examples=None):
+                 source_locales=None, contexts=None, source_excerpts=None, examples=None,
+                 survey=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -89,12 +92,16 @@ class TranslationWorker(QObject):
         self.source_excerpts = source_excerpts
         # i18n.translation_examples.TranslationExamples; searches its own copy of the catalog.
         self.examples = examples
+        # i18n.catalog_survey.CatalogSurvey, run before the queue; may share self.examples.
+        self.survey = survey
 
     def _context_for(self, key, source_text, locales):
-        """Prompt context for ``key``, with similar translations and source code if available."""
+        """Prompt context for ``key``, with what else is known and allowed to be sent."""
         context = self.contexts.get(key)
         if not self.use_llm:
             return context
+        if self.survey:
+            context = join_context(context, self.survey.text_for(source_text, locales))
         if self.examples:
             context = join_context(context, self.examples.text_for(key, source_text, locales))
         if self.source_excerpts:
@@ -118,9 +125,13 @@ class TranslationWorker(QObject):
         """Process the translation queue."""
         try:
             is_multi_locale = self.use_llm and self.mode == LLMTranslationMode.PER_KEY_ALL_LOCALES
+            survey_pending = self.use_llm and self.survey is not None
             while self.queue and not self._cancelled:
                 try:
-                    if is_multi_locale:
+                    if survey_pending:
+                        survey_pending = False
+                        self._run_survey(is_multi_locale)
+                    elif is_multi_locale:
                         self._run_multi_locale_item()
                     else:
                         self._run_single_locale_item()
@@ -139,6 +150,32 @@ class TranslationWorker(QObject):
             self.error.emit(str(e))
         finally:
             self.finished.emit()
+
+    def _run_survey(self, is_multi_locale):
+        """Ask about the existing translations of each locale, with the model of this batch.
+
+        A locale whose request fails is translated without the answer. Errors that stop a batch
+        are passed on.
+        """
+        llm = self.translation_service.llm_multi if is_multi_locale else self.translation_service.llm
+        try:
+            for locale in self.survey.locales:
+                if self._cancelled:
+                    return
+                self.survey_started.emit(locale)
+                try:
+                    self.survey.run(locale, llm.generate_text)
+                except LLMBatchStoppingException:
+                    raise
+                except LLMGenerationCancelled:
+                    return
+                except Exception as e:
+                    logger.warning(_("Checking the existing {0} translations failed, continuing without: {1}").format(
+                        locale,
+                        e,
+                    ))
+        finally:
+            self.survey_completed.emit(self.survey.report())
 
     def _run_single_locale_item(self):
         """Translate one (key, locale) cell - one LLM/Argos request per missing locale."""
@@ -249,6 +286,8 @@ class BackgroundTranslationController(QObject):
     finished = pyqtSignal()
     error = pyqtSignal(str)
     batch_stopped_error = pyqtSignal(str)
+    survey_started = pyqtSignal(str)
+    survey_completed = pyqtSignal(str)
     # Internal only -- see _check_row_fully_filled. key, locale_cols, result_box (a list used as
     # an out-parameter, since a Qt signal/slot connection can't hand a return value back to the
     # emitting thread the way a normal function call would).
@@ -262,7 +301,8 @@ class BackgroundTranslationController(QObject):
         self._is_stale = None
 
     def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
-              source_locales=None, contexts=None, source_excerpts=None, examples=None):
+              source_locales=None, contexts=None, source_excerpts=None, examples=None,
+              survey=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -294,7 +334,7 @@ class BackgroundTranslationController(QObject):
         ``source_locales`` maps a key to the locale of its source text where that is not the
         translation service's default locale. ``contexts`` maps a key to its prompt context;
         ``source_excerpts`` adds source code to it and ``examples`` similar translations, both
-        just before each request.
+        just before each request. ``survey`` runs before the queue and adds what it found.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -310,12 +350,15 @@ class BackgroundTranslationController(QObject):
             contexts=contexts,
             source_excerpts=source_excerpts,
             examples=examples,
+            survey=survey,
         )
         self.worker.moveToThread(self.thread)
 
         self.thread.started.connect(self.worker.run)
         self.worker.progress_updated.connect(self.progress_updated)
         self.worker.translation_completed.connect(self._on_worker_translation_completed)
+        self.worker.survey_started.connect(self.survey_started)
+        self.worker.survey_completed.connect(self.survey_completed)
         self.worker.error.connect(self.error)
         self.worker.batch_stopped_error.connect(self.batch_stopped_error)
         # BlockingQueuedConnection: _check_row_fully_filled runs on the worker's own QThread (it's

@@ -1203,6 +1203,92 @@ class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase
             assert method.call_args.kwargs["source_locale"] == "de"
 
 
+class TestCatalogSurvey(_OutstandingItemsWindowTestBase):
+    """The request about existing translations at the start of an LLM batch."""
+
+    def _load(self):
+        words = "one two six ten red blue pink gold grey teal".split()
+        groups = [_make_group(f"Number {w}", {"en": f"Number {w}", "es": f"N\u00famero {w}"}) for w in words]
+        groups.append(_make_group("Number missing", {"en": "Number missing", "es": ""}))
+        self.window.load_data({g.key: g for g in groups}, ["en", "es"])
+
+    def _start(self, use_llm=True):
+        with patch.object(
+            QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes
+        ) as question, patch(
+            "ui.translation_windows.outstanding_items.window.BackgroundTranslationController"
+        ) as controller:
+            self.window.translate_all_missing(use_llm=use_llm)
+        self.window._reset_batch_controls()
+        return question.call_args.args[2], controller.return_value.start.call_args.kwargs["survey"]
+
+    def test_confirmation_names_the_additional_requests(self):
+        self._load()
+        note = _(
+            "\n\nBefore that, {0} additional LLM request(s), one per language, will check the "
+            "terms and style of the existing translations."
+        ).format(1)
+        message, survey = self._start()
+        assert note in message
+        assert survey.locales == ["es"]
+
+        message, survey = self._start(use_llm=False)
+        assert note not in message
+        assert survey is None
+
+    def test_switched_off(self):
+        self._load()
+        assert self.window.settings_manager.save_llm_catalog_survey_enabled(False)
+        assert self._start()[1] is None
+
+    def test_report_button_follows_the_report(self):
+        self.window._on_survey_completed("es")
+        assert not self.window._survey_report_btn.isHidden()
+        self.window._on_survey_completed("")
+        assert self.window._survey_report_btn.isHidden()
+
+    def _run_worker(self, survey, service):
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+
+        worker = TranslationWorker(service, [("k", 1, "es", "Hello")], use_llm=True, survey=survey)
+        stopped = []
+        worker.batch_stopped_error.connect(stopped.append)
+        worker.run()
+        return stopped
+
+    def _mocks(self):
+        survey, service = MagicMock(), MagicMock()
+        survey.locales = ["es", "fr"]
+        survey.report.return_value = ""
+        survey.text_for.return_value = "RULES"
+        service.translate.return_value = "x"
+        return survey, service
+
+    def test_worker_runs_the_survey_first_and_sends_its_result(self):
+        survey, service = self._mocks()
+        survey.run.side_effect = lambda *_args: service.translate.assert_not_called()
+        assert self._run_worker(survey, service) == []
+        assert [c.args for c in survey.run.call_args_list] == [
+            ("es", service.llm.generate_text), ("fr", service.llm.generate_text)
+        ]
+        assert service.translate.call_args.kwargs["context"] == "RULES"
+
+    def test_failed_survey_does_not_stop_the_batch(self):
+        survey, service = self._mocks()
+        survey.run.side_effect = ValueError("no JSON")
+        assert self._run_worker(survey, service) == []
+        assert survey.run.call_count == 2
+        service.translate.assert_called_once()
+
+    def test_batch_stopping_error_in_the_survey_stops_the_batch(self):
+        from lib.llm import LLMBatchStoppingException
+
+        survey, service = self._mocks()
+        survey.run.side_effect = LLMBatchStoppingException("limit")
+        assert self._run_worker(survey, service) == ["limit"]
+        service.translate.assert_not_called()
+
+
 class TestCloseEventWithRunningBatch:
     """Regression tests for the same class of close-event bugs
     translation_quality_review_window.py's TestLlmCatalogReviewThreading guards against:

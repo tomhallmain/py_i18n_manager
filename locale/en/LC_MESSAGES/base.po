@@ -1907,6 +1907,93 @@ msgstr ""
 "use the same terms. Mistakes in them can be repeated, so correct those first"
 " or switch this off."
 
+#: ui/llm_settings_dialog.py:208
+msgid "Check terms and style of existing translations before \"Translate All\""
+msgstr "Check terms and style of existing translations before \"Translate All\""
+
+#: ui/llm_settings_dialog.py:211
+msgid ""
+"One additional LLM request per language that already has at least {0} "
+"translations. The terms, form of address and habits it finds are sent along "
+"with the texts to translate."
+msgstr ""
+"One additional LLM request per language that already has at least {0} "
+"translations. The terms, form of address and habits it finds are sent along "
+"with the texts to translate."
+
+#: ui/translation_windows/outstanding_items/window.py:331
+msgid "Show Terms and Style Found"
+msgstr "Show Terms and Style Found"
+
+#: ui/translation_windows/outstanding_items/window.py:762
+msgid ""
+"Sent along with the texts to translate, as far as it applies to them. "
+"Inconsistencies are only shown here; nothing in the catalog was changed."
+msgstr ""
+"Sent along with the texts to translate, as far as it applies to them. "
+"Inconsistencies are only shown here; nothing in the catalog was changed."
+
+#: ui/translation_windows/outstanding_items/window.py:760
+msgid "Terms and Style Found"
+msgstr "Terms and Style Found"
+
+#: ui/translation_windows/outstanding_items/window.py:644
+msgid ""
+"\n"
+"\n"
+"Before that, {0} additional LLM request(s), one per language, will check the terms and style of the existing translations."
+msgstr ""
+"\n"
+"\n"
+"Before that, {0} additional LLM request(s), one per language, will check the terms and style of the existing translations."
+
+#: ui/translation_windows/outstanding_items/window.py:751
+msgid "Checking terms and style of the existing translations: {0}"
+msgstr "Checking terms and style of the existing translations: {0}"
+
+#: ui/translation_windows/outstanding_items/translation_orchestrator.py:173
+msgid "Checking the existing {0} translations failed, continuing without: {1}"
+msgstr ""
+"Checking the existing {0} translations failed, continuing without: {1}"
+
+#: i18n/catalog_survey.py:223
+msgid "formal"
+msgstr "formal"
+
+#: i18n/catalog_survey.py:224
+msgid "informal"
+msgstr "informal"
+
+#: i18n/catalog_survey.py:225
+msgid "inconsistent"
+msgstr "inconsistent"
+
+#: i18n/catalog_survey.py:226
+msgid "not recognizable"
+msgstr "not recognizable"
+
+#: i18n/catalog_survey.py:232
+msgid "Habits (as described by the LLM, not verified):"
+msgstr "Habits (as described by the LLM, not verified):"
+
+#: i18n/catalog_survey.py:235
+msgid "Terms:"
+msgstr "Terms:"
+
+#: i18n/catalog_survey.py:193
+msgid ""
+"Ignored the LLM's {0} translation of terms not found in the catalog: {1}"
+msgstr ""
+"Ignored the LLM's {0} translation of terms not found in the catalog: {1}"
+
+#: i18n/catalog_survey.py:230
+msgid "Form of address: {0}"
+msgstr "Form of address: {0}"
+
+#: i18n/catalog_survey.py:239
+msgid "(inconsistent, also: {0})"
+msgstr "(inconsistent, also: {0})"
+
 #: ui/llm_settings_dialog.py:274
 msgid "Source Code in LLM Requests"
 msgstr "Source Code in LLM Requests"

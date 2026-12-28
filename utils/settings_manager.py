@@ -922,6 +922,31 @@ class SettingsManager:
         """Check if a project has its own setting for similar translations."""
         return self.get_project_setting(project_path, 'llm_translation_examples') is not None
 
+    def get_llm_catalog_survey_enabled(self, project_path: Optional[str] = None) -> bool:
+        """Whether an LLM batch starts with a request about existing translations (project, then global)."""
+        value = None
+        if project_path:
+            value = self.get_project_setting(project_path, 'llm_catalog_survey')
+        if value is None:
+            from utils.config import config_manager
+            value = config_manager.get('translation.llm_catalog_survey')
+        return True if value is None else bool(value)
+
+    def save_llm_catalog_survey_enabled(self, enabled: bool, project_path: Optional[str] = None) -> bool:
+        """Save whether a batch starts with that request, for one project or globally."""
+        if project_path:
+            return self.save_project_setting(project_path, 'llm_catalog_survey', bool(enabled))
+        from utils.config import config_manager
+        return config_manager.set('translation.llm_catalog_survey', bool(enabled))
+
+    def clear_project_llm_catalog_survey_enabled(self, project_path: str) -> bool:
+        """Clear the project-specific setting for the request about existing translations."""
+        return self._clear_project_setting_key(project_path, 'llm_catalog_survey')
+
+    def has_project_llm_catalog_survey_enabled(self, project_path: str) -> bool:
+        """Check if a project has its own setting for the request about existing translations."""
+        return self.get_project_setting(project_path, 'llm_catalog_survey') is not None
+
     def get_llm_source_excerpt_mode(self, project_path: Optional[str] = None) -> SourceExcerptMode:
         """When source code is sent along with LLM translation requests (project, then global)."""
         value = None

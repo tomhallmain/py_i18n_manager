@@ -77,6 +77,16 @@ class TestLLMTranslationModeAndModelSettings:
         assert sm.save_llm_translation_examples_enabled(False)
         assert sm.get_llm_translation_examples_enabled(self.project_path) is False
 
+    def test_catalog_survey_default_override_and_clear(self):
+        sm = self.settings_manager
+        assert sm.get_llm_catalog_survey_enabled(self.project_path) is True
+        assert sm.save_llm_catalog_survey_enabled(False, self.project_path)
+        assert sm.has_project_llm_catalog_survey_enabled(self.project_path)
+        assert sm.get_llm_catalog_survey_enabled(self.project_path) is False
+        assert sm.get_llm_catalog_survey_enabled() is True
+        assert sm.clear_project_llm_catalog_survey_enabled(self.project_path)
+        assert sm.get_llm_catalog_survey_enabled(self.project_path) is True
+
     # --- Source excerpts --------------------------------------------------------
 
     def test_source_excerpt_mode_default_override_and_clear(self):

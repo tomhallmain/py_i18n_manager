@@ -9,7 +9,8 @@ import json
 import math
 import re
 from collections import defaultdict
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
+from itertools import islice
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
 
 from .translation_group import TranslationGroup
 
@@ -51,10 +52,18 @@ def _stem(word: str) -> str:
     return word[:-1] if word.endswith("e") and len(word) > 3 else word
 
 
+def word_forms(text: str) -> Dict[str, str]:
+    """Stem -> first form of the words in ``text`` that say something about its subject."""
+    forms: Dict[str, str] = {}
+    for word in _WORDS.findall(_PLACEHOLDERS.sub(" ", text).casefold()):
+        if word not in _ENGLISH_STOP_WORDS:
+            forms.setdefault(_stem(word), word)
+    return forms
+
+
 def significant_words(text: str) -> FrozenSet[str]:
     """Stems of the words in ``text`` that say something about its subject."""
-    words = _WORDS.findall(_PLACEHOLDERS.sub(" ", text).casefold())
-    return frozenset(_stem(word) for word in words if word not in _ENGLISH_STOP_WORDS)
+    return frozenset(word_forms(text))
 
 
 class _Entry(NamedTuple):
@@ -100,6 +109,33 @@ class TranslationExamples:
         """Labelled examples for translating ``source_text``; empty if nothing is similar."""
         lines = self._select(key, source_text, locales)
         return "\n".join([EXAMPLES_LABEL, *lines]) if lines else ""
+
+    def count_with_word(self, stem: str) -> int:
+        """Number of entries whose source text has the word, translated or not."""
+        return len(self._entries_with_word.get(stem, ()))
+
+    def pairs_with_word(self, stem: str, locale: str, limit: Optional[int] = None) -> List[Tuple[str, str]]:
+        """Source texts with the word and their usable translations, shortest first."""
+        return list(islice(self._pairs(self._entries_with_word.get(stem, ()), locale), limit))
+
+    def pairs(
+        self, locale: str, limit: Optional[int] = None, accepts: Callable[[str], Any] = bool
+    ) -> List[Tuple[str, str]]:
+        """Source texts that ``accepts`` is true for and their usable translations, shortest first."""
+        indexes = [i for i, entry in enumerate(self._entries) if accepts(entry.source_text)]
+        return list(islice(self._pairs(indexes, locale), limit))
+
+    def has_translations(self, locale: str, count: int) -> bool:
+        """Whether there are at least ``count`` usable translations into ``locale``."""
+        usable = (i for i in range(len(self._entries)) if self._usable_translation(i, locale))
+        return sum(1 for _index in islice(usable, count)) == count
+
+    def _pairs(self, indexes: Sequence[int], locale: str) -> Iterator[Tuple[str, str]]:
+        for index in sorted(indexes, key=lambda i: (len(self._entries[i].source_text), i)):
+            source_text = self._entries[index].source_text
+            text = self._usable_translation(index, locale)
+            if text and len(source_text) + len(text) <= MAX_EXAMPLE_LENGTH:
+                yield source_text, text
 
     def _select(self, key: Any, source_text: str, locales: Sequence[str]) -> List[str]:
         """The most similar entries, then entries with words still missing, then similar ones."""

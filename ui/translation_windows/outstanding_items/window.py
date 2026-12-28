@@ -7,7 +7,9 @@ from PyQt6.QtWidgets import QApplication
 import random
 import string
 
+from i18n.catalog_survey import CatalogSurvey
 from i18n.prompt_context import build_prompt_context
+from lib.multi_display import SmartDialog
 from ui.app_style import AppStyle
 from utils.globals import config_manager
 from utils.globals import LLMTranslationMode
@@ -211,6 +213,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             (controller.finished, self._on_translation_finished),
             (controller.error, self._on_translation_error),
             (controller.batch_stopped_error, self._on_translation_batch_stopped_error),
+            (controller.survey_started, self._on_survey_started),
+            (controller.survey_completed, self._on_survey_completed),
         ):
             try:
                 signal.disconnect(slot)
@@ -321,6 +325,13 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._batch_error_label.setStyleSheet("color: #c0392b; font-weight: bold;")
         self._batch_error_label.hide()
         layout.addWidget(self._batch_error_label)
+
+        # Stays visible until the next batch starts, like the error above.
+        self._survey_report = ""
+        self._survey_report_btn = QPushButton(_("Show Terms and Style Found"))
+        self._survey_report_btn.clicked.connect(self._show_survey_report)
+        self._survey_report_btn.hide()
+        layout.addWidget(self._survey_report_btn, 0, Qt.AlignmentFlag.AlignLeft)
 
         # Table for translations
         self.table = self.setup_table()
@@ -607,6 +618,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             QMessageBox.information(self, _("No Items"), _("No missing translations found."))
             return
 
+        examples, survey = self._create_batch_examples(row_entries) if use_llm else (None, None)
+
         if use_llm and mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
             translation_queue = list(row_entries)
             method_name = _("LLM (all locales per key)")
@@ -626,6 +639,12 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 confirm_note = _(
                     "\n\nThis will make one LLM request per missing locale, using model \"{0}\"."
                 ).format(self.translation_service.llm.model_name)
+
+        if survey:
+            confirm_note += _(
+                "\n\nBefore that, {0} additional LLM request(s), one per language, will check the "
+                "terms and style of the existing translations."
+            ).format(len(survey.locales))
 
         # Show confirmation
         reply = QMessageBox.question(
@@ -660,6 +679,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         # Reset and show the inline progress strip for this batch.
         self._batch_eta = ETATracker()
         self._batch_error_label.hide()
+        self._survey_report_btn.hide()
         method_text = _("Translation Method: {0}").format(
             _("LLM") if use_llm else "Argos Translate",
         )
@@ -693,6 +713,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._translation_controller.finished.connect(self._on_translation_finished)
         self._translation_controller.error.connect(self._on_translation_error)
         self._translation_controller.batch_stopped_error.connect(self._on_translation_batch_stopped_error)
+        self._translation_controller.survey_started.connect(self._on_survey_started)
+        self._translation_controller.survey_completed.connect(self._on_survey_completed)
         self._translation_controller.start(
             self.translation_service,
             translation_queue,
@@ -704,8 +726,48 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             source_locales=source_locales,
             contexts=contexts,
             source_excerpts=excerpts,
-            examples=self._create_translation_examples() if use_llm else None,
+            examples=examples,
+            survey=survey,
         )
+
+    def _create_batch_examples(self, row_entries):
+        """``(examples, survey)`` for a batch, each None if switched off or without a use."""
+        with_examples = self.settings_manager.get_llm_translation_examples_enabled(self.project_path)
+        with_survey = self.settings_manager.get_llm_catalog_survey_enabled(self.project_path)
+        if not with_examples and not with_survey:
+            return None, None
+        examples = self._create_translation_examples()
+        survey = None
+        if with_survey:
+            missing_texts = {}
+            for _key, source_text, cols in row_entries:
+                for _col, locale in cols:
+                    missing_texts.setdefault(locale, []).append(source_text)
+            survey = CatalogSurvey(examples, missing_texts)
+        return examples if with_examples else None, survey if survey and survey.locales else None
+
+    def _on_survey_started(self, locale):
+        self._batch_status_label.setText(
+            _("Checking terms and style of the existing translations: {0}").format(locale)
+        )
+
+    def _on_survey_completed(self, report):
+        """Offer the result; the batch continues without waiting for the user."""
+        self._survey_report = report
+        self._survey_report_btn.setVisible(bool(report))
+
+    def _show_survey_report(self):
+        dialog = SmartDialog(parent=self, title=_("Terms and Style Found"), geometry="600x500")
+        layout = QVBoxLayout(dialog)
+        info = QLabel(_("Sent along with the texts to translate, as far as it applies to them. "
+                        "Inconsistencies are only shown here; nothing in the catalog was changed."))
+        info.setWordWrap(True)
+        layout.addWidget(info)
+        text = QTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText(self._survey_report)
+        layout.addWidget(text)
+        dialog.exec()
 
     def _on_translation_progress(self, completed, total, current_item):
         """Handle progress updates from the worker."""

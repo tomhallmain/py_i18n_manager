@@ -100,10 +100,8 @@ class BaseTranslationWindow(SmartWindow):
         """Groups that a translation of ``key`` is written to; ``key`` must be in the catalog."""
         return [self._get_translations_catalog()[key]]
 
-    def _create_translation_examples(self) -> Optional[TranslationExamples]:
-        """Search for similar existing translations; None if switched off for the project."""
-        if not self.settings_manager.get_llm_translation_examples_enabled(self.project_path):
-            return None
+    def _create_translation_examples(self) -> TranslationExamples:
+        """Search in a copy of the catalog for existing translations."""
         ignore_patterns = ()
         if self.project_path:
             ignore_patterns = tuple(
@@ -213,8 +211,8 @@ class BaseTranslationWindow(SmartWindow):
         groups = self._groups_for_key(key)
         context = build_prompt_context(groups, source_text)
         if use_llm:
-            examples = self._create_translation_examples()
-            if examples:
+            if self.settings_manager.get_llm_translation_examples_enabled(self.project_path):
+                examples = self._create_translation_examples()
                 context = join_context(context, examples.text_for(key, source_text, [locale]))
             excerpts = self._create_source_excerpts(self.translation_service.llm)
             if excerpts:

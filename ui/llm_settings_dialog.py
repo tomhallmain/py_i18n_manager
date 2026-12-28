@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
 from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 
+from i18n.catalog_survey import MIN_TRANSLATIONS
 from i18n.prompt_context import format_context_for_prompt
 from i18n.source_excerpts import MAX_EXCERPTS, MAX_STATEMENT_LINES
 from i18n.translation_examples import MAX_EXAMPLES
@@ -203,6 +204,17 @@ class LLMSettingsDialog(SmartDialog):
         )
         layout.addWidget(self.translation_examples_checkbox)
 
+        self.catalog_survey_checkbox = QCheckBox(
+            _("Check terms and style of existing translations before \"Translate All\"")
+        )
+        self.catalog_survey_checkbox.setToolTip(
+            _("One additional LLM request per language that already has at least {0} translations. The terms, "
+              "form of address and habits it finds are sent along with the texts to translate.").format(
+                MIN_TRANSLATIONS,
+            )
+        )
+        layout.addWidget(self.catalog_survey_checkbox)
+
         layout.addWidget(self._build_source_excerpt_group())
 
         # CJK filtering settings
@@ -310,6 +322,9 @@ class LLMSettingsDialog(SmartDialog):
         """Show what is sent along with a text: similar translations and source code."""
         self.translation_examples_checkbox.setChecked(
             self.settings_manager.get_llm_translation_examples_enabled(project_path)
+        )
+        self.catalog_survey_checkbox.setChecked(
+            self.settings_manager.get_llm_catalog_survey_enabled(project_path)
         )
         mode = self.settings_manager.get_llm_source_excerpt_mode(project_path)
         self.source_excerpt_combo.setCurrentIndex(self.source_excerpt_combo.findData(mode.value))
@@ -574,7 +589,8 @@ class LLMSettingsDialog(SmartDialog):
                     self.settings_manager.has_project_llm_model(self.project_path) or
                     self.settings_manager.has_project_llm_model_multi_locale(self.project_path) or
                     self.settings_manager.has_project_llm_source_excerpt_mode(self.project_path) or
-                    self.settings_manager.has_project_llm_translation_examples_enabled(self.project_path)
+                    self.settings_manager.has_project_llm_translation_examples_enabled(self.project_path) or
+                    self.settings_manager.has_project_llm_catalog_survey_enabled(self.project_path)
                 )
                 self.project_override_checkbox.setChecked(has_override)
 
@@ -661,6 +677,7 @@ class LLMSettingsDialog(SmartDialog):
                 self.settings_manager.clear_project_llm_model_multi_locale(self.project_path),
                 self.settings_manager.clear_project_llm_source_excerpt_mode(self.project_path),
                 self.settings_manager.clear_project_llm_translation_examples_enabled(self.project_path),
+                self.settings_manager.clear_project_llm_catalog_survey_enabled(self.project_path),
             ])
             if cleared:
                 self._loading_settings = True
@@ -765,6 +782,9 @@ class LLMSettingsDialog(SmartDialog):
             ),
             self.settings_manager.save_llm_translation_examples_enabled(
                 self.translation_examples_checkbox.isChecked(), target_project_path
+            ),
+            self.settings_manager.save_llm_catalog_survey_enabled(
+                self.catalog_survey_checkbox.isChecked(), target_project_path
             ),
         ])
         location = _("project") if save_to_project else _("global")
