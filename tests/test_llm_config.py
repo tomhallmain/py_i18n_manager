@@ -19,7 +19,9 @@ from utils.llm_config import (
     llm_server_config,
     llm_settings,
     save_llm_server_config,
+    source_excerpts_allowed,
 )
+from utils.globals import SourceExcerptMode
 
 
 @pytest.fixture(autouse=True)
@@ -54,6 +56,26 @@ def test_saved_values_are_used_and_others_kept():
     assert s.backend == BACKEND_OLLAMA
     assert s.resolved_base_url == "http://box:11434"
     assert s.timeout_seconds == float(DEFAULT_SERVER_CONFIG["timeout_seconds"])
+
+
+@pytest.mark.parametrize(
+    "mode, base_url, model, expected",
+    [
+        (SourceExcerptMode.LOCAL_ONLY, "", "qwen", True),
+        (SourceExcerptMode.LOCAL_ONLY, "http://box:11434", "qwen", False),
+        (SourceExcerptMode.LOCAL_ONLY, "", "gpt-oss:120b-cloud", False),
+        (SourceExcerptMode.ALWAYS, "https://api.example.com/v1", "qwen", True),
+        (SourceExcerptMode.NEVER, "", "qwen", False),
+    ],
+)
+def test_source_excerpts_follow_mode_and_server(mode, base_url, model, expected):
+    assert save_llm_server_config(base_url=base_url)
+    assert source_excerpts_allowed(mode, model) is expected
+
+
+def test_no_source_excerpts_with_invalid_server_config():
+    assert save_llm_server_config(backend="unknown")
+    assert not source_excerpts_allowed(SourceExcerptMode.LOCAL_ONLY, "qwen")
 
 
 def test_unknown_config_key_is_a_programming_error():

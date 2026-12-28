@@ -558,6 +558,14 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         row_entries = []  # (key, source_text, [(col, locale), ...])
         source_locales = {}  # key -> source locale, only where it is not the project's default
         contexts = {}  # key -> prompt context
+        excerpts = None
+        mode = LLMTranslationMode.PER_LOCALE
+        if use_llm:
+            mode = self.settings_manager.get_llm_translation_mode(self.project_path)
+            service = self.translation_service
+            excerpts = self._create_source_excerpts(
+                service.llm_multi if mode == LLMTranslationMode.PER_KEY_ALL_LOCALES else service.llm
+            )
         for row in range(self.table.rowCount()):
             key = self._get_key_from_row(row)
 
@@ -589,16 +597,15 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             # the first place for a row that needs nothing.
             if missing_cols:
                 row_entries.append((key, source_text, missing_cols))
-                contexts[key] = build_prompt_context(self._groups_for_key(key), source_text)
+                groups = self._groups_for_key(key)
+                contexts[key] = build_prompt_context(groups, source_text)
+                if excerpts:
+                    excerpts.add(key, groups)
 
         total_missing = sum(len(cols) for _, _, cols in row_entries)
         if total_missing == 0:
             QMessageBox.information(self, _("No Items"), _("No missing translations found."))
             return
-
-        mode = LLMTranslationMode.PER_LOCALE
-        if use_llm:
-            mode = self.settings_manager.get_llm_translation_mode(self.project_path)
 
         if use_llm and mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
             translation_queue = list(row_entries)
@@ -696,6 +703,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             is_stale=is_stale,
             source_locales=source_locales,
             contexts=contexts,
+            source_excerpts=excerpts,
         )
 
     def _on_translation_progress(self, completed, total, current_item):

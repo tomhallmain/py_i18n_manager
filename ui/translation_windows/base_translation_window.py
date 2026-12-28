@@ -5,11 +5,13 @@ from typing import Any, Dict, Optional
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox
 
-from i18n.prompt_context import build_prompt_context
+from i18n.prompt_context import build_prompt_context, join_context
+from i18n.source_excerpts import SourceExcerpts, source_root
 from i18n.translation_group import TranslationGroup
 from lib.multi_display import SmartWindow
 from lib.translation_service import TranslationService
 from ui.frozen_table_widget import FrozenTableWidget
+from utils.llm_config import source_excerpts_allowed
 from utils.logging_setup import get_logger
 from utils.settings_manager import SettingsManager
 from utils.translations import _
@@ -96,6 +98,18 @@ class BaseTranslationWindow(SmartWindow):
     def _groups_for_key(self, key: Any) -> list[TranslationGroup]:
         """Groups that a translation of ``key`` is written to; ``key`` must be in the catalog."""
         return [self._get_translations_catalog()[key]]
+
+    def _create_source_excerpts(self, llm) -> Optional[SourceExcerpts]:
+        """Reader for source code sent to ``llm``, subject to the project's setting."""
+        if not self.project_path:
+            return None
+        settings_manager, project_path = self.settings_manager, self.project_path
+
+        def is_allowed():
+            mode = settings_manager.get_llm_source_excerpt_mode(project_path)
+            return source_excerpts_allowed(mode, llm.model_name)
+
+        return SourceExcerpts(source_root(project_path), is_allowed)
 
     def setup_translation_service(self, project_path: Optional[str] = None) -> None:
         """Create :class:`~lib.translation_service.TranslationService` for Argos/LLM cell translation."""
@@ -184,7 +198,12 @@ class BaseTranslationWindow(SmartWindow):
         source_text, source_locale = group.get_source_text(self.default_locale)
         if not source_text:
             return
-        context = build_prompt_context(self._groups_for_key(key), source_text)
+        groups = self._groups_for_key(key)
+        context = build_prompt_context(groups, source_text)
+        excerpts = self._create_source_excerpts(self.translation_service.llm) if use_llm else None
+        if excerpts:
+            excerpts.add(key, groups)
+            context = join_context(context, excerpts.text_for(key))
         for attempt in range(2):
             try:
                 translated = self.translation_service.translate(

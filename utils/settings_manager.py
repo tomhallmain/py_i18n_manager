@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from utils.globals import ProjectType
 
 from utils.app_paths import SETTINGS_PATH_ENV, env_override, user_data_path
-from utils.globals import LLMTranslationMode
+from utils.globals import LLMTranslationMode, SourceExcerptMode
 from utils.logging_setup import get_logger
 from utils.translations import _
 from utils.utils import Utils
@@ -925,6 +925,32 @@ class SettingsManager:
     def has_project_llm_translation_mode(self, project_path: str) -> bool:
         """Check if a project has a translation mode override."""
         return self.get_project_setting(project_path, 'llm_translation_mode') is not None
+
+    def get_llm_source_excerpt_mode(self, project_path: Optional[str] = None) -> SourceExcerptMode:
+        """When source code is sent along with LLM translation requests (project, then global)."""
+        value = None
+        if project_path:
+            value = self.get_project_setting(project_path, 'llm_source_excerpts')
+        if value is None:
+            from utils.config import config_manager
+            value = config_manager.get('translation.llm_source_excerpts')
+        return SourceExcerptMode.from_value(value)
+
+    def save_llm_source_excerpt_mode(self, mode, project_path: Optional[str] = None) -> bool:
+        """Save when source code is sent along, for one project or globally."""
+        mode = SourceExcerptMode(mode)
+        if project_path:
+            return self.save_project_setting(project_path, 'llm_source_excerpts', mode.value)
+        from utils.config import config_manager
+        return config_manager.set('translation.llm_source_excerpts', mode.value)
+
+    def clear_project_llm_source_excerpt_mode(self, project_path: str) -> bool:
+        """Clear the project-specific source excerpt setting."""
+        return self._clear_project_setting_key(project_path, 'llm_source_excerpts')
+
+    def has_project_llm_source_excerpt_mode(self, project_path: str) -> bool:
+        """Check if a project has its own source excerpt setting."""
+        return self.get_project_setting(project_path, 'llm_source_excerpts') is not None
 
     def get_llm_model(self, project_path: Optional[str] = None) -> str:
         """Get the LLM model used for one-locale-at-a-time translation requests.

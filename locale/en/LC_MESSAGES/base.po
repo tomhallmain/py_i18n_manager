@@ -1893,6 +1893,40 @@ msgstr "Prompt Template"
 msgid "Enter your prompt template here..."
 msgstr "Enter your prompt template here..."
 
+#: ui/llm_settings_dialog.py:274
+msgid "Source Code in LLM Requests"
+msgstr "Source Code in LLM Requests"
+
+#: ui/llm_settings_dialog.py:277
+msgid ""
+"The code around a message shows the model what placeholders and short texts "
+"mean. At most {0} excerpts of up to {1} lines are sent per message, only "
+"from files inside the project."
+msgstr ""
+"The code around a message shows the model what placeholders and short texts "
+"mean. At most {0} excerpts of up to {1} lines are sent per message, only "
+"from files inside the project."
+
+#: ui/llm_settings_dialog.py:287
+msgid "Send only to a server on this computer"
+msgstr "Send only to a server on this computer"
+
+#: ui/llm_settings_dialog.py:288
+msgid "Always send, also to other computers"
+msgstr "Always send, also to other computers"
+
+#: ui/llm_settings_dialog.py:289
+msgid "Never send"
+msgstr "Never send"
+
+#: ui/llm_settings_dialog.py:293
+msgid ""
+"A server on this computer can pass requests on to a hosted model. If the "
+"code must not leave this computer, choose to never send it."
+msgstr ""
+"A server on this computer can pass requests on to a hosted model. If the "
+"code must not leave this computer, choose to never send it."
+
 #: ui/llm_settings_dialog.py:186
 msgid "CJK Response Filtering"
 msgstr "CJK Response Filtering"

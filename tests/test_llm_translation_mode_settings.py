@@ -12,7 +12,7 @@ path and the *global* (project_path=None) path, which is what makes them a usefu
 from pathlib import Path
 
 from test_utils import isolated_settings_and_cache_env
-from utils.globals import LLMTranslationMode
+from utils.globals import LLMTranslationMode, SourceExcerptMode
 from utils.settings_manager import SettingsManager
 
 
@@ -61,6 +61,24 @@ class TestLLMTranslationModeAndModelSettings:
 
     def teardown_method(self):
         self._env_ctx.__exit__(None, None, None)
+
+    # --- Source excerpts --------------------------------------------------------
+
+    def test_source_excerpt_mode_default_override_and_clear(self):
+        sm = self.settings_manager
+        assert sm.get_llm_source_excerpt_mode(self.project_path) is SourceExcerptMode.LOCAL_ONLY
+
+        assert sm.save_llm_source_excerpt_mode(SourceExcerptMode.ALWAYS)
+        assert sm.save_llm_source_excerpt_mode(SourceExcerptMode.NEVER, self.project_path)
+        assert sm.get_llm_source_excerpt_mode() is SourceExcerptMode.ALWAYS
+        assert sm.get_llm_source_excerpt_mode(self.project_path) is SourceExcerptMode.NEVER
+
+        assert sm.has_project_llm_source_excerpt_mode(self.project_path)
+        assert sm.clear_project_llm_source_excerpt_mode(self.project_path)
+        assert sm.get_llm_source_excerpt_mode(self.project_path) is SourceExcerptMode.ALWAYS
+
+    def test_unrecognized_source_excerpt_mode_sends_nothing(self):
+        assert SourceExcerptMode.from_value("sometimes") is SourceExcerptMode.NEVER
 
     # --- Mode -----------------------------------------------------------------
 

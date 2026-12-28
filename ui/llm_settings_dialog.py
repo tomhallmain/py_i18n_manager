@@ -2,6 +2,7 @@
 mode), the translation mode itself, per-mode models, and CJK response filtering."""
 
 import threading
+from typing import Optional
 
 from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
                             QLabel, QTextEdit, QFrame, QCheckBox,
@@ -12,6 +13,7 @@ from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 
 from i18n.prompt_context import format_context_for_prompt
+from i18n.source_excerpts import MAX_EXCERPTS, MAX_STATEMENT_LINES
 from lib.llm import LLMClient, LLMResponseException, LLMSettings
 from lib.llm.settings import (
     AUTO,
@@ -21,7 +23,7 @@ from lib.llm.settings import (
     normalize_tri_state,
 )
 from lib.multi_display import SmartDialog
-from utils.globals import LLMTranslationMode
+from utils.globals import LLMTranslationMode, SourceExcerptMode
 from utils.llm_config import (
     DEFAULT_SERVER_CONFIG,
     default_base_url,
@@ -191,6 +193,8 @@ class LLMSettingsDialog(SmartDialog):
 
         layout.addWidget(self.template_group)
 
+        layout.addWidget(self._build_source_excerpt_group())
+
         # CJK filtering settings
         cjk_group = QGroupBox(_("CJK Response Filtering"))
         cjk_layout = QVBoxLayout(cjk_group)
@@ -265,6 +269,36 @@ class LLMSettingsDialog(SmartDialog):
         button_layout.addWidget(self.cancel_btn)
 
         outer_layout.addLayout(button_layout)
+
+    def _build_source_excerpt_group(self) -> QGroupBox:
+        group = QGroupBox(_("Source Code in LLM Requests"))
+        group_layout = QVBoxLayout(group)
+        info = QLabel(
+            _("The code around a message shows the model what placeholders and short texts mean. At most "
+              "{0} excerpts of up to {1} lines are sent per message, only from files inside the project.").format(
+                MAX_EXCERPTS, MAX_STATEMENT_LINES,
+            )
+        )
+        info.setWordWrap(True)
+        group_layout.addWidget(info)
+
+        self.source_excerpt_combo = QComboBox()
+        for mode, label in (
+            (SourceExcerptMode.LOCAL_ONLY, _("Send only to a server on this computer")),
+            (SourceExcerptMode.ALWAYS, _("Always send, also to other computers")),
+            (SourceExcerptMode.NEVER, _("Never send")),
+        ):
+            self.source_excerpt_combo.addItem(label, mode.value)
+        self.source_excerpt_combo.setToolTip(
+            _("A server on this computer can pass requests on to a hosted model. If the code must not "
+              "leave this computer, choose to never send it.")
+        )
+        group_layout.addWidget(self.source_excerpt_combo)
+        return group
+
+    def _show_source_excerpt_mode(self, project_path: Optional[str]):
+        mode = self.settings_manager.get_llm_source_excerpt_mode(project_path)
+        self.source_excerpt_combo.setCurrentIndex(self.source_excerpt_combo.findData(mode.value))
 
     def _fit_to_screen(self):
         """Keep the dialog within the available height of its screen."""
@@ -504,6 +538,7 @@ class LLMSettingsDialog(SmartDialog):
             )
             threshold = self.settings_manager.get_llm_cjk_reject_threshold_percentage(self.project_path)
             self.cjk_threshold_spinbox.setValue(threshold)
+            self._show_source_excerpt_mode(self.project_path)
 
             mode = self.settings_manager.get_llm_translation_mode(self.project_path)
             if mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
@@ -523,7 +558,8 @@ class LLMSettingsDialog(SmartDialog):
                     self.settings_manager.has_project_llm_cjk_reject_threshold(self.project_path) or
                     self.settings_manager.has_project_llm_translation_mode(self.project_path) or
                     self.settings_manager.has_project_llm_model(self.project_path) or
-                    self.settings_manager.has_project_llm_model_multi_locale(self.project_path)
+                    self.settings_manager.has_project_llm_model_multi_locale(self.project_path) or
+                    self.settings_manager.has_project_llm_source_excerpt_mode(self.project_path)
                 )
                 self.project_override_checkbox.setChecked(has_override)
 
@@ -608,6 +644,7 @@ class LLMSettingsDialog(SmartDialog):
                 self.settings_manager.clear_project_llm_translation_mode(self.project_path),
                 self.settings_manager.clear_project_llm_model(self.project_path),
                 self.settings_manager.clear_project_llm_model_multi_locale(self.project_path),
+                self.settings_manager.clear_project_llm_source_excerpt_mode(self.project_path),
             ])
             if cleared:
                 self._loading_settings = True
@@ -616,6 +653,7 @@ class LLMSettingsDialog(SmartDialog):
                     self._multi_locale_template_text = self.settings_manager.get_llm_prompt_template_multi_locale(None)
                     global_threshold = self.settings_manager.get_llm_cjk_reject_threshold_percentage(None)
                     self.cjk_threshold_spinbox.setValue(global_threshold)
+                    self._show_source_excerpt_mode(None)
 
                     global_mode = self.settings_manager.get_llm_translation_mode(None)
                     if global_mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
@@ -706,6 +744,9 @@ class LLMSettingsDialog(SmartDialog):
             self.settings_manager.save_llm_translation_mode(mode, target_project_path),
             self.settings_manager.save_llm_model(single_model, target_project_path),
             self.settings_manager.save_llm_model_multi_locale(multi_model, target_project_path),
+            self.settings_manager.save_llm_source_excerpt_mode(
+                self.source_excerpt_combo.currentData(), target_project_path
+            ),
         ])
         location = _("project") if save_to_project else _("global")
 

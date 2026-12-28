@@ -67,6 +67,23 @@ class ProjectType(Enum):
             return cls.JAVASCRIPT
         raise ValueError(f"Unknown project type: {display_name}")
 
+class SourceExcerptMode(str, Enum):
+    """When source code around a message goes along with an LLM translation request."""
+    LOCAL_ONLY = "local_only"  # only to a server on this computer
+    ALWAYS = "always"
+    NEVER = "never"
+
+    @classmethod
+    def from_value(cls, value) -> 'SourceExcerptMode':
+        """Mode for a stored value: LOCAL_ONLY if none is stored, NEVER if it is not recognized."""
+        if value is None:
+            return cls.LOCAL_ONLY
+        try:
+            return cls(value)
+        except ValueError:
+            return cls.NEVER
+
+
 class LLMTranslationMode(str, Enum):
     """How "Translate All (LLM)" batches requests.
 

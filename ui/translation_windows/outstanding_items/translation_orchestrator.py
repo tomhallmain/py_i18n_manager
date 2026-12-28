@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject, QThread, Qt, pyqtSignal
 
+from i18n.prompt_context import join_context
 from lib.llm import LLMBatchStoppingException
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
@@ -60,7 +61,7 @@ class TranslationWorker(QObject):
 
     def __init__(self, translation_service, queue, use_llm=False,
                  mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
-                 source_locales=None, contexts=None):
+                 source_locales=None, contexts=None, source_excerpts=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -84,6 +85,15 @@ class TranslationWorker(QObject):
         # key -> prompt context, built with the queue so that this thread never reads the
         # catalog while the GUI thread may be changing it.
         self.contexts = contexts or {}
+        # i18n.source_excerpts.SourceExcerpts; reads project files on this thread.
+        self.source_excerpts = source_excerpts
+
+    def _context_for(self, key):
+        """Prompt context for ``key``, with source code where that is available and allowed."""
+        context = self.contexts.get(key)
+        if self.use_llm and self.source_excerpts:
+            context = join_context(context, self.source_excerpts.text_for(key))
+        return context
 
     def _source_locale_kwargs(self, key):
         """``source_locale`` argument for ``key``; empty when the service's default applies."""
@@ -133,7 +143,7 @@ class TranslationWorker(QObject):
         if self._cancelled:
             return
 
-        context = self.contexts.get(key)
+        context = self._context_for(key)
 
         try:
             translated = self.translation_service.translate(
@@ -180,7 +190,7 @@ class TranslationWorker(QObject):
             self.completed += len(locale_cols)
             return
 
-        context = self.contexts.get(key)
+        context = self._context_for(key)
 
         try:
             translations = self.translation_service.translate_with_llm_multi_locale(
@@ -246,7 +256,7 @@ class BackgroundTranslationController(QObject):
         self._is_stale = None
 
     def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
-              source_locales=None, contexts=None):
+              source_locales=None, contexts=None, source_excerpts=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -276,7 +286,8 @@ class BackgroundTranslationController(QObject):
         catches this at the moment the batch starts, not while it's running).
 
         ``source_locales`` maps a key to the locale of its source text where that is not the
-        translation service's default locale. ``contexts`` maps a key to its prompt context.
+        translation service's default locale. ``contexts`` maps a key to its prompt context;
+        ``source_excerpts`` adds source code to it, read just before each request.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -290,6 +301,7 @@ class BackgroundTranslationController(QObject):
             row_precheck=self._check_row_fully_filled,
             source_locales=source_locales,
             contexts=contexts,
+            source_excerpts=source_excerpts,
         )
         self.worker.moveToThread(self.thread)
 

@@ -24,6 +24,7 @@ from lib.llm import (
 )
 from lib.llm.settings import DEFAULT_BASE_URLS
 from utils.app_paths import user_data_path
+from utils.globals import SourceExcerptMode
 from utils.logging_setup import get_logger
 from utils.translations import _
 
@@ -116,6 +117,21 @@ def llm_settings(state_key: str) -> LLMSettings:
         )
     except (TypeError, ValueError) as e:
         raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e
+
+
+def source_excerpts_allowed(mode: SourceExcerptMode, model_name: str) -> bool:
+    """Whether source code may go to the configured server with ``model_name``.
+
+    Ollama serves cloud models through the local server; their names end in ``cloud``.
+    """
+    if mode == SourceExcerptMode.LOCAL_ONLY:
+        if model_name.lower().endswith("cloud"):
+            return False
+        try:
+            return not llm_settings(STATE_TRANSLATION).is_remote
+        except LLMUnavailable:
+            return False
+    return mode == SourceExcerptMode.ALWAYS
 
 
 def get_llm_client(state_key: str) -> LLMClient:

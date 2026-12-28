@@ -1119,6 +1119,20 @@ class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase
         assert kwargs["context"] == self.EXPECTED
         assert kwargs["source_locale"] == "en"
 
+    def test_worker_adds_source_code_for_llm_requests_only(self):
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+
+        excerpts = MagicMock()
+        excerpts.text_for.return_value = "Source code (a.py:1):\n    x"
+        for use_llm, expected in ((True, "Used in: a.py:1\nSource code (a.py:1):\n    x"), (False, "Used in: a.py:1")):
+            service = MagicMock()
+            service.translate.return_value = "x"
+            TranslationWorker(
+                service, [("k", 1, "es", "Hello")], use_llm=use_llm,
+                contexts={"k": "Used in: a.py:1"}, source_excerpts=excerpts,
+            ).run()
+            assert service.translate.call_args.kwargs["context"] == expected
+
     def test_worker_sends_context_and_source_locale_in_both_modes(self):
         from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
         from utils.globals import LLMTranslationMode

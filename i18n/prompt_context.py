@@ -43,6 +43,11 @@ def build_prompt_context(groups: Sequence[TranslationGroup], source_text: str) -
     return "\n".join(f"{label}: {value}" for label, value in facts if value) or None
 
 
+def join_context(*parts: Optional[str]) -> Optional[str]:
+    """Non-empty parts of a prompt context, one below the other; None if there are none."""
+    return "\n".join(part for part in parts if part) or None
+
+
 def format_context_for_prompt(context: Optional[str]) -> str:
     """Value of the ``{context}`` prompt variable; empty without context."""
     if not context:
