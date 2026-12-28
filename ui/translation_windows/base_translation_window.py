@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeade
 
 from i18n.prompt_context import build_prompt_context, join_context
 from i18n.source_excerpts import SourceExcerpts, source_root
+from i18n.translation_examples import TranslationExamples
 from i18n.translation_group import TranslationGroup
 from lib.multi_display import SmartWindow
 from lib.translation_service import TranslationService
@@ -98,6 +99,17 @@ class BaseTranslationWindow(SmartWindow):
     def _groups_for_key(self, key: Any) -> list[TranslationGroup]:
         """Groups that a translation of ``key`` is written to; ``key`` must be in the catalog."""
         return [self._get_translations_catalog()[key]]
+
+    def _create_translation_examples(self) -> Optional[TranslationExamples]:
+        """Search for similar existing translations; None if switched off for the project."""
+        if not self.settings_manager.get_llm_translation_examples_enabled(self.project_path):
+            return None
+        ignore_patterns = ()
+        if self.project_path:
+            ignore_patterns = tuple(
+                self.settings_manager.get_quality_review_script_ignore_patterns(self.project_path)
+            )
+        return TranslationExamples(self._get_translations_catalog(), self.default_locale, ignore_patterns)
 
     def _create_source_excerpts(self, llm) -> Optional[SourceExcerpts]:
         """Reader for source code sent to ``llm``, subject to the project's setting."""
@@ -200,10 +212,14 @@ class BaseTranslationWindow(SmartWindow):
             return
         groups = self._groups_for_key(key)
         context = build_prompt_context(groups, source_text)
-        excerpts = self._create_source_excerpts(self.translation_service.llm) if use_llm else None
-        if excerpts:
-            excerpts.add(key, groups)
-            context = join_context(context, excerpts.text_for(key))
+        if use_llm:
+            examples = self._create_translation_examples()
+            if examples:
+                context = join_context(context, examples.text_for(key, source_text, [locale]))
+            excerpts = self._create_source_excerpts(self.translation_service.llm)
+            if excerpts:
+                excerpts.add(key, groups)
+                context = join_context(context, excerpts.text_for(key))
         for attempt in range(2):
             try:
                 translated = self.translation_service.translate(

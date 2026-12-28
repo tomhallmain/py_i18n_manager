@@ -704,6 +704,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             source_locales=source_locales,
             contexts=contexts,
             source_excerpts=excerpts,
+            examples=self._create_translation_examples() if use_llm else None,
         )
 
     def _on_translation_progress(self, completed, total, current_item):

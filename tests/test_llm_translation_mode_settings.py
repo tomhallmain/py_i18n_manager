@@ -62,6 +62,21 @@ class TestLLMTranslationModeAndModelSettings:
     def teardown_method(self):
         self._env_ctx.__exit__(None, None, None)
 
+    # --- Similar translations ---------------------------------------------------
+
+    def test_translation_examples_default_override_and_clear(self):
+        sm = self.settings_manager
+        assert sm.get_llm_translation_examples_enabled(self.project_path) is True
+
+        assert sm.save_llm_translation_examples_enabled(False, self.project_path)
+        assert sm.has_project_llm_translation_examples_enabled(self.project_path)
+        assert sm.get_llm_translation_examples_enabled(self.project_path) is False
+        assert sm.get_llm_translation_examples_enabled() is True
+
+        assert sm.clear_project_llm_translation_examples_enabled(self.project_path)
+        assert sm.save_llm_translation_examples_enabled(False)
+        assert sm.get_llm_translation_examples_enabled(self.project_path) is False
+
     # --- Source excerpts --------------------------------------------------------
 
     def test_source_excerpt_mode_default_override_and_clear(self):

@@ -897,6 +897,31 @@ class SettingsManager:
         """Check if a project has a translation mode override."""
         return self.get_project_setting(project_path, 'llm_translation_mode') is not None
 
+    def get_llm_translation_examples_enabled(self, project_path: Optional[str] = None) -> bool:
+        """Whether LLM requests include similar existing translations (project, then global)."""
+        value = None
+        if project_path:
+            value = self.get_project_setting(project_path, 'llm_translation_examples')
+        if value is None:
+            from utils.config import config_manager
+            value = config_manager.get('translation.llm_translation_examples')
+        return True if value is None else bool(value)
+
+    def save_llm_translation_examples_enabled(self, enabled: bool, project_path: Optional[str] = None) -> bool:
+        """Save whether similar translations are included, for one project or globally."""
+        if project_path:
+            return self.save_project_setting(project_path, 'llm_translation_examples', bool(enabled))
+        from utils.config import config_manager
+        return config_manager.set('translation.llm_translation_examples', bool(enabled))
+
+    def clear_project_llm_translation_examples_enabled(self, project_path: str) -> bool:
+        """Clear the project-specific setting for similar translations."""
+        return self._clear_project_setting_key(project_path, 'llm_translation_examples')
+
+    def has_project_llm_translation_examples_enabled(self, project_path: str) -> bool:
+        """Check if a project has its own setting for similar translations."""
+        return self.get_project_setting(project_path, 'llm_translation_examples') is not None
+
     def get_llm_source_excerpt_mode(self, project_path: Optional[str] = None) -> SourceExcerptMode:
         """When source code is sent along with LLM translation requests (project, then global)."""
         value = None

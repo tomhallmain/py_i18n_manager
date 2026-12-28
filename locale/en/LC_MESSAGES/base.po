@@ -1893,6 +1893,20 @@ msgstr "Prompt Template"
 msgid "Enter your prompt template here..."
 msgstr "Enter your prompt template here..."
 
+#: ui/llm_settings_dialog.py:197
+msgid "Send similar existing translations as examples"
+msgstr "Send similar existing translations as examples"
+
+#: ui/llm_settings_dialog.py:199
+msgid ""
+"Up to {0} short translations that share words with the text help the model "
+"use the same terms. Mistakes in them can be repeated, so correct those first"
+" or switch this off."
+msgstr ""
+"Up to {0} short translations that share words with the text help the model "
+"use the same terms. Mistakes in them can be repeated, so correct those first"
+" or switch this off."
+
 #: ui/llm_settings_dialog.py:274
 msgid "Source Code in LLM Requests"
 msgstr "Source Code in LLM Requests"

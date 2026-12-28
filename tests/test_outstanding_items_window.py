@@ -1119,6 +1119,54 @@ class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase
         assert kwargs["context"] == self.EXPECTED
         assert kwargs["source_locale"] == "en"
 
+    def _load_with_similar_entry(self):
+        group = _make_group("Delete asset", {"en": "Delete asset", "es": ""})
+        similar = _make_group("Asset list", {"en": "Asset list", "es": "Lista de assets"})
+        self.window.load_data({g.key: g for g in (group, similar)}, ["en", "es"])
+        return group
+
+    def test_single_cell_sends_similar_translations_for_llm_only(self):
+        group = self._load_with_similar_entry()
+        self.window.translation_service = MagicMock()
+        self.window.translation_service.translate.return_value = "x"
+        for use_llm in (True, False):
+            self.window.translate_table_cell(0, self._col_for_locale("es"), group.key, "es", use_llm=use_llm)
+            context = self.window.translation_service.translate.call_args.kwargs["context"] or ""
+            assert ("Lista de assets" in context) is use_llm
+
+    def test_translate_all_hands_examples_to_the_batch_unless_switched_off(self):
+        group = self._load_with_similar_entry()
+        for enabled in (True, False):
+            with patch.object(
+                QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes
+            ), patch(
+                "ui.translation_windows.outstanding_items.window.BackgroundTranslationController"
+            ) as mock_controller, patch.object(
+                self.window.settings_manager, "get_llm_translation_examples_enabled", return_value=enabled
+            ):
+                self.window.translate_all_missing(use_llm=True)
+            try:
+                examples = mock_controller.return_value.start.call_args.kwargs["examples"]
+                assert (examples is not None) is enabled
+                if enabled:
+                    assert "Lista de assets" in examples.text_for(group.key, "Delete asset", ["es"])
+            finally:
+                self.window._reset_batch_controls()
+
+    def test_worker_asks_for_examples_in_the_requested_locales(self):
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+        from utils.globals import LLMTranslationMode
+
+        service, examples = MagicMock(), MagicMock()
+        service.translate_with_llm_multi_locale.return_value = {}
+        examples.text_for.return_value = "EXAMPLES"
+        TranslationWorker(
+            service, [("k", "Hello", [(1, "es"), (2, "fr")])], use_llm=True,
+            mode=LLMTranslationMode.PER_KEY_ALL_LOCALES, contexts={"k": "FACTS"}, examples=examples,
+        ).run()
+        examples.text_for.assert_called_once_with("k", "Hello", ["es", "fr"])
+        assert service.translate_with_llm_multi_locale.call_args.kwargs["context"] == "FACTS\nEXAMPLES"
+
     def test_worker_adds_source_code_for_llm_requests_only(self):
         from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
 

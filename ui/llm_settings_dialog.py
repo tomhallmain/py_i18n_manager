@@ -14,6 +14,7 @@ from PyQt6.QtGui import QFont
 
 from i18n.prompt_context import format_context_for_prompt
 from i18n.source_excerpts import MAX_EXCERPTS, MAX_STATEMENT_LINES
+from i18n.translation_examples import MAX_EXAMPLES
 from lib.llm import LLMClient, LLMResponseException, LLMSettings
 from lib.llm.settings import (
     AUTO,
@@ -193,6 +194,15 @@ class LLMSettingsDialog(SmartDialog):
 
         layout.addWidget(self.template_group)
 
+        self.translation_examples_checkbox = QCheckBox(_("Send similar existing translations as examples"))
+        self.translation_examples_checkbox.setToolTip(
+            _("Up to {0} short translations that share words with the text help the model use the same "
+              "terms. Mistakes in them can be repeated, so correct those first or switch this off.").format(
+                MAX_EXAMPLES,
+            )
+        )
+        layout.addWidget(self.translation_examples_checkbox)
+
         layout.addWidget(self._build_source_excerpt_group())
 
         # CJK filtering settings
@@ -296,7 +306,11 @@ class LLMSettingsDialog(SmartDialog):
         group_layout.addWidget(self.source_excerpt_combo)
         return group
 
-    def _show_source_excerpt_mode(self, project_path: Optional[str]):
+    def _show_context_settings(self, project_path: Optional[str]):
+        """Show what is sent along with a text: similar translations and source code."""
+        self.translation_examples_checkbox.setChecked(
+            self.settings_manager.get_llm_translation_examples_enabled(project_path)
+        )
         mode = self.settings_manager.get_llm_source_excerpt_mode(project_path)
         self.source_excerpt_combo.setCurrentIndex(self.source_excerpt_combo.findData(mode.value))
 
@@ -538,7 +552,7 @@ class LLMSettingsDialog(SmartDialog):
             )
             threshold = self.settings_manager.get_llm_cjk_reject_threshold_percentage(self.project_path)
             self.cjk_threshold_spinbox.setValue(threshold)
-            self._show_source_excerpt_mode(self.project_path)
+            self._show_context_settings(self.project_path)
 
             mode = self.settings_manager.get_llm_translation_mode(self.project_path)
             if mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
@@ -559,7 +573,8 @@ class LLMSettingsDialog(SmartDialog):
                     self.settings_manager.has_project_llm_translation_mode(self.project_path) or
                     self.settings_manager.has_project_llm_model(self.project_path) or
                     self.settings_manager.has_project_llm_model_multi_locale(self.project_path) or
-                    self.settings_manager.has_project_llm_source_excerpt_mode(self.project_path)
+                    self.settings_manager.has_project_llm_source_excerpt_mode(self.project_path) or
+                    self.settings_manager.has_project_llm_translation_examples_enabled(self.project_path)
                 )
                 self.project_override_checkbox.setChecked(has_override)
 
@@ -645,6 +660,7 @@ class LLMSettingsDialog(SmartDialog):
                 self.settings_manager.clear_project_llm_model(self.project_path),
                 self.settings_manager.clear_project_llm_model_multi_locale(self.project_path),
                 self.settings_manager.clear_project_llm_source_excerpt_mode(self.project_path),
+                self.settings_manager.clear_project_llm_translation_examples_enabled(self.project_path),
             ])
             if cleared:
                 self._loading_settings = True
@@ -653,7 +669,7 @@ class LLMSettingsDialog(SmartDialog):
                     self._multi_locale_template_text = self.settings_manager.get_llm_prompt_template_multi_locale(None)
                     global_threshold = self.settings_manager.get_llm_cjk_reject_threshold_percentage(None)
                     self.cjk_threshold_spinbox.setValue(global_threshold)
-                    self._show_source_excerpt_mode(None)
+                    self._show_context_settings(None)
 
                     global_mode = self.settings_manager.get_llm_translation_mode(None)
                     if global_mode == LLMTranslationMode.PER_KEY_ALL_LOCALES:
@@ -746,6 +762,9 @@ class LLMSettingsDialog(SmartDialog):
             self.settings_manager.save_llm_model_multi_locale(multi_model, target_project_path),
             self.settings_manager.save_llm_source_excerpt_mode(
                 self.source_excerpt_combo.currentData(), target_project_path
+            ),
+            self.settings_manager.save_llm_translation_examples_enabled(
+                self.translation_examples_checkbox.isChecked(), target_project_path
             ),
         ])
         location = _("project") if save_to_project else _("global")
