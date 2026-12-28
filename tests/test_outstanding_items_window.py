@@ -23,7 +23,7 @@ except Exception:
     QWidget = None
     _HAS_PYQT6 = False
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from test_utils import isolated_settings_and_cache_env
 from utils.globals import LLMTranslationMode
@@ -1082,6 +1082,63 @@ class TestTranslationResultRouting:
         ]
         # Both keys still count toward progress even though one was skipped rather than sent.
         assert worker.completed == 4
+
+
+class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase):
+    """The catalog's facts about a message are sent by "Translate All" and by single cells."""
+
+    EXPECTED = "Translator comment: {0} is a commit\nUsed in: app/release.py:214"
+
+    def _load_group(self):
+        group = _make_group("at {0}", {"en": "at {0}", "es": ""})
+        group.usage_comment = "{0} is a commit"
+        group.occurrences = [("app/release.py", "214")]
+        self.window.load_data({group.key: group}, ["en", "es"])
+        return group
+
+    def test_translate_all_hands_context_to_the_batch(self):
+        group = self._load_group()
+        with patch.object(
+            QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes
+        ), patch(
+            "ui.translation_windows.outstanding_items.window.BackgroundTranslationController"
+        ) as mock_controller:
+            self.window.translate_all_missing(use_llm=True)
+        try:
+            kwargs = mock_controller.return_value.start.call_args.kwargs
+            assert kwargs["contexts"] == {group.key: self.EXPECTED}
+        finally:
+            self.window._reset_batch_controls()
+
+    def test_single_cell_sends_context(self):
+        group = self._load_group()
+        self.window.translation_service = MagicMock()
+        self.window.translation_service.translate.return_value = "en {0}"
+        self.window.translate_table_cell(0, self._col_for_locale("es"), group.key, "es", use_llm=True)
+        kwargs = self.window.translation_service.translate.call_args.kwargs
+        assert kwargs["context"] == self.EXPECTED
+        assert kwargs["source_locale"] == "en"
+
+    def test_worker_sends_context_and_source_locale_in_both_modes(self):
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+        from utils.globals import LLMTranslationMode
+
+        service = MagicMock()
+        service.translate.return_value = "x"
+        service.translate_with_llm_multi_locale.return_value = {"es": "x"}
+        for mode, queue, method in (
+            (LLMTranslationMode.PER_LOCALE, [("k", 1, "es", "Hello")], service.translate),
+            (
+                LLMTranslationMode.PER_KEY_ALL_LOCALES,
+                [("k", "Hello", [(1, "es")])],
+                service.translate_with_llm_multi_locale,
+            ),
+        ):
+            TranslationWorker(
+                service, queue, use_llm=True, mode=mode, source_locales={"k": "de"}, contexts={"k": "Used in: a.py:1"}
+            ).run()
+            assert method.call_args.kwargs["context"] == "Used in: a.py:1"
+            assert method.call_args.kwargs["source_locale"] == "de"
 
 
 class TestCloseEventWithRunningBatch:

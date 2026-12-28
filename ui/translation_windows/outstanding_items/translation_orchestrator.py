@@ -32,12 +32,6 @@ def _display_key(key, max_len=40):
     return text
 
 
-def _context_for_key(key, source_text):
-    """Only include the key as context when it differs from the source text itself."""
-    key_str = key if isinstance(key, str) else key[1] if isinstance(key, tuple) else str(key)
-    return f"Translation key: {key_str}" if key_str != source_text else None
-
-
 class TranslationWorker(QObject):
     """Worker for running translation tasks in a separate thread.
 
@@ -66,7 +60,7 @@ class TranslationWorker(QObject):
 
     def __init__(self, translation_service, queue, use_llm=False,
                  mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
-                 source_locales=None):
+                 source_locales=None, contexts=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -87,6 +81,9 @@ class TranslationWorker(QObject):
         # key -> locale of its source text, for keys whose text is not in the translation
         # service's default locale.
         self.source_locales = source_locales or {}
+        # key -> prompt context, built with the queue so that this thread never reads the
+        # catalog while the GUI thread may be changing it.
+        self.contexts = contexts or {}
 
     def _source_locale_kwargs(self, key):
         """``source_locale`` argument for ``key``; empty when the service's default applies."""
@@ -136,7 +133,7 @@ class TranslationWorker(QObject):
         if self._cancelled:
             return
 
-        context = _context_for_key(key, source_text)
+        context = self.contexts.get(key)
 
         try:
             translated = self.translation_service.translate(
@@ -183,7 +180,7 @@ class TranslationWorker(QObject):
             self.completed += len(locale_cols)
             return
 
-        context = _context_for_key(key, source_text)
+        context = self.contexts.get(key)
 
         try:
             translations = self.translation_service.translate_with_llm_multi_locale(
@@ -249,7 +246,7 @@ class BackgroundTranslationController(QObject):
         self._is_stale = None
 
     def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
-              source_locales=None):
+              source_locales=None, contexts=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -279,7 +276,7 @@ class BackgroundTranslationController(QObject):
         catches this at the moment the batch starts, not while it's running).
 
         ``source_locales`` maps a key to the locale of its source text where that is not the
-        translation service's default locale.
+        translation service's default locale. ``contexts`` maps a key to its prompt context.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -292,6 +289,7 @@ class BackgroundTranslationController(QObject):
             total=total,
             row_precheck=self._check_row_fully_filled,
             source_locales=source_locales,
+            contexts=contexts,
         )
         self.worker.moveToThread(self.thread)
 

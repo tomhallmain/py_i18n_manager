@@ -14,6 +14,7 @@ from utils.utils import Utils
 
 from utils.logging_setup import get_logger
 
+from i18n.prompt_context import format_context_for_prompt
 from i18n.stop_character_utils import normalize_translation_trailing_stop
 from utils.translations import _
 
@@ -306,8 +307,7 @@ Return only the JSON object, no additional text."""
         """
         template = self.prompt_template or self.DEFAULT_PROMPT_TEMPLATE
         
-        # Format context - if provided, prefix with "Context: ", otherwise empty string
-        context_str = f"Context: {context}" if context else ""
+        context_str = format_context_for_prompt(context)
         
         try:
             prompt = template.format(
@@ -349,7 +349,7 @@ Return only the JSON object, no additional text."""
             str: The formatted prompt
         """
         template = self.prompt_template_multi_locale or self.DEFAULT_MULTI_LOCALE_PROMPT_TEMPLATE
-        context_str = f"Context: {context}" if context else ""
+        context_str = format_context_for_prompt(context)
         locales_str = ", ".join(target_locales)
 
         try:

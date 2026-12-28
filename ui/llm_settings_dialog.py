@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
 from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 
+from i18n.prompt_context import format_context_for_prompt
 from lib.llm import LLMClient, LLMResponseException, LLMSettings
 from lib.llm.settings import (
     AUTO,
@@ -547,7 +548,9 @@ class LLMSettingsDialog(SmartDialog):
             "target_locale": "es",
             "target_locales": "es, fr, de",
             "source_text": "Welcome to our application",
-            "context": "Context: Translation key: views.home.welcome_message"
+            "context": format_context_for_prompt(
+                "Translation key: views.home.welcome_message\nUsed in: app/views/home.py:42"
+            ),
         }
 
         try:

@@ -5,7 +5,8 @@ from typing import Any, Dict, Optional
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox
 
-from i18n.translation_group import TranslationGroup, TranslationKey
+from i18n.prompt_context import build_prompt_context
+from i18n.translation_group import TranslationGroup
 from lib.multi_display import SmartWindow
 from lib.translation_service import TranslationService
 from ui.frozen_table_widget import FrozenTableWidget
@@ -151,20 +152,6 @@ class BaseTranslationWindow(SmartWindow):
             if default_text:
                 self.copy_text_to_clipboard(default_text)
 
-    @staticmethod
-    def _prompt_context_for_key(key: Any, source_text: str) -> Optional[str]:
-        if isinstance(key, TranslationKey):
-            key_str = key.msgid
-        elif isinstance(key, tuple):
-            key_str = key[1]
-        elif isinstance(key, str):
-            key_str = key
-        else:
-            key_str = str(key)
-        if key_str != source_text:
-            return f"Translation key: {key_str}"
-        return None
-
     def translate_selected_item(self, item: QTableWidgetItem, use_llm: bool = False) -> None:
         """Translate one non-key cell using Argos or LLM (same pipeline as Outstanding Items)."""
         row = item.row()
@@ -193,7 +180,7 @@ class BaseTranslationWindow(SmartWindow):
         source_text, source_locale = group.get_source_text(self.default_locale)
         if not source_text:
             return
-        context = self._prompt_context_for_key(key, source_text)
+        context = build_prompt_context(group, source_text)
         for attempt in range(2):
             try:
                 translated = self.translation_service.translate(

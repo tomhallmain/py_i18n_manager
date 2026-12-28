@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QApplication
 import random
 import string
 
+from i18n.prompt_context import build_prompt_context
 from ui.app_style import AppStyle
 from utils.globals import config_manager
 from utils.globals import LLMTranslationMode
@@ -549,6 +550,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         # translation_orchestrator.py).
         row_entries = []  # (key, source_text, [(col, locale), ...])
         source_locales = {}  # key -> source locale, only where it is not the project's default
+        contexts = {}  # key -> prompt context
         for row in range(self.table.rowCount()):
             key = self._get_key_from_row(row)
 
@@ -580,6 +582,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             # the first place for a row that needs nothing.
             if missing_cols:
                 row_entries.append((key, source_text, missing_cols))
+                contexts[key] = build_prompt_context(self.translations[key], source_text)
 
         total_missing = sum(len(cols) for _, _, cols in row_entries)
         if total_missing == 0:
@@ -685,6 +688,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             row_for_key=self._key_to_row.get,
             is_stale=is_stale,
             source_locales=source_locales,
+            contexts=contexts,
         )
 
     def _on_translation_progress(self, completed, total, current_item):
