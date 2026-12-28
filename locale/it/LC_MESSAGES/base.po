@@ -2,9 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"POT-Creation-Date: 2026-12-16 10:55-0500\n"
-"PO-Revision-Date: 2026-12-16 10:55-0500\n"
-"Last-Translator: Thomas Hall <tomhall.main@gmail.com>\n"
+"POT-Creation-Date: 2026-12-28 18:32-0500\n"
+"PO-Revision-Date: 2026-12-28 18:32-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: it Team <<EMAIL>>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -14,7 +14,7 @@ msgstr ""
 
 #: app.py:56 app.py:244
 msgid "i18n Translation Manager"
-msgstr "i18n Responsabile di traduzione"
+msgstr "i18n Gestore delle traduzioni"
 
 #: app.py:102
 msgid "Current Project:"
@@ -26,7 +26,7 @@ msgstr "Nessun progetto selezionato"
 
 #: app.py:125
 msgid "Latest file change:"
-msgstr "Ultime modifiche al file:"
+msgstr "Ultima modifica dei file:"
 
 #: app.py:132
 msgid "Last sync:"
@@ -34,15 +34,15 @@ msgstr "Ultima sincronizzazione:"
 
 #: app.py:142 ui/recent_projects_dialog.py:80
 msgid "Select Project"
-msgstr "Selezionare il progetto"
+msgstr "Seleziona progetto"
 
 #: app.py:146
 msgid "Modify Project Settings"
-msgstr "Modificare le impostazioni del progetto"
+msgstr "Modifica impostazioni del progetto"
 
 #: app.py:180
 msgid "Check Status"
-msgstr "Verifica dello Stato"
+msgstr "Verifica stato"
 
 #: app.py:181
 msgid "Write Default Locale"
@@ -54,30 +54,30 @@ msgstr "Mostra tutte le traduzioni"
 
 #: app.py:183
 msgid "Show Outstanding Items"
-msgstr "Mostra articoli in sospeso"
+msgstr "Mostra elementi in sospeso"
 
 #: app.py:184 ui/translation_windows/translation_quality_review_window.py:166
 msgid "Translation Quality Review"
-msgstr "Rassegna di Qualità della Traduzione"
+msgstr "Revisione della qualità della traduzione"
 
 #: app.py:185 ui/quality_review_exclusions_dialog.py:38
 #: ui/setup_translation_project_window.py:151
 #: ui/translation_windows/all_translations_window.py:118
 #: ui/translation_windows/outstanding_items/window.py:240
 msgid "Heuristic Exclusions"
-msgstr "Esclusioni Euristiche"
+msgstr "Esclusioni euristiche"
 
 #: app.py:186
 msgid "Find Untranslated"
-msgstr "Trova Non Tradotto"
+msgstr "Trova testi non tradotti"
 
 #: app.py:206 ui/bulk_pot_analysis_window.py:74
 msgid "Bulk Project Status"
-msgstr "Stato del progetto in blocco"
+msgstr "Stato di più progetti"
 
 #: app.py:207
 msgid "Cross-Project Analysis"
-msgstr "Analisi interprogetti"
+msgstr "Analisi tra progetti"
 
 #: app.py:208
 msgid "Sync Base Translations"
@@ -85,7 +85,7 @@ msgstr "Sincronizza le traduzioni di base"
 
 #: app.py:209
 msgid "Update Translation Files"
-msgstr "Aggiornamento dei file"
+msgstr "Aggiorna i file"
 
 #: app.py:210
 msgid "Compile Translations"
@@ -125,7 +125,7 @@ msgstr ""
 
 #: app.py:409
 msgid "Loading translation project..."
-msgstr "Caricando progetto di traduzione..."
+msgstr "Caricamento del progetto di traduzione..."
 
 #: app.py:410
 msgid "Updating translation files..."
@@ -141,7 +141,7 @@ msgstr "Sincronizzazione dei file di traduzione base..."
 
 #: app.py:413
 msgid "Running quality review..."
-msgstr "Esecuzione della verifica della qualità..."
+msgstr "Revisione della qualità in corso..."
 
 #: app.py:415
 msgid "Running translation task..."
@@ -197,7 +197,7 @@ msgstr "Errore"
 #: app.py:440 app.py:618 app.py:854 app.py:884 app.py:944
 #: tests/test_main_window_messages.py:158
 msgid "Please select a project first"
-msgstr "Si prega di selezionare un progetto prima"
+msgstr "Seleziona prima un progetto"
 
 #: app.py:482
 msgid "Translation task completed with errors: {0}"
@@ -238,9 +238,7 @@ msgstr "Nessun dato di traduzione disponibile"
 
 #: app.py:742 app.py:757
 msgid "Please check status first to load translation data"
-msgstr ""
-"Si prega di verificare lo stato in primo luogo per caricare i dati di "
-"traduzione"
+msgstr "Verifica prima lo stato per caricare i dati di traduzione"
 
 #: app.py:765 ui/translation_windows/all_translations_window.py:32
 msgid "All Translations"
@@ -258,19 +256,27 @@ msgstr "Build obsoleto"
 
 #: app.py:799 tests/test_main_window_source_drift.py:48
 msgid "This build differs from its source checkout. Details are in the log."
-msgstr "Questa build differisce dalla copia di lavoro dei sorgenti. I dettagli sono nel registro."
+msgstr ""
+"Questa build differisce dalla copia di lavoro dei sorgenti. I dettagli sono "
+"nel registro."
 
 #: app.py:822 tests/test_main_window_messages.py:210
 msgid "Writing translation file for default locale ({0})..."
-msgstr "Scrittura del file di traduzione per l'impostazione locale predefinita ({0})..."
+msgstr ""
+"Scrittura del file di traduzione per l'impostazione locale predefinita "
+"({0})..."
 
 #: app.py:826 tests/test_main_window_messages.py:212
 msgid "Default locale translation file written successfully!"
-msgstr "File di traduzione dell'impostazione locale predefinita scritto correttamente!"
+msgstr ""
+"File di traduzione dell'impostazione locale predefinita scritto "
+"correttamente!"
 
 #: app.py:831 tests/test_main_window_messages.py:225
 msgid "Failed to write translation file for default locale ({0})"
-msgstr "Impossibile scrivere il file di traduzione per l'impostazione locale predefinita ({0})"
+msgstr ""
+"Impossibile scrivere il file di traduzione per l'impostazione locale "
+"predefinita ({0})"
 
 #: app.py:839 tests/test_main_window_messages.py:197
 msgid "Default locale ({0}) not found in project"
@@ -278,7 +284,9 @@ msgstr "Impostazione locale predefinita ({0}) non trovata nel progetto"
 
 #: app.py:842 app.py:848 tests/test_main_window_messages.py:239
 msgid "Failed to write default locale translation file: {0}"
-msgstr "Impossibile scrivere il file di traduzione dell'impostazione locale predefinita: {0}"
+msgstr ""
+"Impossibile scrivere il file di traduzione dell'impostazione locale "
+"predefinita: {0}"
 
 #: app.py:858
 msgid "Updating base translation files..."
@@ -325,15 +333,15 @@ msgid ""
 "You need at least 2 projects in your recent projects list to perform cross-"
 "project analysis."
 msgstr ""
-"Per eseguire l'analisi trasversale dei progetti sono necessari almeno 2 "
-"progetti nell'elenco dei progetti recenti."
+"Per eseguire l'analisi tra progetti sono necessari almeno 2 progetti "
+"nell'elenco dei progetti recenti."
 
 #: app.py:969
 msgid ""
 "You need at least 1 project in your recent projects list to perform bulk POT"
 " analysis."
 msgstr ""
-"Per eseguire un'analisi POT collettiva è necessario avere almeno 1 progetto "
+"Per eseguire un'analisi POT in blocco è necessario avere almeno 1 progetto "
 "nell'elenco dei progetti recenti."
 
 #: app.py:987
@@ -363,6 +371,18 @@ msgstr "Impossibile aprire il registro degli errori: {0}"
 msgid "Application started at {0}"
 msgstr "Applicazione avviata alle {0}"
 
+#: app.py:488
+msgid "Could not check translation files for plural forms: {0}"
+msgstr "Impossibile verificare i file di traduzioni per le forme plurali: {0}"
+
+#: app.py:493
+msgid ""
+"Nothing was written. Your changes are kept in memory until the project is "
+"reloaded."
+msgstr ""
+"Non è stato scritto nulla. Le modifiche restano in memoria finché il "
+"progetto non viene ricaricato."
+
 #: docs/llm/client.py:217 lib/llm/client.py:217
 msgid "LLM failure count increased to {0} for \"{1}\""
 msgstr "Contatore errori LLM aumentato a {0} per \"{1}\""
@@ -391,7 +411,9 @@ msgstr "L'LLM configurato non accetta audio"
 msgid ""
 "The LLM server at {0} failed {1} times in a row; requests resume after a "
 "pause"
-msgstr "Il server LLM su {0} ha dato errore {1} volte di seguito; le richieste riprendono dopo una pausa"
+msgstr ""
+"Il server LLM su {0} ha dato errore {1} volte di seguito; le richieste "
+"riprendono dopo una pausa"
 
 #: docs/llm/client.py:345 lib/llm/client.py:347
 msgid "The {0} server at {1} does not know the model \"{2}\": {3}"
@@ -407,7 +429,8 @@ msgstr "L'LLM non ha terminato entro {0} secondi"
 
 #: docs/llm/client.py:473 lib/llm/client.py:475
 msgid "Could not write the LLM prompt/response history: {0}"
-msgstr "Impossibile scrivere la cronologia di istruzioni/risposte dell'LLM: {0}"
+msgstr ""
+"Impossibile scrivere la cronologia di istruzioni/risposte dell'LLM: {0}"
 
 #: docs/llm/json_extract.py:63 lib/llm/json_extract.py:63
 msgid "The LLM response contains no JSON object"
@@ -555,11 +578,11 @@ msgstr "Impossibile caricare le traduzioni per il progetto {0}: {1}"
 
 #: i18n/bulk_pot_analyzer.py:199 i18n/cross_project_analyzer.py:161
 msgid "Error creating manager for project {0}: {1}"
-msgstr "Errore nella creazione del manager per il progetto {0}: {1}"
+msgstr "Errore nella creazione del gestore per il progetto {0}: {1}"
 
 #: i18n/bulk_pot_analyzer.py:232
 msgid "Git status failed for {0}: {1}"
-msgstr "Stato Git non riuscito per {0}: {1}"
+msgstr "Lettura dello stato Git non riuscita per {0}: {1}"
 
 #: i18n/bulk_pot_analyzer.py:245
 msgid "Git status timeout for {0}"
@@ -575,7 +598,7 @@ msgstr "Analisi del progetto: {0} ({1})"
 
 #: i18n/bulk_pot_analyzer.py:284
 msgid "Failed to create project manager"
-msgstr "Impossibile creare il responsabile del progetto"
+msgstr "Impossibile creare il gestore del progetto"
 
 #: i18n/bulk_pot_analyzer.py:298
 msgid "Failed to reload translations: {0}"
@@ -583,7 +606,9 @@ msgstr "Impossibile ricaricare le traduzioni: {0}"
 
 #: i18n/bulk_pot_analyzer.py:327
 msgid "Analysis complete for {0}: {1} missing translations across {2} locales"
-msgstr "Analisi completata per {0}: {1} traduzioni mancanti in {2} impostazioni locali"
+msgstr ""
+"Analisi completata per {0}: {1} traduzioni mancanti in {2} impostazioni "
+"locali"
 
 #: i18n/bulk_pot_analyzer.py:336
 msgid "Error analyzing project {0}: {1}"
@@ -591,7 +616,7 @@ msgstr "Errore durante l'analisi del progetto {0}: {1}"
 
 #: i18n/bulk_pot_analyzer.py:350
 msgid "Starting bulk analysis of all projects"
-msgstr "Avvio dell'analisi di massa di tutti i progetti"
+msgstr "Avvio dell'analisi in blocco di tutti i progetti"
 
 #: i18n/bulk_pot_analyzer.py:354
 msgid "No projects available for analysis"
@@ -601,8 +626,8 @@ msgstr "Nessun progetto disponibile per l'analisi"
 msgid ""
 "Bulk analysis complete: {0} projects analyzed, {1} projects skipped (cached)"
 msgstr ""
-"Analisi di massa completata: {0} progetti analizzati, {1} progetti ignorati "
-"(in cache)"
+"Analisi in blocco completata: {0} progetti analizzati, {1} progetti ignorati"
+" (in cache)"
 
 #: i18n/bulk_pot_analyzer.py:404
 msgid "Error clearing cache for project {0}: {1}"
@@ -614,12 +639,12 @@ msgstr "Analisi delle corrispondenze di traduzione da {0} a {1}"
 
 #: i18n/cross_project_analyzer.py:204
 msgid "Could not create managers - source: {0}, target: {1}"
-msgstr "Impossibile creare i manager - origine: {0}, destinazione: {1}"
+msgstr "Impossibile creare i gestori - origine: {0}, destinazione: {1}"
 
 #: i18n/cross_project_analyzer.py:298
 msgid "Found {0} total matches, {1} missing translations out of {2} analyzed"
 msgstr ""
-"Trovati {0} corrispondenze totali, {1} traduzioni mancanti su {2} analizzate"
+"Trovate {0} corrispondenze totali, {1} traduzioni mancanti su {2} analizzate"
 
 #: i18n/cross_project_analyzer.py:423
 msgid "No matches to apply"
@@ -643,7 +668,8 @@ msgstr "Applicherebbe la traduzione: {0}"
 
 #: i18n/cross_project_analyzer.py:464
 msgid "Could not find target key {0} in target project {1}"
-msgstr "Chiave di destinazione {0} non trovata nel progetto di destinazione {1}"
+msgstr ""
+"Chiave di destinazione {0} non trovata nel progetto di destinazione {1}"
 
 #: i18n/cross_project_analyzer.py:478
 msgid "Failed to write PO files after applying translations: {0}"
@@ -664,7 +690,7 @@ msgstr "Tipo di progetto salvato non valido: {0}"
 
 #: i18n/i18n_manager.py:165
 msgid "Project type changed from {0} to {1}, recreating manager"
-msgstr "Tipo di progetto cambiato da {0} a {1}, ricreazione del manager"
+msgstr "Tipo di progetto cambiato da {0} a {1}, ricreazione del gestore"
 
 #: i18n/llm_catalog_review.py:59
 msgid "Could not create LLM review log directory: {0}"
@@ -695,7 +721,15 @@ msgid ""
 "PRIOR_STATE if still relevant, (2) adds important new points from "
 "NEW_FINDINGS, (3) drops noise. Stay within the facts given; do not invent "
 "entries. Use the same language as specified in the user message."
-msgstr "Consolida le note di revisione della localizzazione. Ricevi PRIOR_STATE (note provenienti da lotti precedenti) e NEW_FINDINGS (osservazioni solo per il lotto corrente). Produci UPDATED_STATE: un elenco puntato conciso (max ~800 parole) che (1) mantiene problemi ricorrenti, lacune terminologiche e schemi delle impostazioni locali da PRIOR_STATE se ancora rilevanti, (2) aggiunge punti importanti da NEW_FINDINGS, (3) elimina il rumore. Resta nei fatti forniti; non inventare voci. Usa la stessa lingua specificata nel messaggio utente."
+msgstr ""
+"Consolida le note di revisione della localizzazione. Ricevi PRIOR_STATE "
+"(note provenienti da lotti precedenti) e NEW_FINDINGS (osservazioni solo per"
+" il lotto corrente). Produci UPDATED_STATE: un elenco puntato conciso (max "
+"~800 parole) che (1) mantiene problemi ricorrenti, lacune terminologiche e "
+"schemi delle impostazioni locali da PRIOR_STATE se ancora rilevanti, (2) "
+"aggiunge punti importanti da NEW_FINDINGS, (3) elimina il rumore. Resta nei "
+"fatti forniti; non inventare voci. Usa la stessa lingua specificata nel "
+"messaggio utente."
 
 #: i18n/llm_catalog_review.py:182
 msgid "Response language for UPDATED_STATE: {0}"
@@ -718,7 +752,10 @@ msgid ""
 "Output ONLY the bullet list for UPDATED_STATE, with a short "
 "\"CarryForward:\" line at the end listing source-text/locale pairs to watch "
 "in later batches (or \"none\")."
-msgstr "Produci SOLO l'elenco puntato per UPDATED_STATE, con una breve riga \"CarryForward:\" alla fine che elenca le coppie testo sorgente/impostazione locale da monitorare nei lotti successivi (o \"none\")."
+msgstr ""
+"Produci SOLO l'elenco puntato per UPDATED_STATE, con una breve riga "
+"\"CarryForward:\" alla fine che elenca le coppie testo sorgente/impostazione"
+" locale da monitorare nei lotti successivi (o \"none\")."
 
 #: i18n/llm_catalog_review.py:199
 msgid "Rolling merge returned empty; using local merge fallback."
@@ -728,7 +765,7 @@ msgstr ""
 
 #: i18n/llm_catalog_review.py:204
 msgid "Rolling merge LLM failed: {0}"
-msgstr "Errore nella fusione continua del LLM: {0}"
+msgstr "Unione progressiva da parte dell'LLM non riuscita: {0}"
 
 #: i18n/llm_catalog_review.py:206
 msgid "Rolling merge failed ({0}); using local merge fallback."
@@ -743,7 +780,7 @@ msgstr ""
 
 #: i18n/llm_catalog_review.py:226
 msgid "(No prior notes — this is the first batch.)"
-msgstr "(Nessuna nota precedente — questa è la prima serie.)"
+msgstr "(Nessuna nota precedente — questa è il primo lotto.)"
 
 #: i18n/llm_catalog_review.py:228
 msgid "New data for this batch only:"
@@ -756,7 +793,13 @@ msgid ""
 "default locale, broken placeholders, or obvious untranslated fragments when "
 "the locale suggests translation. (4) Note cross-batch themes only if they "
 "match ROLLING_NOTES or clearly repeat here."
-msgstr "Regole: (1) Commenta solo le voci di questo lotto. (2) Fai riferimento al testo sorgente (o a un breve estratto) e all'impostazione locale. (3) Segnala probabili copie dell'impostazione locale predefinita, segnaposto rotti o frammenti palesemente non tradotti quando l'impostazione locale richiede una traduzione. (4) Annota temi comuni a più lotti solo se corrispondono a ROLLING_NOTES o si ripetono chiaramente qui."
+msgstr ""
+"Regole: (1) Commenta solo le voci di questo lotto. (2) Fai riferimento al "
+"testo sorgente (o a un breve estratto) e all'impostazione locale. (3) "
+"Segnala probabili copie dell'impostazione locale predefinita, segnaposto "
+"rotti o frammenti palesemente non tradotti quando l'impostazione locale "
+"richiede una traduzione. (4) Annota temi comuni a più lotti solo se "
+"corrispondono a ROLLING_NOTES o si ripetono chiaramente qui."
 
 #: i18n/llm_catalog_review.py:249
 msgid "Write the final localization review report in {0}."
@@ -771,11 +814,15 @@ msgid ""
 "Produce: (1) Executive summary, (2) Top issues by severity, (3) Locale-"
 "specific gaps if any, (4) Suggested next checks. Be concise; do not invent "
 "entries not implied by the notes."
-msgstr "Produci: (1) Sintesi, (2) Problemi principali per gravità, (3) Lacune specifiche di singole impostazioni locali, se presenti, (4) Controlli successivi suggeriti. Sii conciso; non inventare voci non implicite nelle note."
+msgstr ""
+"Produci: (1) Sintesi, (2) Problemi principali per gravità, (3) Lacune "
+"specifiche di singole impostazioni locali, se presenti, (4) Controlli "
+"successivi suggeriti. Sii conciso; non inventare voci non implicite nelle "
+"note."
 
 #: i18n/llm_catalog_review.py:288
 msgid "No catalog data to send (empty project or batches)."
-msgstr "Nessun dato da inviare (progetto o lotti vuoti)."
+msgstr "Nessun dato del catalogo da inviare (progetto o lotti vuoti)."
 
 #: i18n/llm_catalog_review.py:297
 msgid "Saving LLM responses to {0}"
@@ -790,13 +837,24 @@ msgid ""
 "there is no separate key/id column. A header line may show default_locale=. "
 "You are given ROLLING_NOTES from earlier batches to track trends—do not "
 "contradict them without evidence in the current batch."
-msgstr "Sei un esperto revisore di localizzazione software. I dati di traduzione sono raggruppati in blocchi separati da una riga vuota: ogni riga in un blocco, inclusa la prima, è LOCALE, TEXT (separati da tabulazione); l'impostazione locale della prima riga è quella predefinita (sorgente), che identifica anche la voce — non c'è una colonna chiave/id separata. Una riga di intestazione può mostrare default_locale=. Ti vengono forniti ROLLING_NOTES da lotti precedenti per seguire le tendenze — non contraddirli senza prove nel lotto corrente."
+msgstr ""
+"Sei un esperto revisore di localizzazione software. I dati di traduzione "
+"sono raggruppati in blocchi separati da una riga vuota: ogni riga in un "
+"blocco, inclusa la prima, è LOCALE, TEXT (separati da tabulazione); "
+"l'impostazione locale della prima riga è quella predefinita (sorgente), che "
+"identifica anche la voce — non c'è una colonna chiave/id separata. Una riga "
+"di intestazione può mostrare default_locale=. Ti vengono forniti "
+"ROLLING_NOTES da lotti precedenti per seguire le tendenze — non contraddirli"
+" senza prove nel lotto corrente."
 
 #: i18n/llm_catalog_review.py:309
 msgid ""
 "You write clear localization audit reports for developers. Only use "
 "information in ACCUMULATED_NOTES; do not fabricate entries."
-msgstr "Scrivi resoconti di verifica della localizzazione chiari per gli sviluppatori. Usa solo le informazioni in ACCUMULATED_NOTES; non inventare voci."
+msgstr ""
+"Scrivi resoconti di verifica della localizzazione chiari per gli "
+"sviluppatori. Usa solo le informazioni in ACCUMULATED_NOTES; non inventare "
+"voci."
 
 #: i18n/llm_catalog_review.py:325
 msgid "Cancelled."
@@ -820,15 +878,15 @@ msgstr "Lotto {0} / {1}: unione del riepilogo progressivo…"
 
 #: i18n/llm_catalog_review.py:370
 msgid "Cancelled before final summary."
-msgstr "Annullato prima del riassunto finale."
+msgstr "Annullato prima del riepilogo finale."
 
 #: i18n/llm_catalog_review.py:375
 msgid "Generating final summary…"
-msgstr "Generazione della sommarizzazione finale…"
+msgstr "Generazione del riepilogo finale…"
 
 #: i18n/llm_catalog_review.py:383
 msgid "Final summary LLM failed: {0}"
-msgstr "Riepilogo finale LLM fallito: {0}"
+msgstr "Riepilogo finale LLM non riuscito: {0}"
 
 #: i18n/llm_catalog_review.py:385
 msgid ""
@@ -882,7 +940,7 @@ msgstr "Parentesi angolari (「 」)"
 
 #: i18n/translation_group.py:138
 msgid "Error unescaping string: {0}"
-msgstr "Errore nella de‑escape della stringa: {0}"
+msgstr "Errore durante la rimozione dell'escape dalla stringa: {0}"
 
 #: i18n/java/java_i18n_manager.py:55
 msgid "Using Java locale directory: {0}"
@@ -890,7 +948,9 @@ msgstr "Uso della directory delle impostazioni locali Java: {0}"
 
 #: i18n/java/java_i18n_manager.py:57
 msgid "No Java locale directory found. Defaulting to src/main/resources"
-msgstr "Nessuna directory delle impostazioni locali Java trovata. Uso predefinito di src/main/resources"
+msgstr ""
+"Nessuna directory delle impostazioni locali Java trovata. Uso predefinito di"
+" src/main/resources"
 
 #: i18n/java/java_i18n_manager.py:456
 msgid "Failed to generate Java base properties file"
@@ -910,7 +970,8 @@ msgstr "Impossibile scrivere le traduzioni Java per {0}: {1}"
 
 #: i18n/java/java_i18n_manager.py:521
 msgid "Failed to write properties files for locales: {0}"
-msgstr "Impossibile scrivere i file .properties per le impostazioni locali: {0}"
+msgstr ""
+"Impossibile scrivere i file .properties per le impostazioni locali: {0}"
 
 #: i18n/java/java_i18n_manager.py:563
 #: i18n/javascript/javascript_i18n_manager.py:500
@@ -923,7 +984,9 @@ msgstr "Uso della directory delle impostazioni locali JavaScript: {0}"
 
 #: i18n/javascript/javascript_i18n_manager.py:57
 msgid "No JS locale directory found. Defaulting to src/locales"
-msgstr "Nessuna directory delle impostazioni locali JS trovata. Uso predefinito di src/locales"
+msgstr ""
+"Nessuna directory delle impostazioni locali JS trovata. Uso predefinito di "
+"src/locales"
 
 #: i18n/javascript/javascript_i18n_manager.py:227
 msgid ""
@@ -934,7 +997,8 @@ msgstr ""
 
 #: i18n/javascript/javascript_i18n_manager.py:378
 msgid "Failed to generate JavaScript base locale file"
-msgstr "Impossibile generare il file JavaScript dell'impostazione locale di base"
+msgstr ""
+"Impossibile generare il file JavaScript dell'impostazione locale di base"
 
 #: i18n/javascript/javascript_i18n_manager.py:386
 msgid "Error in JavaScript manager: {0}"
@@ -951,6 +1015,18 @@ msgstr "Impossibile scrivere le traduzioni JS per {0}: {1}"
 #: i18n/javascript/javascript_i18n_manager.py:452
 msgid "Failed to write JS locale files for locales: {0}"
 msgstr "Impossibile scrivere i file JS per le impostazioni locali: {0}"
+
+#: i18n/plural_forms.py:17
+msgid "{0}: {1} plural entries"
+msgstr "{0}: {1} voci al plurale"
+
+#: i18n/plural_forms.py:31
+msgid ""
+"Nothing was written, because these files contain plural forms that would be lost:\n"
+"{0}"
+msgstr ""
+"Non è stato scritto nulla, perché questi file contengono forme plurali che andrebbero perse:\n"
+"{0}"
 
 #: i18n/python/python_i18n_manager.py:96
 msgid ""
@@ -969,7 +1045,9 @@ msgstr "Utilizzo della struttura di directory 'locales'"
 
 #: i18n/python/python_i18n_manager.py:110
 msgid "No locale directory found. Defaulting to 'locale' directory structure"
-msgstr "Nessuna directory delle impostazioni locali trovata. Uso predefinito della struttura di directory 'locale'"
+msgstr ""
+"Nessuna directory delle impostazioni locali trovata. Uso predefinito della "
+"struttura di directory 'locale'"
 
 #: i18n/python/python_i18n_manager.py:143
 msgid "Failed to create MO files for locales: {0}"
@@ -983,7 +1061,8 @@ msgstr "File MO creato per l'impostazione locale {0}"
 #: i18n/python/python_i18n_manager.py:171
 #: i18n/python/python_i18n_manager.py:175
 msgid "Error while creating mo file for locale {0}: {1}"
-msgstr "Errore durante la creazione del file .mo per l'impostazione locale {0}: {1}"
+msgstr ""
+"Errore durante la creazione del file .mo per l'impostazione locale {0}: {1}"
 
 #: i18n/python/python_i18n_manager.py:236
 msgid "Failed to generate POT file"
@@ -1001,7 +1080,7 @@ msgstr "File PO non valido trovato nella directory: {0}"
 #: i18n/python/python_i18n_manager.py:404 i18n/ruby/ruby_i18n_manager.py:789
 #: i18n/ruby/ruby_i18n_manager.py:794
 msgid "Writing new file {0} to {1}"
-msgstr "Scrivendo nuovo file {0} in {1}"
+msgstr "Scrittura del nuovo file {0} in {1}"
 
 #: i18n/python/python_i18n_manager.py:425
 msgid "Failed to write PO files for locales: {0}"
@@ -1029,7 +1108,8 @@ msgstr "File PO non trovato per l'impostazione locale {0}: {1}"
 
 #: i18n/python/python_i18n_manager.py:582
 msgid "Error writing PO file for locale {0}: {1}"
-msgstr "Errore durante la scrittura del file PO per l'impostazione locale {0}: {1}"
+msgstr ""
+"Errore durante la scrittura del file PO per l'impostazione locale {0}: {1}"
 
 #: i18n/python/python_i18n_manager.py:602
 #: i18n/python/python_i18n_manager.py:814 i18n/ruby/ruby_i18n_manager.py:1761
@@ -1094,11 +1174,15 @@ msgstr "Impossibile trovare l'installazione di {0}"
 
 #: i18n/ruby/file_structure_manager.py:399
 msgid "Locale {0} is missing {1} files present in default locale:"
-msgstr "All'impostazione locale {0} mancano {1} file presenti nell'impostazione locale predefinita:"
+msgstr ""
+"All'impostazione locale {0} mancano {1} file presenti nell'impostazione "
+"locale predefinita:"
 
 #: i18n/ruby/file_structure_manager.py:411
 msgid "Locale {0} has {1} extra files not in default locale:"
-msgstr "L'impostazione locale {0} ha {1} file aggiuntivi non presenti nell'impostazione locale predefinita:"
+msgstr ""
+"L'impostazione locale {0} ha {1} file aggiuntivi non presenti "
+"nell'impostazione locale predefinita:"
 
 #: i18n/ruby/i18n_tasks_sync.py:158 i18n/ruby/i18n_tasks_sync.py:547
 #: i18n/ruby/ruby_i18n_manager.py:1430
@@ -1108,15 +1192,14 @@ msgid ""
 "(prepended for this command only), or set I18N_MANAGER_BUNDLE to the bundle "
 "executable path."
 msgstr ""
-"Impossibile trovare 'bundle'. Installare Ruby/Bundler, assicurarsi che la "
-"sua directory bin sia nel PATH per questo processo, impostare "
+"Impossibile trovare 'bundle'. Installa Ruby/Bundler, assicurati che la sua "
+"directory bin sia nel PATH per questo processo, imposta "
 "I18N_MANAGER_PATH_EXTRA su quella directory bin (prefissata solo per questo "
-"comando), o impostare I18N_MANAGER_BUNDLE sul percorso dell'eseguibile "
-"bundle."
+"comando), o imposta I18N_MANAGER_BUNDLE sul percorso dell'eseguibile bundle."
 
 #: i18n/ruby/i18n_tasks_sync.py:180
 msgid "i18n-tasks missing timed out after 10 minutes."
-msgstr "i18n-tasks missing scaduti dopo 10 minuti."
+msgstr "i18n-tasks missing ha superato il tempo massimo dopo 10 minuti."
 
 #: i18n/ruby/i18n_tasks_sync.py:184 i18n/ruby/i18n_tasks_sync.py:573
 #: i18n/ruby/ruby_i18n_manager.py:1457
@@ -1129,7 +1212,7 @@ msgstr "i18n-tasks missing non riuscito (exit {0})."
 
 #: i18n/ruby/i18n_tasks_sync.py:569
 msgid "i18n-tasks unused timed out after 10 minutes."
-msgstr "i18n-tasks unused è scaduto dopo 10 minuti."
+msgstr "i18n-tasks unused ha superato il tempo massimo dopo 10 minuti."
 
 #: i18n/ruby/i18n_tasks_sync.py:609
 msgid "i18n-tasks unused failed (exit {0})."
@@ -1153,16 +1236,15 @@ msgstr ""
 
 #: i18n/ruby/i18n_tasks_sync.py:644 i18n/ruby/i18n_tasks_sync.py:745
 msgid "Failed to load i18n-tasks config: {0}"
-msgstr "Impossibile caricare la configurazione i18n‑tasks: {0}"
+msgstr "Impossibile caricare la configurazione i18n-tasks: {0}"
 
 #: i18n/ruby/i18n_tasks_sync.py:659
 msgid "Skipped removing {0} key(s) (dynamic prefix heuristic)."
-msgstr "Rimozione di {0} chiave(e) saltata (euristica prefisso dinamico)."
+msgstr "Rimozione di {0} chiave/i saltata (euristica del prefisso dinamico)."
 
 #: i18n/ruby/i18n_tasks_sync.py:670 i18n/ruby/i18n_tasks_sync.py:776
 msgid "No data.write rule matched key {0!r}; skipping."
-msgstr ""
-"Nessun dato. La regola di scrittura non ha trovato la chiave {0!r}; salto."
+msgstr "Nessuna regola data.write corrisponde alla chiave {0!r}; ignorata."
 
 #: i18n/ruby/i18n_tasks_sync.py:689
 msgid "Failed removing keys from {0} ({1}): {2}"
@@ -1198,18 +1280,19 @@ msgstr "Unione chiavi in {0} non riuscita: {1}"
 
 #: i18n/ruby/i18n_tasks_sync.py:795
 msgid "Added {0} key(s), skipped {1} already present, {2} unrouted."
-msgstr ""
-"Aggiunta(e) {0} chiave(e), saltata(e) {1} già presenti, {2} non instradate."
+msgstr "Aggiunte {0} chiavi, saltate {1} già presenti, {2} non instradate."
 
 #: i18n/ruby/ruby_i18n_manager.py:132
 msgid "Using 'config/locales' directory structure (Rails i18n)"
-msgstr "Utilizzo della struttura di cartelle 'config/locales' (Rails i18n)"
+msgstr "Utilizzo della struttura di directory 'config/locales' (Rails i18n)"
 
 #: i18n/ruby/ruby_i18n_manager.py:148
 msgid ""
 "No locale directory found. Defaulting to 'config/locales' directory "
 "structure"
-msgstr "Nessuna directory delle impostazioni locali trovata. Verrà usata la struttura di directory 'config/locales' per impostazione predefinita"
+msgstr ""
+"Nessuna directory delle impostazioni locali trovata. Verrà usata la "
+"struttura di directory 'config/locales' per impostazione predefinita"
 
 #: i18n/ruby/ruby_i18n_manager.py:272
 msgid ""
@@ -1223,7 +1306,9 @@ msgstr "Popolate {0} impostazioni locali dai file YAML: {1}"
 
 #: i18n/ruby/ruby_i18n_manager.py:411
 msgid "No locale directory found, cannot parse YAML files"
-msgstr "Nessuna directory delle impostazioni locali trovata, impossibile analizzare i file YAML"
+msgstr ""
+"Nessuna directory delle impostazioni locali trovata, impossibile analizzare "
+"i file YAML"
 
 #: i18n/ruby/ruby_i18n_manager.py:427
 msgid "Failed to generate base translation structure"
@@ -1261,22 +1346,31 @@ msgstr "Impossibile caricare il contenuto esistente da {0}: {1}"
 msgid ""
 "Ensured file structure parity for locale {0}: created/updated {1} files to "
 "match default locale"
-msgstr "Garantita la stessa struttura di file per l'impostazione locale {0}: creati/aggiornati {1} file per corrispondere all'impostazione locale predefinita"
+msgstr ""
+"Garantita la stessa struttura di file per l'impostazione locale {0}: "
+"creati/aggiornati {1} file per corrispondere all'impostazione locale "
+"predefinita"
 
 #: i18n/ruby/ruby_i18n_manager.py:1230
 msgid ""
 "No translations to write for locale {0} (skipped {1} with no value, {2} not "
 "in base)"
-msgstr "Nessuna traduzione da scrivere per l'impostazione locale {0} ({1} saltate senza valore, {2} non presenti nella base)"
+msgstr ""
+"Nessuna traduzione da scrivere per l'impostazione locale {0} ({1} saltate "
+"senza valore, {2} non presenti nella base)"
 
 #: i18n/ruby/ruby_i18n_manager.py:1249
 msgid "Applied {0} queued key deletions while writing locale {1}"
-msgstr "Applicate {0} eliminazioni di chiavi in coda durante la scrittura dell'impostazione locale {1}"
+msgstr ""
+"Applicate {0} eliminazioni di chiavi in coda durante la scrittura "
+"dell'impostazione locale {1}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1313
 msgid ""
 "Successfully wrote {0} YAML files for locale {1} ({2} empty values written)"
-msgstr "Scritti correttamente {0} file YAML per l'impostazione locale {1} ({2} valori vuoti scritti)"
+msgstr ""
+"Scritti correttamente {0} file YAML per l'impostazione locale {1} ({2} "
+"valori vuoti scritti)"
 
 #: i18n/ruby/ruby_i18n_manager.py:1321
 msgid "Successfully wrote {0} YAML files for locale {1}"
@@ -1284,7 +1378,8 @@ msgstr "Scritti correttamente {0} file YAML per l'impostazione locale {1}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1328
 msgid "Error writing YAML files for locale {0}: {1}"
-msgstr "Errore durante la scrittura dei file YAML per l'impostazione locale {0}: {1}"
+msgstr ""
+"Errore durante la scrittura dei file YAML per l'impostazione locale {0}: {1}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1453
 msgid "i18n-tasks timed out after 10 minutes."
@@ -1296,19 +1391,22 @@ msgstr "Codice di uscita {0}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1492
 msgid "Syncing locale YAML from i18n-tasks (missing + unused, pattern_router)"
-msgstr "Sincronizzazione dei file YAML delle impostazioni locali da i18n-tasks (mancanti + inutilizzati, pattern_router)"
+msgstr ""
+"Sincronizzazione dei file YAML delle impostazioni locali da i18n-tasks "
+"(mancanti + inutilizzati, pattern_router)"
 
 #: i18n/ruby/ruby_i18n_manager.py:1496
 msgid "i18n-tasks missing sync failed: {0}"
-msgstr "i18n-tasks missing sincronizzazione fallita: {0}"
+msgstr "i18n-tasks missing: sincronizzazione non riuscita: {0}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1505
 msgid "i18n-tasks unused sync failed: {0}"
-msgstr "i18n-tasks unused sincronizzazione fallita: {0}"
+msgstr "i18n-tasks unused: sincronizzazione non riuscita: {0}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1518
 msgid "Writing base translation structure for locale {0}"
-msgstr "Scrittura della struttura di traduzione base per l'impostazione locale {0}"
+msgstr ""
+"Scrittura della struttura di traduzione base per l'impostazione locale {0}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1536
 msgid "Created basic application.yml for locale {0}"
@@ -1320,14 +1418,14 @@ msgstr "Errore nella generazione della struttura di traduzione di base: {0}"
 
 #: i18n/ruby/ruby_i18n_manager.py:1729
 msgid "Generating POT file in directory: {0}"
-msgstr "Generazione del file POT nella cartella: {0}"
+msgstr "Generazione del file POT nella directory: {0}"
 
 #: lib/argos_translate.py:50
 msgid ""
 "Argos Translate is not available ({0}: {1}); translations will use the LLM."
 msgstr ""
-"Argos Translate non è disponibile ({0}: {1}); le traduzioni utilizzeranno il"
-" LLM."
+"Argos Translate non è disponibile ({0}: {1}); le traduzioni utilizzeranno "
+"l'LLM."
 
 #: lib/argos_translate.py:76
 msgid "Failed to initialize Argos Translate: {0}"
@@ -1407,17 +1505,21 @@ msgstr "Traduzione LLM per più impostazioni locali non riuscita: {0}"
 
 #: lib/translation_service.py:280
 msgid "Argos Translate is not usable, using LLM"
-msgstr "Argos Translate non è utilizzabile, uso LLM"
+msgstr "Argos Translate non è utilizzabile, viene usato l'LLM"
 
 #: lib/translation_service.py:316
 msgid "Invalid variable in prompt template: {0}. Using default template."
-msgstr "Variabile non valida nel modello di istruzioni: {0}. Viene usato il modello predefinito."
+msgstr ""
+"Variabile non valida nel modello di istruzioni: {0}. Viene usato il modello "
+"predefinito."
 
 #: lib/translation_service.py:360
 msgid ""
 "Invalid variable in multi-locale prompt template: {0}. Using default "
 "template."
-msgstr "Variabile non valida nel modello di istruzioni per più impostazioni locali: {0}. Viene usato il modello predefinito."
+msgstr ""
+"Variabile non valida nel modello di istruzioni per più impostazioni locali: "
+"{0}. Viene usato il modello predefinito."
 
 #: lib/llm/transport.py:164
 msgid "Rate limited by the LLM provider (HTTP 429)."
@@ -1691,11 +1793,11 @@ msgstr "Errore di analisi"
 
 #: ui/cross_project_analysis_window.py:42
 msgid "Analyzing from specific source project..."
-msgstr "Analisi di un progetto sorgente specifico..."
+msgstr "Analisi a partire da un progetto sorgente specifico..."
 
 #: ui/cross_project_analysis_window.py:50
 msgid "Starting cross-project analysis..."
-msgstr "Avvio dell'analisi dei progetti..."
+msgstr "Avvio dell'analisi tra progetti..."
 
 #: ui/cross_project_analysis_window.py:55
 msgid "Analysis complete!"
@@ -1711,7 +1813,7 @@ msgstr "Analisi della traduzione tra progetti"
 
 #: ui/cross_project_analysis_window.py:96
 msgid "Target Project:"
-msgstr "Progetto obiettivo:"
+msgstr "Progetto di destinazione:"
 
 #: ui/cross_project_analysis_window.py:103
 msgid "Locales:"
@@ -1728,11 +1830,11 @@ msgstr "Tutti i progetti"
 
 #: ui/cross_project_analysis_window.py:131
 msgid "Analyze"
-msgstr "Analizzare"
+msgstr "Analizza"
 
 #: ui/cross_project_analysis_window.py:136
 msgid "Apply All Matches"
-msgstr "Applicare tutte le corrispondenze"
+msgstr "Applica tutte le corrispondenze"
 
 #: ui/cross_project_analysis_window.py:137
 msgid ""
@@ -1744,15 +1846,15 @@ msgstr ""
 
 #: ui/cross_project_analysis_window.py:140
 msgid "Apply Selected"
-msgstr "Applicare la selezione"
+msgstr "Applica selezione"
 
 #: ui/cross_project_analysis_window.py:145
 msgid "Apply All"
-msgstr "Applicare tutti"
+msgstr "Applica tutto"
 
 #: ui/cross_project_analysis_window.py:150
 msgid "Apply from Project"
-msgstr "Candidatura dal progetto"
+msgstr "Applica dal progetto"
 
 #: ui/cross_project_analysis_window.py:173
 msgid "Analysis Summary"
@@ -1764,15 +1866,16 @@ msgstr "Corrispondenze di traduzione"
 
 #: ui/cross_project_analysis_window.py:240
 msgid "Error loading locales for project {0}: {1}"
-msgstr "Errore nel caricamento delle impostazioni locali per il progetto {0}: {1}"
+msgstr ""
+"Errore nel caricamento delle impostazioni locali per il progetto {0}: {1}"
 
 #: ui/cross_project_analysis_window.py:256
 msgid "Please select at least one locale to analyze."
-msgstr "Selezionare almeno un'impostazione locale da analizzare."
+msgstr "Seleziona almeno un'impostazione locale da analizzare."
 
 #: ui/cross_project_analysis_window.py:268
 msgid "Please select a target project."
-msgstr "Selezionare un progetto obiettivo."
+msgstr "Seleziona un progetto di destinazione."
 
 #: ui/cross_project_analysis_window.py:328
 msgid "No analysis results available."
@@ -1800,7 +1903,7 @@ msgstr "Da {}:"
 
 #: ui/cross_project_analysis_window.py:350
 msgid "  • {} msgid groups"
-msgstr "  • {} msgid gruppi"
+msgstr "  • {} gruppi di msgid"
 
 #: ui/cross_project_analysis_window.py:351
 msgid "  • {} fillable translations"
@@ -1808,11 +1911,11 @@ msgstr "  • {} traduzioni compilabili"
 
 #: ui/cross_project_analysis_window.py:352
 msgid "  • {} already filled"
-msgstr "  • {} già riempito"
+msgstr "  • {} già compilate"
 
 #: ui/cross_project_analysis_window.py:354
 msgid "  • {} unfillable"
-msgstr "  • {} non riempibile"
+msgstr "  • {} non compilabili"
 
 #: ui/cross_project_analysis_window.py:355
 msgid "  • Match rate: {:.1f}%"
@@ -1820,15 +1923,15 @@ msgstr "  • Tasso di corrispondenza: {:.1f}%"
 
 #: ui/cross_project_analysis_window.py:388
 msgid "filled: {0}"
-msgstr "riempito: {0}"
+msgstr "compilate: {0}"
 
 #: ui/cross_project_analysis_window.py:389
 msgid "fillable: {0}"
-msgstr "riempibile: {0}"
+msgstr "compilabili: {0}"
 
 #: ui/cross_project_analysis_window.py:391
 msgid "unfillable: {0}"
-msgstr "non riempibile: {0}"
+msgstr "non compilabili: {0}"
 
 #: ui/cross_project_analysis_window.py:392
 msgid "total: {0}"
@@ -1868,7 +1971,7 @@ msgstr "... ecc."
 
 #: ui/cross_project_analysis_window.py:414
 msgid "Match {0}: {1}"
-msgstr "Partita {0}: {1}"
+msgstr "Corrispondenza {0}: {1}"
 
 #: ui/cross_project_analysis_window.py:415
 msgid "Source Translation: {0}"
@@ -1876,7 +1979,7 @@ msgstr "Traduzione sorgente: {0}"
 
 #: ui/cross_project_analysis_window.py:459
 msgid "Please select matches to apply."
-msgstr "Si prega di selezionare le corrispondenze per candidarsi."
+msgstr "Seleziona le corrispondenze da applicare."
 
 #: ui/cross_project_analysis_window.py:472
 #: ui/cross_project_analysis_window.py:475
@@ -1895,7 +1998,7 @@ msgstr "Non ci sono traduzioni mancanti da applicare."
 
 #: ui/cross_project_analysis_window.py:489
 msgid "Please select a specific source project from the dropdown."
-msgstr "Selezionare un progetto sorgente specifico dal menu a tendina."
+msgstr "Seleziona un progetto sorgente specifico dal menu a tendina."
 
 #: ui/cross_project_analysis_window.py:496
 msgid "No matches found for the selected project."
@@ -1934,7 +2037,7 @@ msgstr ""
 
 #: ui/cross_project_analysis_window.py:527
 msgid "Confirm Application"
-msgstr "Confermare l'applicazione"
+msgstr "Conferma l'applicazione delle corrispondenze"
 
 #: ui/cross_project_analysis_window.py:546
 msgid "{}: {} translations"
@@ -1958,7 +2061,7 @@ msgstr "Successo"
 
 #: ui/cross_project_analysis_window.py:555
 msgid "No translations were applied (all were already filled)."
-msgstr "Non sono state applicate traduzioni (erano già tutte occupate)."
+msgstr "Non sono state applicate traduzioni (erano già tutte compilate)."
 
 #: ui/cross_project_analysis_window.py:557
 msgid "No missing translations were applied."
@@ -1974,7 +2077,7 @@ msgstr "Impossibile applicare le traduzioni: {}"
 
 #: ui/download_dialog.py:15
 msgid "Downloading Translation Model"
-msgstr "Scarica il modello di traduzione"
+msgstr "Scaricamento del modello di traduzione"
 
 #: ui/download_dialog.py:39
 msgid "Preparing download..."
@@ -1982,7 +2085,7 @@ msgstr "Preparazione dello scaricamento..."
 
 #: ui/download_dialog.py:57
 msgid "Loading"
-msgstr "Caricando"
+msgstr "Caricamento"
 
 #: ui/llm_settings_dialog.py:65
 msgid "LLM Translation Settings"
@@ -1992,7 +2095,9 @@ msgstr "Impostazioni di traduzione LLM"
 msgid ""
 "Configure the prompt templates used when translating with LLM.\n"
 "Use the variables below to customize how translation requests are formatted."
-msgstr "Configura i modelli di istruzioni usati per la traduzione con LLM.\nUsa le variabili seguenti per personalizzare il formato delle richieste di traduzione."
+msgstr ""
+"Configura i modelli di istruzioni usati per la traduzione con LLM.\n"
+"Usa le variabili seguenti per personalizzare il formato delle richieste di traduzione."
 
 #: ui/llm_settings_dialog.py:102
 msgid "Translation Mode & Model"
@@ -2006,7 +2111,14 @@ msgid ""
 "response - local models are often unreliable at this. Translating one locale"
 " at a time is slower but works better with small/local models. Each mode has"
 " its own prompt template, below."
-msgstr "Scegli come «Traduci tutto (LLM)» invia le richieste. Tradurre tutte le impostazioni locali di una chiave in una volta è molto più veloce (molte meno richieste), ma richiede un modello che restituisca JSON strutturato con più impostazioni locali in una risposta; i modelli locali spesso non sono affidabili. Tradurre un'impostazione locale alla volta è più lento ma funziona meglio con modelli piccoli/locali. Ogni modalità ha il proprio modello di istruzioni, sotto."
+msgstr ""
+"Scegli come «Traduci tutto (LLM)» invia le richieste. Tradurre tutte le "
+"impostazioni locali di una chiave in una volta è molto più veloce (molte "
+"meno richieste), ma richiede un modello che restituisca JSON strutturato con"
+" più impostazioni locali in una risposta; i modelli locali spesso non sono "
+"affidabili. Tradurre un'impostazione locale alla volta è più lento ma "
+"funziona meglio con modelli piccoli/locali. Ogni modalità ha il proprio "
+"modello di istruzioni, sotto."
 
 #: ui/llm_settings_dialog.py:117
 msgid "Translate one locale at a time (default)"
@@ -2032,8 +2144,8 @@ msgid ""
 msgstr ""
 "I nomi dei modelli sono quelli elencati dal server LLM; l'impostazione "
 "predefinita è {0}, il modello predefinito di Basalt. Alcuni modelli ospitati"
-" richiedono un abbonamento a pagamento - se si visualizza un errore \"403 "
-"Forbidden\", provare qui un modello diverso."
+" richiedono un abbonamento a pagamento - se visualizzi un errore \"403 "
+"Forbidden\", prova qui un modello diverso."
 
 #: ui/llm_settings_dialog.py:155
 msgid "Available Variables"
@@ -2043,7 +2155,9 @@ msgstr "Variabili disponibili"
 msgid ""
 "<i>Note: To include literal braces in the output, use double braces: {{{{ or"
 " }}}}</i>"
-msgstr "<i>Nota: per includere le parentesi graffe letterali nel risultato, utilizzare le doppie parentesi graffe: {{{{ o }}}}</i>"
+msgstr ""
+"<i>Nota: per includere le parentesi graffe letterali nel risultato, utilizza"
+" le doppie parentesi graffe: {{{{ o }}}}</i>"
 
 #: ui/llm_settings_dialog.py:173
 msgid "Prompt Template"
@@ -2053,15 +2167,157 @@ msgstr "Modello di istruzioni"
 msgid "Enter your prompt template here..."
 msgstr "Inserisci qui il tuo modello di istruzioni..."
 
+#: ui/llm_settings_dialog.py:197
+msgid "Send similar existing translations as examples"
+msgstr "Invia traduzioni esistenti simili come esempi"
+
+#: ui/llm_settings_dialog.py:199
+msgid ""
+"Up to {0} short translations that share words with the text help the model "
+"use the same terms. Mistakes in them can be repeated, so correct those first"
+" or switch this off."
+msgstr ""
+"Fino a {0} traduzioni brevi che condividono parole con il testo aiutano il "
+"modello a utilizzare gli stessi termini. Gli errori che contengono possono "
+"essere ripetuti, quindi correggili prima o disattiva questa opzione."
+
+#: ui/llm_settings_dialog.py:208
+msgid "Check terms and style of existing translations before \"Translate All\""
+msgstr ""
+"Verifica termini e stile delle traduzioni esistenti prima di «Traduci tutto»"
+
+#: ui/llm_settings_dialog.py:211
+msgid ""
+"One additional LLM request per language that already has at least {0} "
+"translations. The terms, form of address and habits it finds are sent along "
+"with the texts to translate."
+msgstr ""
+"Una richiesta LLM aggiuntiva per ogni lingua che ha già almeno {0} "
+"traduzioni. I termini, la forma di cortesia e le abitudini che rileva "
+"vengono inviati insieme ai testi da tradurre."
+
+#: ui/translation_windows/outstanding_items/window.py:331
+msgid "Show Terms and Style Found"
+msgstr "Mostra termini e stile trovati"
+
+#: ui/translation_windows/outstanding_items/window.py:762
+msgid ""
+"Sent along with the texts to translate, as far as it applies to them. "
+"Inconsistencies are only shown here; nothing in the catalog was changed."
+msgstr ""
+"Inviato insieme ai testi da tradurre, nella misura in cui si applica a essi."
+" Le incoerenze sono mostrate solo qui; nel catalogo non è stata effettuata "
+"alcuna modifica."
+
+#: ui/translation_windows/outstanding_items/window.py:760
+msgid "Terms and Style Found"
+msgstr "Termini e stile trovati"
+
+#: ui/translation_windows/outstanding_items/window.py:644
+msgid ""
+"\n"
+"\n"
+"Before that, {0} additional LLM request(s), one per language, will check the terms and style of the existing translations."
+msgstr ""
+"\n"
+"\n"
+"Prima di ciò, {0} richieste LLM aggiuntive, una per lingua, verificheranno i termini e lo stile delle traduzioni esistenti."
+
+#: ui/translation_windows/outstanding_items/window.py:751
+msgid "Checking terms and style of the existing translations: {0}"
+msgstr "Verifica termini e stile delle traduzioni esistenti: {0}"
+
+#: ui/translation_windows/outstanding_items/translation_orchestrator.py:173
+msgid "Checking the existing {0} translations failed, continuing without: {1}"
+msgstr ""
+"Verifica delle traduzioni esistenti in {0} non riuscita, prosecuzione senza "
+"di esse: {1}"
+
+#: i18n/catalog_survey.py:223
+msgid "formal"
+msgstr "formale"
+
+#: i18n/catalog_survey.py:224
+msgid "informal"
+msgstr "informale"
+
+#: i18n/catalog_survey.py:225
+msgid "inconsistent"
+msgstr "incoerente"
+
+#: i18n/catalog_survey.py:226
+msgid "not recognizable"
+msgstr "non riconoscibile"
+
+#: i18n/catalog_survey.py:232
+msgid "Habits (as described by the LLM, not verified):"
+msgstr "Habits (come descritto dall'LLM, non verificato):"
+
+#: i18n/catalog_survey.py:235
+msgid "Terms:"
+msgstr "Termini:"
+
+#: i18n/catalog_survey.py:193
+msgid ""
+"Ignored the LLM's {0} translation of terms not found in the catalog: {1}"
+msgstr ""
+"Ignorata la traduzione {0} dell'LLM dei termini non trovati nel catalogo: "
+"{1}"
+
+#: i18n/catalog_survey.py:230
+msgid "Form of address: {0}"
+msgstr "Forma di cortesia: {0}"
+
+#: i18n/catalog_survey.py:239
+msgid "(inconsistent, also: {0})"
+msgstr "(incoerente, anche: {0})"
+
+#: ui/llm_settings_dialog.py:274
+msgid "Source Code in LLM Requests"
+msgstr "Codice sorgente nelle richieste LLM"
+
+#: ui/llm_settings_dialog.py:277
+msgid ""
+"The code around a message shows the model what placeholders and short texts "
+"mean. At most {0} excerpts of up to {1} lines are sent per message, only "
+"from files inside the project."
+msgstr ""
+"Il codice attorno a un messaggio mostra al modello cosa significano i "
+"segnaposto e i testi brevi. Per ogni messaggio vengono inviati al massimo "
+"{0} estratti di fino a {1} righe, solo da file nel progetto."
+
+#: ui/llm_settings_dialog.py:287
+msgid "Send only to a server on this computer"
+msgstr "Invia solo a un server su questo computer"
+
+#: ui/llm_settings_dialog.py:288
+msgid "Always send, also to other computers"
+msgstr "Invia sempre, anche ad altri computer"
+
+#: ui/llm_settings_dialog.py:289
+msgid "Never send"
+msgstr "Non inviare mai"
+
+#: ui/llm_settings_dialog.py:293
+msgid ""
+"A server on this computer can pass requests on to a hosted model. If the "
+"code must not leave this computer, choose to never send it."
+msgstr ""
+"Un server su questo computer può inoltrare le richieste a un modello "
+"ospitato. Se il codice non deve lasciare questo computer, scegli di non "
+"inviarlo mai."
+
 #: ui/llm_settings_dialog.py:186
 msgid "CJK Response Filtering"
-msgstr "Filtro di risposta CJK"
+msgstr "Filtro delle risposte CJK"
 
 #: ui/llm_settings_dialog.py:190
 msgid ""
 "Reject LLM responses with high CJK character ratio for non-CJK target locales.\n"
 "CJK target locales always bypass this filter."
-msgstr "Rifiuta le risposte LLM con un'alta percentuale di caratteri CJK per le impostazioni locali di destinazione non CJK.\nLe impostazioni locali di destinazione CJK ignorano sempre questo filtro."
+msgstr ""
+"Rifiuta le risposte LLM con un'alta percentuale di caratteri CJK per le impostazioni locali di destinazione non CJK.\n"
+"Le impostazioni locali di destinazione CJK ignorano sempre questo filtro."
 
 #: ui/llm_settings_dialog.py:197
 msgid "Reject threshold:"
@@ -2071,7 +2327,9 @@ msgstr "Soglia di rifiuto:"
 msgid ""
 "If CJK characters exceed this percentage, the response is rejected for non-"
 "CJK locales."
-msgstr "Se i caratteri CJK superano questa percentuale, la risposta viene rifiutata per le impostazioni locali non CJK."
+msgstr ""
+"Se i caratteri CJK superano questa percentuale, la risposta viene rifiutata "
+"per le impostazioni locali non CJK."
 
 #: ui/llm_settings_dialog.py:210
 msgid "Preview (Example Output)"
@@ -2080,7 +2338,7 @@ msgstr "Anteprima (risultato di esempio)"
 #: ui/llm_settings_dialog.py:225
 msgid "Save as project-specific override (only for this project)"
 msgstr ""
-"Salva come sovrascrizione specifica del progetto (solo per questo progetto)"
+"Salva come impostazioni specifiche del progetto (solo per questo progetto)"
 
 #: ui/llm_settings_dialog.py:228
 msgid ""
@@ -2096,7 +2354,7 @@ msgstr "Reimposta i valori predefiniti"
 
 #: ui/llm_settings_dialog.py:243 ui/llm_settings_dialog.py:574
 msgid "Clear Project Override"
-msgstr "Elimina Progetto Sovrascrittura"
+msgstr "Rimuovi impostazioni specifiche del progetto"
 
 #: ui/llm_settings_dialog.py:245
 msgid "Remove project-specific settings and use global defaults"
@@ -2170,7 +2428,9 @@ msgstr "Auto"
 msgid ""
 "Reasoning models get a longer minimum timeout. Auto decides by the model "
 "name."
-msgstr "I modelli di ragionamento hanno un tempo massimo minimo più lungo. Auto decide in base al nome del modello."
+msgstr ""
+"I modelli di ragionamento hanno un tempo massimo minimo più lungo. Auto "
+"decide in base al nome del modello."
 
 #: ui/llm_settings_dialog.py:298
 msgid "Model reasons before answering:"
@@ -2218,7 +2478,8 @@ msgstr "Impossibile elencare i modelli: {0}"
 
 #: ui/llm_settings_dialog.py:446
 msgid "Prompt Template (all locales per key mode)"
-msgstr "Modello di istruzioni (modalità: tutte le impostazioni locali per chiave)"
+msgstr ""
+"Modello di istruzioni (modalità: tutte le impostazioni locali per chiave)"
 
 #: ui/llm_settings_dialog.py:448
 msgid "Prompt Template (one locale at a time mode)"
@@ -2236,7 +2497,9 @@ msgstr "Errore: {0}"
 msgid ""
 "Are you sure you want to reset the prompt templates, translation mode, "
 "models, and CJK threshold to their defaults?"
-msgstr "Sei sicuro di voler ripristinare i modelli di istruzioni, la modalità di traduzione, i modelli e la soglia CJK ai valori predefiniti?"
+msgstr ""
+"Sei sicuro di voler ripristinare i modelli di istruzioni, la modalità di "
+"traduzione, i modelli e la soglia CJK ai valori predefiniti?"
 
 #: ui/llm_settings_dialog.py:575
 msgid ""
@@ -2248,7 +2511,9 @@ msgstr ""
 
 #: ui/llm_settings_dialog.py:617
 msgid "Project override cleared. Using global defaults."
-msgstr "Impostazioni specifiche del progetto rimosse. Vengono usati i valori predefiniti globali."
+msgstr ""
+"Impostazioni specifiche del progetto rimosse. Vengono usati i valori "
+"predefiniti globali."
 
 #: ui/llm_settings_dialog.py:623
 msgid "Failed to clear project override."
@@ -2298,7 +2563,7 @@ msgstr "globale"
 
 #: ui/llm_settings_dialog.py:690
 msgid "LLM settings saved to {0} settings"
-msgstr "Impostazioni LLM salvate in {0} impostazioni"
+msgstr "Impostazioni LLM salvate nell'ambito: {0}"
 
 #: ui/llm_settings_dialog.py:699
 msgid "Failed to save settings."
@@ -2310,11 +2575,12 @@ msgstr "Il codice linguistico deve essere un codice ISO 639-1 a due lettere"
 
 #: ui/locale_selection_window.py:55
 msgid "Invalid language code. Must be a valid ISO 639-1 code"
-msgstr "Codice di lingua non valida. Deve essere un codice ISO 639-1 valido"
+msgstr "Codice lingua non valido. Deve essere un codice ISO 639-1 valido"
 
 #: ui/locale_selection_window.py:59
 msgid "Country code must be a two-letter uppercase ISO 3166-1 code"
-msgstr "Il codice paese deve essere un codice ISO 3166-1 a due lettere"
+msgstr ""
+"Il codice paese deve essere un codice ISO 3166-1 di due lettere maiuscole"
 
 #: ui/locale_selection_window.py:62
 msgid "Invalid country code. Must be a valid ISO 3166-1 code"
@@ -2323,12 +2589,13 @@ msgstr "Codice paese non valido. Deve essere un codice ISO 3166-1 valido"
 #: ui/locale_selection_window.py:66
 msgid "Script code must be a four-letter code with first letter uppercase"
 msgstr ""
-"Il codice Script deve essere un codice a quattro lettere con la prima "
-"lettera maiuscola"
+"Il codice di scrittura deve essere un codice di quattro lettere con la prima"
+" maiuscola"
 
 #: ui/locale_selection_window.py:69
 msgid "Invalid script code. Must be a valid ISO 15924 code"
-msgstr "Codice di script non valido. Deve essere un codice ISO 15924 valido"
+msgstr ""
+"Codice di scrittura non valido. Deve essere un codice ISO 15924 valido"
 
 #: ui/locale_selection_window.py:105 ui/locale_selection_window.py:198
 msgid "Add locale"
@@ -2339,8 +2606,8 @@ msgid ""
 "Choose a language code (required). Country and script are optional. A script"
 " requires a country code."
 msgstr ""
-"Scegli un codice lingua (obbligatorio). Nazione e script sono facoltativi. "
-"Un script richiede un codice nazione."
+"Scegli un codice lingua (obbligatorio). Paese e scrittura sono facoltativi. "
+"La scrittura richiede un codice paese."
 
 #: ui/locale_selection_window.py:130
 msgid "Suggestions from other projects"
@@ -2364,11 +2631,11 @@ msgstr "Lingua:"
 
 #: ui/locale_selection_window.py:176
 msgid "Country:"
-msgstr "Nazione:"
+msgstr "Paese:"
 
 #: ui/locale_selection_window.py:177
 msgid "Script:"
-msgstr "Script:"
+msgstr "Scrittura:"
 
 #: ui/locale_selection_window.py:181
 msgid "Preview:"
@@ -2376,35 +2643,55 @@ msgstr "Anteprima:"
 
 #: ui/locale_selection_window.py:226
 msgid "No suggestions yet — use the fields below."
-msgstr "Nessuna suggerenza ancora — usa i campi sotto."
+msgstr "Ancora nessun suggerimento — usa i campi qui sotto."
 
 #: ui/locale_selection_window.py:272
 msgid "(invalid combination)"
-msgstr "(non valida combinazione)"
+msgstr "(combinazione non valida)"
 
 #: ui/locale_selection_window.py:277
 msgid "Please enter a language code."
-msgstr "Si prega di inserire un codice della lingua."
+msgstr "Inserisci un codice lingua."
 
 #: ui/locale_selection_window.py:289
 msgid "A country code is required when a script code is set."
-msgstr "Un codice paese è richiesto quando un codice script è configurato."
+msgstr "Se si indica un codice di scrittura, è necessario un codice paese."
 
 #: ui/locale_selection_window.py:297
 msgid "Country code must be exactly two letters when provided."
-msgstr ""
-"Il codice del paese deve essere esattamente due lettere quando fornito."
+msgstr "Il codice paese, se indicato, deve avere esattamente due lettere."
 
 #: ui/locale_selection_window.py:309
 msgid "Invalid locale"
 msgstr "Impostazione locale non valida"
+
+#: ui/plural_loss_prompt.py:15
+msgid "Plural Forms Would Be Lost"
+msgstr "Le forme plurali andrebbero perse"
+
+#: ui/plural_loss_prompt.py:16
+msgid ""
+"These files contain plural forms (msgid_plural), which this application cannot preserve:\n"
+"\n"
+"{0}\n"
+"\n"
+"Writing the translation files deletes these forms. Write anyway?"
+msgstr ""
+"Questi file contengono forme plurali (msgid_plural), che questa applicazione non può conservare:\n"
+"\n"
+"{0}\n"
+"\n"
+"Scrivendo i file di traduzione queste forme vengono eliminate. Scrivere comunque?"
 
 #: ui/quality_review_exclusions_dialog.py:58
 msgid ""
 "Configure per-project exclusions used by quality review and invalid "
 "character-set checks. Regex patterns are applied after placeholder "
 "scrubbing."
-msgstr "Configurare le esclusioni specifiche per progetto utilizzate durante la revisione della qualità e i controlli sui set di caratteri non validi. Le espressioni regolari vengono applicate dopo la pulizia dei segnaposto."
+msgstr ""
+"Configura le esclusioni specifiche per progetto utilizzate durante la "
+"revisione della qualità e i controlli sui set di caratteri non validi. Le "
+"espressioni regolari vengono applicate dopo la pulizia dei segnaposto."
 
 #: ui/quality_review_exclusions_dialog.py:65
 msgid "Excluded translation keys (msgids)"
@@ -2420,7 +2707,7 @@ msgstr "Rimuovi chiave"
 
 #: ui/quality_review_exclusions_dialog.py:81
 msgid "Regex ignore patterns"
-msgstr "Regex modelli da ignorare"
+msgstr "Modelli regex da ignorare"
 
 #: ui/quality_review_exclusions_dialog.py:85
 msgid ""
@@ -2433,12 +2720,12 @@ msgstr ""
 
 #: ui/quality_review_exclusions_dialog.py:95
 msgid "Add pattern..."
-msgstr "Aggiungi schema..."
+msgstr "Aggiungi modello..."
 
 #: ui/quality_review_exclusions_dialog.py:96
 #: ui/quality_review_exclusions_dialog.py:286
 msgid "Remove pattern"
-msgstr "Elimina disegno"
+msgstr "Rimuovi modello"
 
 #: ui/quality_review_exclusions_dialog.py:97
 msgid "Restore default patterns"
@@ -2446,7 +2733,7 @@ msgstr "Ripristina i modelli predefiniti"
 
 #: ui/quality_review_exclusions_dialog.py:108
 msgid "Built-in exclusions"
-msgstr "Esclusioni integrato"
+msgstr "Esclusioni integrate"
 
 #: ui/quality_review_exclusions_dialog.py:112
 msgid ""
@@ -2464,7 +2751,7 @@ msgstr ""
 #: ui/quality_review_exclusions_dialog.py:120
 msgid "Use built-in cognate/loanword exclusions during identity checks"
 msgstr ""
-"Utilizzare le esclusioni integrate relative a parole affini e prestiti "
+"Utilizza le esclusioni integrate relative a parole affini e prestiti "
 "linguistici durante i controlli di identità"
 
 #: ui/quality_review_exclusions_dialog.py:181
@@ -2477,15 +2764,15 @@ msgstr "Aggiungi esclusione"
 
 #: ui/quality_review_exclusions_dialog.py:194
 msgid "Translation msgid to exclude:"
-msgstr "Traduzione degli msgid da escludere:"
+msgstr "msgid di traduzione da escludere:"
 
 #: ui/quality_review_exclusions_dialog.py:204
 msgid "Already excluded"
-msgstr "Gia' escluse"
+msgstr "Già escluso"
 
 #: ui/quality_review_exclusions_dialog.py:205
 msgid "This msgid is already in the exclusion list."
-msgstr "Questa codice msgid è già nella lista di esclusione."
+msgstr "Questo msgid è già nell'elenco delle esclusioni."
 
 #: ui/quality_review_exclusions_dialog.py:211
 #: ui/quality_review_exclusions_dialog.py:235
@@ -2502,21 +2789,21 @@ msgid ""
 "\n"
 "{0}"
 msgstr ""
-"Cessare di escludere questo msgid?\n"
+"Non escludere più questo msgid?\n"
 "\n"
 "{0}"
 
 #: ui/quality_review_exclusions_dialog.py:245
 msgid "Add ignore pattern"
-msgstr "Aggiungi modello di ignorazione"
+msgstr "Aggiungi modello da ignorare"
 
 #: ui/quality_review_exclusions_dialog.py:246
 msgid "Regex pattern to remove before script checks:"
-msgstr "Modello Regex da rimuovere prima dei controlli dello script:"
+msgstr "Modello regex da rimuovere prima dei controlli della scrittura:"
 
 #: ui/quality_review_exclusions_dialog.py:258
 msgid "Invalid pattern"
-msgstr "Errore di schema"
+msgstr "Modello non valido"
 
 #: ui/quality_review_exclusions_dialog.py:259
 msgid "Regex error: {0}"
@@ -2541,18 +2828,17 @@ msgid ""
 "\n"
 "{0}"
 msgstr ""
-"Smettila di ignorare questo modello di espressione regolare?\n"
+"Non ignorare più questo modello di espressione regolare?\n"
 "\n"
 "{0}"
 
 #: ui/quality_review_exclusions_dialog.py:306
 msgid "Restore defaults"
-msgstr "Ripristina le impostazioni predefinite"
+msgstr "Ripristina i modelli predefiniti"
 
 #: ui/quality_review_exclusions_dialog.py:307
 msgid "Replace current ignore patterns with the default set?"
-msgstr ""
-"Sostituisci i modelli attuali di ignorazione con l'insieme predefinito?"
+msgstr "Sostituire i modelli da ignorare attuali con quelli predefiniti?"
 
 #: ui/quality_review_exclusions_dialog.py:316
 msgid "Could not restore default patterns."
@@ -2560,7 +2846,7 @@ msgstr "Non è possibile ripristinare i modelli predefiniti."
 
 #: ui/recent_projects_dialog.py:40 ui/recent_projects_dialog.py:110
 msgid "Select"
-msgstr "Selezionare"
+msgstr "Seleziona"
 
 #: ui/recent_projects_dialog.py:93
 msgid "Select a Recent Project"
@@ -2568,11 +2854,11 @@ msgstr "Seleziona un progetto recente"
 
 #: ui/recent_projects_dialog.py:114
 msgid "Browse..."
-msgstr "Esplora..."
+msgstr "Sfoglia..."
 
 #: ui/setup_translation_project_window.py:25
 msgid "Setup Translation Project"
-msgstr "Traduzione di configurazione Progetto"
+msgstr "Configura progetto di traduzione"
 
 #: ui/setup_translation_project_window.py:85
 msgid "Project Type:"
@@ -2632,7 +2918,7 @@ msgstr "Questa impostazione locale esiste già."
 
 #: ui/setup_translation_project_window.py:300
 msgid "Please select a locale to remove."
-msgstr "Selezionare un'impostazione locale da rimuovere."
+msgstr "Seleziona un'impostazione locale da rimuovere."
 
 #: ui/setup_translation_project_window.py:305
 msgid "Cannot remove the default locale."
@@ -2640,19 +2926,23 @@ msgstr "Non è possibile rimuovere l'impostazione locale predefinita."
 
 #: ui/setup_translation_project_window.py:308
 msgid "Confirm Removal"
-msgstr "Confermare la rimozione"
+msgstr "Conferma rimozione"
 
 #: ui/setup_translation_project_window.py:309
 msgid ""
 "Are you sure you want to remove locale '{}'? This will delete the locale "
 "directory and all its translations."
-msgstr "Sei sicuro di voler rimuovere l'impostazione locale '{}'? Questo eliminerà la sua directory e tutte le sue traduzioni."
+msgstr ""
+"Sei sicuro di voler rimuovere l'impostazione locale '{}'? Questo eliminerà "
+"la sua directory e tutte le sue traduzioni."
 
 #: ui/setup_translation_project_window.py:326
 msgid ""
 "The default locale '{}' is not in the list of locales. Do you want to add "
 "it?"
-msgstr "L'impostazione locale predefinita '{}' non è nell'elenco delle impostazioni locali. Vuoi aggiungerla?"
+msgstr ""
+"L'impostazione locale predefinita '{}' non è nell'elenco delle impostazioni "
+"locali. Vuoi aggiungerla?"
 
 #: ui/setup_translation_project_window.py:342
 msgid "The following locale codes are invalid:"
@@ -2662,7 +2952,9 @@ msgstr "I seguenti codici delle impostazioni locali non sono validi:"
 msgid ""
 "Locale codes must follow ISO 639-1 (language) and optionally ISO 3166-1 "
 "(country) standards."
-msgstr "I codici delle impostazioni locali devono seguire gli standard ISO 639-1 (lingua) e, facoltativamente, ISO 3166-1 (paese)."
+msgstr ""
+"I codici delle impostazioni locali devono seguire gli standard ISO 639-1 "
+"(lingua) e, facoltativamente, ISO 3166-1 (paese)."
 
 #: ui/setup_translation_project_window.py:349
 msgid "Invalid Locale Codes"
@@ -2678,11 +2970,11 @@ msgstr "Creato {0} per l'impostazione locale {1}"
 
 #: ui/setup_translation_project_window.py:463
 msgid "Failed to save configuration: {}"
-msgstr "Non salvare la configurazione: {}"
+msgstr "Impossibile salvare la configurazione: {}"
 
 #: ui/stats_widget.py:48
 msgid "Translation Statistics"
-msgstr "Traduzione Statistica"
+msgstr "Statistiche di traduzione"
 
 #: ui/stats_widget.py:57
 msgid "Total Translations:"
@@ -2706,19 +2998,19 @@ msgstr "Indici non validi:"
 
 #: ui/stats_widget.py:102
 msgid "Invalid Braces:"
-msgstr "Bretelle non valida:"
+msgstr "Parentesi graffe non valide:"
 
 #: ui/stats_widget.py:111
 msgid "Invalid Leading Space:"
-msgstr "Spazio non valido:"
+msgstr "Spazio iniziale non valido:"
 
 #: ui/stats_widget.py:120
 msgid "Invalid Newline:"
-msgstr "A capo non valido:"
+msgstr "Interruzione di riga non valida:"
 
 #: ui/stats_widget.py:129
 msgid "Invalid Character Set:"
-msgstr "Insieme di caratteri non valido"
+msgstr "Set di caratteri non valido:"
 
 #: ui/stats_widget.py:138
 msgid "Stale Translations:"
@@ -2817,16 +3109,15 @@ msgstr "Annullamento del processo di traduzione..."
 
 #: ui/translation_windows/all_translations_window.py:50
 msgid "Search:"
-msgstr "Ricerca:"
+msgstr "Cerca:"
 
 #: ui/translation_windows/all_translations_window.py:52
 msgid "Search translation keys... (Press Enter to search)"
-msgstr ""
-"Chiavi di traduzione di ricerca... (premere Invio per effettuare la ricerca)"
+msgstr "Cerca chiavi di traduzione... (premi Invio per cercare)"
 
 #: ui/translation_windows/all_translations_window.py:58
 msgid "Search"
-msgstr "Ricerca"
+msgstr "Cerca"
 
 #: ui/translation_windows/all_translations_window.py:63
 msgid "Clear"
@@ -2844,18 +3135,18 @@ msgstr "Contesto:"
 #: ui/translation_windows/all_translations_window.py:108
 #: ui/translation_windows/outstanding_items/window.py:256
 msgid "Save Changes"
-msgstr "Salvare le modifiche"
+msgstr "Salva modifiche"
 
 #: ui/translation_windows/all_translations_window.py:114
 #: ui/translation_windows/outstanding_items/window.py:265
 msgid "Show Escaped Unicode"
-msgstr "Mostra Unicode scappato"
+msgstr "Mostra Unicode con escape"
 
 #: ui/translation_windows/all_translations_window.py:121
 #: ui/translation_windows/outstanding_items/window.py:243
 msgid "Manage msgid exclusions and ignore regex patterns for this project."
 msgstr ""
-"Gestione delle esclusioni di msgid e ignora i pattern in regex per questo "
+"Gestisci le esclusioni di msgid e i modelli regex da ignorare per questo "
 "progetto."
 
 #: ui/translation_windows/all_translations_window.py:124
@@ -2891,7 +3182,7 @@ msgstr ""
 #: ui/translation_windows/replace_key_window.py:174
 #: ui/translation_windows/replace_key_window.py:183
 msgid "Replace Key"
-msgstr "Sostituire chiave"
+msgstr "Sostituisci chiave"
 
 #: ui/translation_windows/all_translations_window.py:135
 #: ui/translation_windows/outstanding_items/window.py:253
@@ -2899,8 +3190,8 @@ msgid ""
 "Replace the selected translation key with a new one, carrying over its "
 "translations"
 msgstr ""
-"Sostituire la chiave di traduzione selezionata con una nuova, mantenendo le "
-"sue traduzioni"
+"Sostituisci la chiave di traduzione selezionata con una nuova, mantenendo le"
+" sue traduzioni"
 
 #: ui/translation_windows/all_translations_window.py:470
 #: ui/translation_windows/all_translations_window.py:507
@@ -2920,7 +3211,7 @@ msgstr "Copia la traduzione predefinita"
 #: ui/translation_windows/base_translation_window.py:221
 #: ui/translation_windows/outstanding_items/context_menus.py:63
 msgid "Delete Translation Key"
-msgstr "Elimina Chiave di Traduzione"
+msgstr "Elimina chiave di traduzione"
 
 #: ui/translation_windows/all_translations_window.py:544
 #: ui/translation_windows/outstanding_items/window.py:447
@@ -2938,7 +3229,7 @@ msgstr "Eliminazioni di chiavi salvate con successo!"
 
 #: ui/translation_windows/all_translations_window.py:627
 msgid "No changes to save."
-msgstr "Nessun cambiamento da salvare."
+msgstr "Nessuna modifica da salvare."
 
 #: ui/translation_windows/all_translations_window.py:635
 msgid "Saved {} changes successfully!"
@@ -2985,11 +3276,11 @@ msgstr "Espressione regolare"
 
 #: ui/translation_windows/all_translations_window.py:907
 msgid "Treat the find text as a regular expression"
-msgstr "Considera il testo trovato come un'espressione regolare"
+msgstr "Considera il testo cercato come un'espressione regolare"
 
 #: ui/translation_windows/all_translations_window.py:911
 msgid "Match Case"
-msgstr "Abbina il maiuscolo/minuscolo"
+msgstr "Distingui maiuscole/minuscole"
 
 #: ui/translation_windows/all_translations_window.py:912
 msgid "Use case-sensitive matching"
@@ -3001,7 +3292,9 @@ msgstr "Ambito di applicazione:"
 
 #: ui/translation_windows/all_translations_window.py:920
 msgid "Apply to all locale columns, or restrict to a single locale"
-msgstr "Applica a tutte le colonne delle impostazioni locali oppure limita a una singola impostazione locale"
+msgstr ""
+"Applica a tutte le colonne delle impostazioni locali oppure limita a una "
+"singola impostazione locale"
 
 #: ui/translation_windows/all_translations_window.py:930
 msgid ""
@@ -3014,7 +3307,7 @@ msgstr ""
 
 #: ui/translation_windows/all_translations_window.py:946
 msgid "Replace All"
-msgstr "Sostituire Tutto"
+msgstr "Sostituisci tutto"
 
 #: ui/translation_windows/all_translations_window.py:958
 #: ui/translation_windows/translation_quality_review_window.py:254
@@ -3023,7 +3316,7 @@ msgstr "Tutte le impostazioni locali"
 
 #: ui/translation_windows/all_translations_window.py:970
 msgid "Please enter text to find."
-msgstr "Si prega di inserire il testo da trovare."
+msgstr "Inserisci il testo da cercare."
 
 #: ui/translation_windows/all_translations_window.py:981
 msgid "Invalid regex: {0}"
@@ -3031,11 +3324,11 @@ msgstr "Espressione regolare non valida: {0}"
 
 #: ui/translation_windows/all_translations_window.py:993
 msgid "No matches found."
-msgstr "Nessun risultato trovato."
+msgstr "Nessuna corrispondenza trovata."
 
 #: ui/translation_windows/all_translations_window.py:1001
 msgid "Confirm Replacement"
-msgstr "Confermare Sostituzione"
+msgstr "Conferma sostituzione"
 
 #: ui/translation_windows/all_translations_window.py:1003
 msgid ""
@@ -3045,9 +3338,9 @@ msgid ""
 "\n"
 "Proceed?"
 msgstr ""
-"Sono stati trovati {0} risultati in {1} righe ({2}).\n"
+"Sono state trovate {0} corrispondenze in {1} righe ({2}).\n"
 "\n"
-"Le modifiche sono conservate in memoria: utilizzare \"Salva modifiche\" per salvarle.\n"
+"Le modifiche sono conservate in memoria: utilizza \"Salva modifiche\" per salvarle.\n"
 "\n"
 "Procedere?"
 
@@ -3073,7 +3366,7 @@ msgstr ""
 
 #: ui/translation_windows/replace_key_window.py:59
 msgid "Replace Translation Key"
-msgstr "Sostituire chiave di traduzione"
+msgstr "Sostituisci chiave di traduzione"
 
 #: ui/translation_windows/replace_key_window.py:82
 msgid "Replacing key: {0}"
@@ -3085,7 +3378,12 @@ msgid ""
 "translations for other locales are carried over as a starting point -- edit "
 "or clear any that no longer apply. Right-click a locale cell to translate it"
 " with Argos or an LLM."
-msgstr "Modifica il testo della chiave nella prima colonna qui sotto per definire la nuova chiave. Le traduzioni esistenti per altre impostazioni locali vengono riportate come punto di partenza – modifica o elimina quelle non più valide. Fai clic con il tasto destro su una cella di un'impostazione locale per tradurla con Argos o un LLM."
+msgstr ""
+"Modifica il testo della chiave nella prima colonna qui sotto per definire la"
+" nuova chiave. Le traduzioni esistenti per altre impostazioni locali vengono"
+" riportate come punto di partenza – modifica o elimina quelle non più "
+"valide. Fai clic con il tasto destro su una cella di un'impostazione locale "
+"per tradurla con Argos o un LLM."
 
 #: ui/translation_windows/replace_key_window.py:101
 msgid "Optional -- leave blank unless this project uses msgctxt"
@@ -3127,7 +3425,12 @@ msgid ""
 "exclusions and business rules per project, and use the LLM tab when catalog "
 "review is enabled. Findings may be false positives—verify before changing "
 "translations."
-msgstr "Esamina i possibili problemi (di minore gravità rispetto agli Elementi in sospeso), gestisci le esclusioni e le regole aziendali per progetto e usa la scheda LLM quando è abilitata la revisione del catalogo. I risultati potrebbero essere falsi positivi: verifica prima di modificare le traduzioni."
+msgstr ""
+"Esamina i possibili problemi (di minore gravità rispetto agli Elementi in "
+"sospeso), gestisci le esclusioni e le regole aziendali per progetto e usa la"
+" scheda LLM quando è abilitata la revisione del catalogo. I risultati "
+"potrebbero essere falsi positivi: verifica prima di modificare le "
+"traduzioni."
 
 #: ui/translation_windows/translation_quality_review_window.py:210
 msgid "Possible issues"
@@ -3141,7 +3444,7 @@ msgstr "Regole aziendali"
 #: ui/translation_windows/translation_quality_review_window.py:726
 #: ui/translation_windows/translation_quality_review_window.py:732
 msgid "LLM review"
-msgstr "Revisione del LLM"
+msgstr "Revisione LLM"
 
 #: ui/translation_windows/translation_quality_review_window.py:220
 msgid ""
@@ -3154,7 +3457,19 @@ msgid ""
 "locale's own dominant style in the catalog). Each finding is one row per "
 "key, with all affected locales listed in Locales. Respects project "
 "exclusions and ignore patterns. (English-ratio heuristic reserved.)"
-msgstr "Controlli integrati: impostazioni locali con scrittura non latina che contengono parole/sequenze latine e un segnale separato per caratteri latini infiltrati in scrittura mista; traduzioni identiche all'impostazione locale predefinita o ad altre impostazioni locali non predefinite; controllo indicativo dei segni di fine frase diversi da quello predefinito (in eccesso, mancante o errato per l'impostazione locale); differenze di stile delle virgolette rispetto allo stile atteso dell'impostazione locale (impostazione del progetto, altrimenti predefinito integrato per lingua, altrimenti stile dominante dell'impostazione locale nel catalogo). Ogni risultato è una riga per chiave, con tutte le impostazioni locali interessate in Impostazioni locali. Rispetta le esclusioni del progetto e i modelli da ignorare. (Euristica della percentuale di inglese riservata.)"
+msgstr ""
+"Controlli integrati: impostazioni locali con scrittura non latina che "
+"contengono parole/sequenze latine e un segnale separato per caratteri latini"
+" infiltrati in scrittura mista; traduzioni identiche all'impostazione locale"
+" predefinita o ad altre impostazioni locali non predefinite; controllo "
+"indicativo dei segni di fine frase diversi da quello predefinito (in "
+"eccesso, mancante o errato per l'impostazione locale); differenze di stile "
+"delle virgolette rispetto allo stile atteso dell'impostazione locale "
+"(impostazione del progetto, altrimenti predefinito integrato per lingua, "
+"altrimenti stile dominante dell'impostazione locale nel catalogo). Ogni "
+"risultato è una riga per chiave, con tutte le impostazioni locali "
+"interessate in Impostazioni locali. Rispetta le esclusioni del progetto e i "
+"modelli da ignorare. (Euristica della percentuale di inglese riservata.)"
 
 #: ui/translation_windows/translation_quality_review_window.py:230
 msgid "Filters"
@@ -3162,15 +3477,15 @@ msgstr "Filtri"
 
 #: ui/translation_windows/translation_quality_review_window.py:232
 msgid "Key contains:"
-msgstr "La chiave contiene"
+msgstr "La chiave contiene:"
 
 #: ui/translation_windows/translation_quality_review_window.py:234
 msgid "e.g. home.index"
-msgstr "Esempio: home.indice"
+msgstr "ad es. home.index"
 
 #: ui/translation_windows/translation_quality_review_window.py:238
 msgid "Default value contains:"
-msgstr "Valore predefinito contiene:"
+msgstr "Il valore predefinito contiene:"
 
 #: ui/translation_windows/translation_quality_review_window.py:243
 msgid "Locale value contains:"
@@ -3195,23 +3510,25 @@ msgstr "Tutti i segnali"
 #: ui/translation_windows/translation_quality_review_window.py:307
 #: ui/translation_windows/translation_quality_review_window.py:873
 msgid "Run heuristic analysis"
-msgstr "Esegui analisi euristiche"
+msgstr "Esegui analisi euristica"
 
 #: ui/translation_windows/translation_quality_review_window.py:309
 msgid "Reloads from disk and scans for advisory signals (may take a moment)."
 msgstr ""
-"Ricarica dal disco e effettua una scansione per i segnali di avviso (può "
+"Ricarica dal disco ed effettua una scansione per i segnali di avviso (può "
 "richiedere un momento)."
 
 #: ui/translation_windows/translation_quality_review_window.py:313
 #: ui/translation_windows/translation_quality_review_window.py:1237
 msgid "IDE glyph highlight help"
-msgstr "Ambiente di sviluppo integrato glifo evidenziatura aiuto"
+msgstr "Guida all'evidenziazione dei glifi nell'IDE"
 
 #: ui/translation_windows/translation_quality_review_window.py:315
 msgid ""
 "Explain why IDE character highlighting can differ from script heuristics."
-msgstr "Spiegare perché l'evidenziazione dei caratteri in un IDE può differire dalle euristiche sulla scrittura."
+msgstr ""
+"Spiega perché l'evidenziazione dei caratteri in un IDE può differire dalle "
+"euristiche sulla scrittura."
 
 #: ui/translation_windows/translation_quality_review_window.py:319
 msgid "Export filtered TSV…"
@@ -3220,11 +3537,11 @@ msgstr "Esporta TSV filtrato…"
 #: ui/translation_windows/translation_quality_review_window.py:321
 msgid "Export the currently filtered rows from this table to a TSV file."
 msgstr ""
-"Esportare le righe attualmente filtrate di questa tabella in un file TSV."
+"Esporta le righe attualmente filtrate di questa tabella in un file TSV."
 
 #: ui/translation_windows/translation_quality_review_window.py:325
 msgid "Heuristic exclusions..."
-msgstr "Eclusioni heuristiche..."
+msgstr "Esclusioni euristiche..."
 
 #: ui/translation_windows/translation_quality_review_window.py:327
 msgid "Manage excluded msgids and ignore regex patterns for this project."
@@ -3269,8 +3586,8 @@ msgid ""
 "Evaluate saved rules against the loaded catalog (when the engine reports "
 "findings)."
 msgstr ""
-"Valutare le regole salvate contro il catalogo caricato (quando il motore "
-"rileva i risultati)."
+"Valuta le regole salvate sul catalogo caricato (quando il motore segnala "
+"risultati)."
 
 #: ui/translation_windows/translation_quality_review_window.py:405
 msgid ""
@@ -3279,7 +3596,13 @@ msgid ""
 "Settings), updates a rolling summary between batches, then requests a final "
 "report. Requires loaded translations (e.g. Check Status). Cancel stops "
 "between batches; the current request may still finish."
-msgstr "La revisione facoltativa dell'intero catalogo tramite LLM invia al tuo server LLM configurato porzioni TSV raggruppate per token (con il modello per tutte le impostazioni locali per chiave impostato in Impostazioni LLM), aggiorna un riepilogo progressivo tra i lotti, quindi richiede un resoconto finale. Richiede traduzioni caricate (es. Verifica stato). Annulla interrompe tra i lotti; la richiesta attuale potrebbe comunque terminare."
+msgstr ""
+"La revisione facoltativa dell'intero catalogo tramite LLM invia al tuo "
+"server LLM configurato porzioni TSV raggruppate per token (con il modello "
+"per tutte le impostazioni locali per chiave impostato in Impostazioni LLM), "
+"aggiorna un riepilogo progressivo tra i lotti, quindi richiede un resoconto "
+"finale. Richiede traduzioni caricate (es. Verifica stato). Annulla "
+"interrompe tra i lotti; la richiesta attuale potrebbe comunque terminare."
 
 #: ui/translation_windows/translation_quality_review_window.py:416
 msgid ""
@@ -3291,13 +3614,15 @@ msgstr ""
 #: ui/translation_windows/translation_quality_review_window.py:421
 #: ui/translation_windows/translation_quality_review_window.py:714
 msgid "Run LLM analysis"
-msgstr "Eseguire l'analisi LLM"
+msgstr "Esegui analisi LLM"
 
 #: ui/translation_windows/translation_quality_review_window.py:424
 msgid ""
 "Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
 " take several minutes."
-msgstr "Utilizza il server LLM e il modello per tutte le impostazioni locali per chiave dalle impostazioni LLM. Potrebbe richiedere alcuni minuti."
+msgstr ""
+"Utilizza il server LLM e il modello per tutte le impostazioni locali per "
+"chiave dalle impostazioni LLM. Potrebbe richiedere alcuni minuti."
 
 #: ui/translation_windows/translation_quality_review_window.py:432
 msgid "Request stop after the current batch completes."
@@ -3316,7 +3641,7 @@ msgstr "Configura il modello di istruzioni per la traduzione LLM"
 #: ui/translation_windows/translation_quality_review_window.py:439
 #: ui/translation_windows/translation_quality_review_window.py:715
 msgid "Simulate (no network)"
-msgstr "Simulare (senza rete)"
+msgstr "Simula (senza rete)"
 
 #: ui/translation_windows/translation_quality_review_window.py:442
 msgid ""
@@ -3325,15 +3650,21 @@ msgid ""
 " no network calls, no LLM credits used. For re-testing the review pipeline "
 "itself (e.g. after changing its threading code) without paying for a real "
 "run."
-msgstr "Esegue lo stesso ciclo di vita di processo/thread in secondo piano di una revisione reale, ma risponde a ogni chiamata al modello localmente e immediatamente invece di chiamare l'LLM -- nessuna chiamata di rete, nessun credito LLM utilizzato. Per ritestare la procedura di revisione stessa (ad es. dopo aver modificato il codice dei thread) senza pagare per un'esecuzione reale."
+msgstr ""
+"Esegue lo stesso ciclo di vita di processo/thread in secondo piano di una "
+"revisione reale, ma risponde a ogni chiamata al modello localmente e "
+"immediatamente invece di chiamare l'LLM -- nessuna chiamata di rete, nessun "
+"credito LLM utilizzato. Per ritestare la procedura di revisione stessa (ad "
+"es. dopo aver modificato il codice dei thread) senza pagare per "
+"un'esecuzione reale."
 
 #: ui/translation_windows/translation_quality_review_window.py:468
 msgid "Select a project with settings support."
-msgstr "Seleziona un progetto con supporto alle impostazioni."
+msgstr "Seleziona un progetto che supporta le impostazioni."
 
 #: ui/translation_windows/translation_quality_review_window.py:536
 msgid "(unnamed rule)"
-msgstr "(regola non denominata)"
+msgstr "(regola senza nome)"
 
 #: ui/translation_windows/translation_quality_review_window.py:557
 msgid "Rule name:"
@@ -3371,7 +3702,7 @@ msgid ""
 "\n"
 "{0}"
 msgstr ""
-"Elimina questa regola?\n"
+"Eliminare questa regola?\n"
 "\n"
 "{0}"
 
@@ -3379,8 +3710,8 @@ msgstr ""
 #: ui/translation_windows/translation_quality_review_window.py:780
 msgid "Load translation data first (e.g. Check Status on the main window)."
 msgstr ""
-"Carica i dati di traduzione prima (ad esempio, Verifica Stato nella finestra"
-" principale)."
+"Carica prima i dati di traduzione (ad es. con \"Verifica stato\" nella "
+"finestra principale)."
 
 #: ui/translation_windows/translation_quality_review_window.py:652
 msgid "Add at least one rule before running."
@@ -3392,14 +3723,14 @@ msgid ""
 "engine in i18n.translation_quality_review when you add evaluators."
 msgstr ""
 "Nessun risultato segnalato. Le regole sono salvate per questo progetto; "
-"estendere il motore delle regole in i18n.translation_quality_review quando "
+"estendi il motore delle regole in i18n.translation_quality_review quando "
 "aggiungi valutatori."
 
 #: ui/translation_windows/translation_quality_review_window.py:681
 msgid "Reported {0} finding(s). (Detailed table UI can be added later.)"
 msgstr ""
-"Rilevato {0} trovare/rovina. (La tabella dettagliata può essere aggiunta più"
-" tardi.)"
+"Segnalati {0} risultati. (In seguito si potrà aggiungere una tabella "
+"dettagliata.)"
 
 #: ui/translation_windows/translation_quality_review_window.py:720
 msgid "--- Final report ---"
@@ -3409,17 +3740,20 @@ msgstr "--- Rapporto finale ---"
 msgid ""
 "Cancellation requested — will stop after the current batch/request completes"
 " (the LLM call in progress cannot be interrupted mid-flight)."
-msgstr "Annullamento richiesto — si fermerà al completamento del lotto o della richiesta corrente (la chiamata LLM in corso non può essere interrotta a metà)."
+msgstr ""
+"Annullamento richiesto — si fermerà al completamento del lotto o della "
+"richiesta corrente (la chiamata LLM in corso non può essere interrotta a "
+"metà)."
 
 #: ui/translation_windows/translation_quality_review_window.py:787
 msgid "Starting catalog LLM review…"
-msgstr "Inizio del catalogo LLM revisione…"
+msgstr "Avvio della revisione LLM del catalogo…"
 
 #: ui/translation_windows/translation_quality_review_window.py:797
 #: ui/translation_windows/translation_quality_review_window.py:843
 #: ui/translation_windows/translation_quality_review_window.py:859
 msgid "Running…"
-msgstr "Correndo…"
+msgstr "In esecuzione…"
 
 #: ui/translation_windows/translation_quality_review_window.py:833
 msgid "Starting simulated LLM review (no network, no credits)…"
@@ -3427,29 +3761,27 @@ msgstr "Avvio revisione LLM simulata (nessuna rete, nessun credito)…"
 
 #: ui/translation_windows/translation_quality_review_window.py:848
 msgid "No project or translation manager available."
-msgstr ""
-"Nessun Responsabile del progetto o Responsabile della traduzione "
-"disponibile."
+msgstr "Nessun gestore di progetto o di traduzione disponibile."
 
 #: ui/translation_windows/translation_quality_review_window.py:880
 msgid "Quality review failed."
-msgstr "La revisione di qualità è fallita."
+msgstr "Revisione della qualità non riuscita."
 
 #: ui/translation_windows/translation_quality_review_window.py:893
 msgid "Quality review"
-msgstr "Rassegna di qualità"
+msgstr "Revisione della qualità"
 
 #: ui/translation_windows/translation_quality_review_window.py:894
 msgid "No advisory findings for the current built-in heuristics."
-msgstr "Nessun consiglio o avvertenza per le attuali euristiche integrate."
+msgstr "Nessun risultato indicativo per le euristiche integrate attuali."
 
 #: ui/translation_windows/translation_quality_review_window.py:987
 msgid "Open in All Translations"
-msgstr "Apri in Tutte le Traduzioni"
+msgstr "Apri in \"Tutte le traduzioni\""
 
 #: ui/translation_windows/translation_quality_review_window.py:1141
 msgid "{0} selected"
-msgstr "{0} selezionato"
+msgstr "{0} selezionati"
 
 #: ui/translation_windows/translation_quality_review_window.py:1190
 #: ui/translation_windows/translation_quality_review_window.py:1225
@@ -3467,14 +3799,14 @@ msgstr "Esporta i risultati filtrati come TSV"
 
 #: ui/translation_windows/translation_quality_review_window.py:1197
 msgid "TSV files (*.tsv);;All files (*.*)"
-msgstr "file TSV (*.tsv);;Tutti i file (*.*)"
+msgstr "File TSV (*.tsv);;Tutti i file (*.*)"
 
 #: ui/translation_windows/translation_quality_review_window.py:1226
 msgid ""
 "Exported {0} row(s) to:\n"
 "{1}"
 msgstr ""
-"Esportato {0} riga/i in:\n"
+"Esportate {0} righe in:\n"
 "{1}"
 
 #: ui/translation_windows/translation_quality_review_window.py:1232
@@ -3515,7 +3847,7 @@ msgid ""
 "`test_codepoint_clarity_for_confusables` in "
 "`tests/test_translation_quality_review.py`."
 msgstr ""
-"Per ulteriori dettagli, consultare il metodo di test "
+"Per ulteriori dettagli, consulta il metodo di test "
 "`test_codepoint_clarity_for_confusables` nel file "
 "`tests/test_translation_quality_review.py`."
 
@@ -3536,8 +3868,8 @@ msgid ""
 "Quality Review findings are based on actual Unicode script values loaded "
 "from translation files."
 msgstr ""
-"I risultati della verifica della qualità si basano sui valori effettivi dei "
-"caratteri Unicode caricati dai file di traduzione."
+"I risultati della revisione della qualità si basano sui valori effettivi dei"
+" caratteri Unicode caricati dai file di traduzione."
 
 #: ui/translation_windows/outstanding_items/context_menus.py:53
 msgid "Fill Missing in Row with Default Translation"
@@ -3545,7 +3877,9 @@ msgstr "Riempi i mancanti nella riga con la traduzione predefinita"
 
 #: ui/translation_windows/outstanding_items/context_menus.py:84
 msgid "Disabled while a background LLM translation batch is running."
-msgstr "Disattivato mentre è in esecuzione in secondo piano un lotto di traduzione LLM."
+msgstr ""
+"Disattivato mentre è in esecuzione in secondo piano un lotto di traduzione "
+"LLM."
 
 #: ui/translation_windows/outstanding_items/duplicate_prefill.py:111
 msgid ""
@@ -3568,7 +3902,16 @@ msgid ""
 "- Yes: Pre-fill from existing translations and group duplicates (one row per value)\n"
 "- No: Open without combining; show all outstanding items\n"
 "- Cancel: Do not open Outstanding Translations"
-msgstr "Trovati {0} valori di traduzione duplicati nell'impostazione locale predefinita:\n\n{1}\n\nVuoi combinare queste traduzioni per evitare di ripetere la traduzione?\n\n- Sì: Pre‑compila dalle traduzioni esistenti e raggruppa i duplicati (una riga per valore)\n- No: Apri senza combinare; mostra tutti gli elementi in sospeso\n- Annulla: Non aprire le traduzioni in sospeso"
+msgstr ""
+"Trovati {0} valori di traduzione duplicati nell'impostazione locale predefinita:\n"
+"\n"
+"{1}\n"
+"\n"
+"Vuoi combinare queste traduzioni per evitare di ripetere la traduzione?\n"
+"\n"
+"- Sì: Pre-compila dalle traduzioni esistenti e raggruppa i duplicati (una riga per valore)\n"
+"- No: Apri senza combinare; mostra tutti gli elementi in sospeso\n"
+"- Annulla: Non aprire le traduzioni in sospeso"
 
 #: ui/translation_windows/outstanding_items/duplicate_prefill.py:131
 msgid "Combine Duplicate Translations?"
@@ -3597,7 +3940,7 @@ msgstr "Traduzione per più impostazioni locali non riuscita per {0}: {1}"
 
 #: ui/translation_windows/outstanding_items/translation_orchestrator.py:350
 msgid "Translation cancellation requested"
-msgstr "Cancellazione della traduzione richiesta"
+msgstr "Annullamento della traduzione richiesto"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:82
 msgid "Default Locale Value"
@@ -3611,25 +3954,25 @@ msgstr "Definito senza errori"
 #: utils/globals.py:134 utils/globals.py:159 utils/globals.py:195
 #: utils/globals.py:222
 msgid "Invalid Unicode"
-msgstr "Non valido Unicode"
+msgstr "Unicode non valido"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:86
 #: utils/globals.py:138 utils/globals.py:163 utils/globals.py:199
 #: utils/globals.py:226
 msgid "Invalid Braces"
-msgstr "Bretelle non valida"
+msgstr "Parentesi graffe non valide"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:87
 #: utils/globals.py:140 utils/globals.py:165 utils/globals.py:201
 #: utils/globals.py:228
 msgid "Invalid Leading Space"
-msgstr "Spazio non valido"
+msgstr "Spazio iniziale non valido"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:88
 #: utils/globals.py:142 utils/globals.py:167 utils/globals.py:203
 #: utils/globals.py:230
 msgid "Invalid Newline"
-msgstr "A capo non valido"
+msgstr "Interruzione di riga non valida"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:89
 #: utils/globals.py:144 utils/globals.py:169 utils/globals.py:205
@@ -3643,7 +3986,7 @@ msgstr "Valori delle impostazioni locali non validi"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:129
 msgid "No Data"
-msgstr "Nessun Dato"
+msgstr "Nessun dato"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:129
 msgid "There are no outstanding rows to export."
@@ -3652,11 +3995,11 @@ msgstr "Non ci sono righe in sospeso da esportare."
 #: ui/translation_windows/outstanding_items/tsv_export.py:226
 #: ui/translation_windows/outstanding_items/window.py:246
 msgid "Export Outstanding TSV"
-msgstr "Esportazione eccellente TSV"
+msgstr "Esporta elementi in sospeso come TSV"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:228
 msgid "TSV Files (*.tsv);;All Files (*)"
-msgstr "File TSV (*.tsv);;Tutti i file (*.*)"
+msgstr "File TSV (*.tsv);;Tutti i file (*)"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:240
 msgid "Outstanding Translation Export"
@@ -3701,7 +4044,12 @@ msgid ""
 "\n"
 "Markdown companion:\n"
 "{2}"
-msgstr "{0} chiavi in sospeso esportate in:\n{1}\n\nFile Markdown associato:\n{2}"
+msgstr ""
+"{0} chiavi in sospeso esportate in:\n"
+"{1}\n"
+"\n"
+"File Markdown associato:\n"
+"{2}"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:307
 msgid "Failed to export outstanding TSV: {0}"
@@ -3709,23 +4057,23 @@ msgstr "Impossibile esportare il TSV in sospeso: {0}"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:310
 msgid "Export Failed"
-msgstr "Esportazione Fallita"
+msgstr "Esportazione non riuscita"
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:311
 msgid ""
 "Could not export TSV file:\n"
 "{0}"
 msgstr ""
-"Non è riuscito a esportare il file TSV:\n"
+"Impossibile esportare il file TSV:\n"
 "{0}"
 
 #: ui/translation_windows/outstanding_items/window.py:90
 msgid "Outstanding Translation Items"
-msgstr "Voci di traduzione in sospeso"
+msgstr "Traduzioni in sospeso"
 
 #: ui/translation_windows/outstanding_items/window.py:126
 msgid "Translation in Progress"
-msgstr "Traduzione in progresso"
+msgstr "Traduzione in corso"
 
 #: ui/translation_windows/outstanding_items/window.py:127
 msgid "Translation is in progress. Are you sure you want to close?"
@@ -3737,7 +4085,7 @@ msgid ""
 "\n"
 "Discard the changes and close?"
 msgstr ""
-"Questa finestra contiene modifiche non salvate. Verranno perse se la chiude ora.\n"
+"Questa finestra contiene modifiche non salvate. Verranno perse se la chiudi ora.\n"
 "\n"
 "Scartare le modifiche e chiudere?"
 
@@ -3747,7 +4095,7 @@ msgid ""
 "\n"
 "Save the changes before closing?"
 msgstr ""
-"Questa finestra contiene modifiche non salvate. Verranno perse se la chiude ora.\n"
+"Questa finestra contiene modifiche non salvate. Verranno perse se la chiudi ora.\n"
 "\n"
 "Salvare le modifiche prima di chiudere?"
 
@@ -3761,7 +4109,9 @@ msgstr "Traduci tutto (Argos)"
 
 #: ui/translation_windows/outstanding_items/window.py:230
 msgid "Translate all missing items using Argos Translate (fast, offline)"
-msgstr "Traduci tutti gli elementi mancanti utilizzando Argos Translate (veloce, senza connessione)"
+msgstr ""
+"Traduci tutti gli elementi mancanti utilizzando Argos Translate (veloce, "
+"senza connessione)"
 
 #: ui/translation_windows/outstanding_items/window.py:232
 msgid "Translate All (LLM)"
@@ -3775,7 +4125,9 @@ msgstr ""
 
 #: ui/translation_windows/outstanding_items/window.py:248
 msgid "Export outstanding keys and invalid locale buckets to TSV"
-msgstr "Esporta in TSV le chiavi in sospeso e i gruppi di valori delle impostazioni locali non validi"
+msgstr ""
+"Esporta in TSV le chiavi in sospeso e i gruppi di valori delle impostazioni "
+"locali non validi"
 
 #: ui/translation_windows/outstanding_items/window.py:258
 msgid ""
@@ -3791,7 +4143,8 @@ msgstr "Nessuna traduzione predefinita"
 
 #: ui/translation_windows/outstanding_items/window.py:386
 msgid "The default locale translation is empty for this row."
-msgstr "La traduzione nell'impostazione locale predefinita è vuota per questa riga."
+msgstr ""
+"La traduzione nell'impostazione locale predefinita è vuota per questa riga."
 
 #: ui/translation_windows/outstanding_items/window.py:402
 msgid "No Missing Values"
@@ -3822,18 +4175,24 @@ msgid ""
 "\n"
 "\n"
 "This will make {0} LLM request(s), one per key covering all its missing locales at once, using model \"{1}\"."
-msgstr "\n\nQuesto farà {0} richiesta/e LLM, una per chiave, che copre tutte le sue impostazioni locali mancanti in una volta, usando il modello «{1}»."
+msgstr ""
+"\n"
+"\n"
+"Questo farà {0} richiesta/e LLM, una per chiave, che copre tutte le sue impostazioni locali mancanti in una volta, usando il modello «{1}»."
 
 #: ui/translation_windows/outstanding_items/window.py:611
 msgid ""
 "\n"
 "\n"
 "This will make one LLM request per missing locale, using model \"{0}\"."
-msgstr "\n\nQuesto farà una richiesta LLM per ogni impostazione locale mancante, usando il modello «{0}»."
+msgstr ""
+"\n"
+"\n"
+"Questo farà una richiesta LLM per ogni impostazione locale mancante, usando il modello «{0}»."
 
 #: ui/translation_windows/outstanding_items/window.py:617
 msgid "Confirm Translation"
-msgstr "Conferma Traduzione"
+msgstr "Conferma traduzione"
 
 #: ui/translation_windows/outstanding_items/window.py:618
 msgid ""
@@ -3865,7 +4224,7 @@ msgstr "Errore di traduzione: {0}"
 
 #: ui/translation_windows/outstanding_items/window.py:764
 msgid "Translation Error"
-msgstr "Errore di Traduzione"
+msgstr "Errore di traduzione"
 
 #: ui/translation_windows/outstanding_items/window.py:765
 msgid ""
@@ -3900,7 +4259,12 @@ msgid ""
 "Resolved {0} outstanding translation key(s). No outstanding translations remain.\n"
 "\n"
 "Queued {1} pre-filled locale update(s) for save."
-msgstr "Tutte le traduzioni in sospeso sono state compilate automaticamente dalle traduzioni esistenti con valori predefiniti corrispondenti.\n\n{0} chiavi di traduzione in sospeso risolte. Non restano traduzioni in sospeso.\n\n{1} aggiornamenti precompilati delle impostazioni locali sono stati accodati per il salvataggio."
+msgstr ""
+"Tutte le traduzioni in sospeso sono state compilate automaticamente dalle traduzioni esistenti con valori predefiniti corrispondenti.\n"
+"\n"
+"{0} chiavi di traduzione in sospeso risolte. Non restano traduzioni in sospeso.\n"
+"\n"
+"{1} aggiornamenti precompilati delle impostazioni locali sono stati accodati per il salvataggio."
 
 #: ui/translation_windows/outstanding_items/window.py:1036
 msgid "{0} ({1} duplicates)"
@@ -3913,7 +4277,9 @@ msgstr ""
 
 #: ui/translation_windows/outstanding_items/window.py:1107
 msgid "Save includes hidden duplicate-prefill updates"
-msgstr "Il salvataggio include aggiornamenti nascosti dalla precompilazione dei duplicati"
+msgstr ""
+"Il salvataggio include aggiornamenti nascosti dalla precompilazione dei "
+"duplicati"
 
 #: ui/translation_windows/outstanding_items/window.py:1109
 msgid ""
@@ -3947,7 +4313,8 @@ msgstr "Impossibile caricare la cache da {0}: {1}"
 
 #: utils/config.py:29
 msgid "Using system language '{0}' as default locale"
-msgstr "Uso della lingua di sistema '{0}' come impostazione locale predefinita"
+msgstr ""
+"Uso della lingua di sistema '{0}' come impostazione locale predefinita"
 
 #: utils/config.py:42
 msgid "Could not load default config: {0}"
@@ -3992,7 +4359,8 @@ msgstr "Indici non validi"
 
 #: utils/globals.py:268
 msgid "Translation equals default locale text."
-msgstr "La traduzione corrisponde al testo dell'impostazione locale predefinita."
+msgstr ""
+"La traduzione corrisponde al testo dell'impostazione locale predefinita."
 
 #: utils/globals.py:270
 msgid "Translation equals another non-default locale's text."
@@ -4004,7 +4372,9 @@ msgstr ""
 msgid ""
 "Latin word/run (2+ chars) in a locale that primarily uses a non-Latin "
 "script."
-msgstr "Parola/sequenza in alfabeto latino (almeno 2 caratteri) in un'impostazione locale che utilizza prevalentemente una scrittura non latina."
+msgstr ""
+"Parola/sequenza in alfabeto latino (almeno 2 caratteri) in un'impostazione "
+"locale che utilizza prevalentemente una scrittura non latina."
 
 #: utils/globals.py:277
 msgid ""
@@ -4017,23 +4387,30 @@ msgstr ""
 #: utils/globals.py:280
 msgid "English token ratio above threshold (heuristic not yet enabled)."
 msgstr ""
-"Inglese token rapporto sopra il limite (euristico non ancora abilitato)."
+"La percentuale di token inglesi supera la soglia (euristica non ancora "
+"attiva)."
 
 #: utils/globals.py:283
 msgid ""
 "Trailing sentence stop does not match the default locale (missing, extra, or"
 " wrong character for this locale)."
-msgstr "Il carattere di fine frase non corrisponde all'impostazione locale predefinita (carattere mancante, in eccesso o errato per questa impostazione locale)."
+msgstr ""
+"Il carattere di fine frase non corrisponde all'impostazione locale "
+"predefinita (carattere mancante, in eccesso o errato per questa impostazione"
+" locale)."
 
 #: utils/globals.py:287
 msgid ""
 "Quote characters do not match the expected style for this locale (e.g. "
 "straight \" \" vs. locale-specific „ “ / « » / 「 」)."
-msgstr "I caratteri delle virgolette non corrispondono allo stile atteso per questa impostazione locale (es. dritte \" \" anziché quelle specifiche dell'impostazione locale „ “ / « » / 「 」)."
+msgstr ""
+"I caratteri delle virgolette non corrispondono allo stile atteso per questa "
+"impostazione locale (es. dritte \" \" anziché quelle specifiche "
+"dell'impostazione locale „ “ / « » / 「 」)."
 
 #: utils/globals.py:294
 msgid "Identical to default"
-msgstr "Uguale al valore predefinito"
+msgstr "Identico all'impostazione locale predefinita"
 
 #: utils/globals.py:296
 msgid "Identical to non-default locale"
@@ -4045,7 +4422,7 @@ msgstr "Caratteri latini in un'impostazione locale non latina"
 
 #: utils/globals.py:300
 msgid "Mixed-script Latin leakage"
-msgstr "Infiltrazione di caratteri latini misti"
+msgstr "Caratteri latini in scrittura mista"
 
 #: utils/globals.py:302
 msgid "High English ratio"
@@ -4053,7 +4430,7 @@ msgstr "Livello elevato di inglese"
 
 #: utils/globals.py:304
 msgid "Stop character inconsistency"
-msgstr "Incoerenza dei caratteri di interruzione"
+msgstr "Incoerenza del segno di fine frase"
 
 #: utils/globals.py:306
 msgid "Quote style mismatch"
@@ -4122,18 +4499,21 @@ msgstr "Codice lingua di origine (es. 'en')"
 msgid ""
 "Comma-separated target locale codes (e.g., 'es, fr, de') - also the required"
 " JSON keys in the response"
-msgstr "Codici delle impostazioni locali di destinazione separati da virgole (ad es., 'es, fr, de') – anche le chiavi JSON richieste nella risposta"
+msgstr ""
+"Codici delle impostazioni locali di destinazione separati da virgole (ad "
+"es., 'es, fr, de') – anche le chiavi JSON richieste nella risposta"
 
 #: utils/settings_manager.py:1069 utils/settings_manager.py:1078
 msgid "The text to be translated"
 msgstr "Il testo da tradurre"
 
-#: utils/settings_manager.py:1071 utils/settings_manager.py:1080
+#: utils/settings_manager.py:1024 utils/settings_manager.py:1033
 msgid ""
-"Optional context about the translation (key info when different from text)"
+"What is known about the message: key, message context, translator comments, "
+"places of use and, if enabled, source code"
 msgstr ""
-"Contesto opzionale sulla traduzione (informazioni chiave quando differiscono"
-" dal testo)"
+"Che cosa si sa sul messaggio: chiave, contesto del messaggio, commenti del "
+"traduttore, luoghi di utilizzo e, se abilitato, il codice sorgente"
 
 #: utils/settings_manager.py:1077
 msgid "Target language code (e.g., 'es', 'fr')"

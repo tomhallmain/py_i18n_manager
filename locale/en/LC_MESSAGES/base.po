@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"POT-Creation-Date: 2026-12-16 10:46-0500\n"
-"PO-Revision-Date: 2026-12-16 10:46-0500\n"
+"POT-Creation-Date: 2026-12-28 18:30-0500\n"
+"PO-Revision-Date: 2026-12-28 18:30-0500\n"
 "Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: en Team <<EMAIL>>\n"
 "Language: en\n"
@@ -363,6 +363,188 @@ msgid ""
 msgstr ""
 "Nothing was written. Your changes are kept in memory until the project is "
 "reloaded."
+
+#: docs/llm/client.py:217 lib/llm/client.py:217
+msgid "LLM failure count increased to {0} for \"{1}\""
+msgstr "LLM failure count increased to {0} for \"{1}\""
+
+#: docs/llm/client.py:255 lib/llm/client.py:255
+msgid "The LLM server at {0} lists no models"
+msgstr "The LLM server at {0} lists no models"
+
+#: docs/llm/client.py:270 lib/llm/client.py:270
+msgid "The configured LLM does not accept images"
+msgstr "The configured LLM does not accept images"
+
+#: docs/llm/client.py:272 lib/llm/client.py:272
+msgid "The configured LLM does not accept video"
+msgstr "The configured LLM does not accept video"
+
+#: docs/llm/client.py:274 lib/llm/client.py:274
+msgid "The configured LLM does not accept documents"
+msgstr "The configured LLM does not accept documents"
+
+#: docs/llm/client.py:276 lib/llm/client.py:276
+msgid "The configured LLM does not accept audio"
+msgstr "The configured LLM does not accept audio"
+
+#: docs/llm/client.py:315 lib/llm/client.py:317
+msgid ""
+"The LLM server at {0} failed {1} times in a row; requests resume after a "
+"pause"
+msgstr ""
+"The LLM server at {0} failed {1} times in a row; requests resume after a "
+"pause"
+
+#: docs/llm/client.py:345 lib/llm/client.py:347
+msgid "The {0} server at {1} does not know the model \"{2}\": {3}"
+msgstr "The {0} server at {1} does not know the model \"{2}\": {3}"
+
+#: docs/llm/client.py:358 lib/llm/client.py:360
+msgid "LLM generation failed: {0}"
+msgstr "LLM generation failed: {0}"
+
+#: docs/llm/client.py:405 lib/llm/client.py:407
+msgid "The LLM did not finish within {0} seconds"
+msgstr "The LLM did not finish within {0} seconds"
+
+#: docs/llm/client.py:473 lib/llm/client.py:475
+msgid "Could not write the LLM prompt/response history: {0}"
+msgstr "Could not write the LLM prompt/response history: {0}"
+
+#: docs/llm/json_extract.py:63 lib/llm/json_extract.py:63
+msgid "The LLM response contains no JSON object"
+msgstr "The LLM response contains no JSON object"
+
+#: docs/llm/json_extract.py:67 lib/llm/json_extract.py:67
+msgid "The LLM response has no JSON key \"{0}\""
+msgstr "The LLM response has no JSON key \"{0}\""
+
+#: docs/llm/media.py:80
+msgid "Cannot read the image {0}: {1}"
+msgstr "Cannot read the image {0}: {1}"
+
+#: docs/llm/media.py:119
+msgid "{0} is not a video type the LLM can read"
+msgstr "{0} is not a video type the LLM can read"
+
+#: docs/llm/media.py:123
+msgid "Cannot read the video {0}: {1}"
+msgstr "Cannot read the video {0}: {1}"
+
+#: docs/llm/media.py:126
+msgid "The video {0} is larger than {1} MB"
+msgstr "The video {0} is larger than {1} MB"
+
+#: docs/llm/transport.py:99 docs/llm/transport.py:106 lib/llm/transport.py:119
+#: lib/llm/transport.py:126
+msgid "The LLM server at {0} did not respond within {1} seconds"
+msgstr "The LLM server at {0} did not respond within {1} seconds"
+
+#: docs/llm/transport.py:102 docs/llm/transport.py:109
+#: lib/llm/transport.py:122 lib/llm/transport.py:129
+msgid "Cannot reach the LLM server at {0}: {1}"
+msgstr "Cannot reach the LLM server at {0}: {1}"
+
+#: docs/llm/transport.py:129 lib/llm/transport.py:176
+msgid "The LLM server at {0} answered HTTP {1}: {2}"
+msgstr "The LLM server at {0} answered HTTP {1}: {2}"
+
+#: docs/llm/transport.py:140 lib/llm/transport.py:187
+msgid "The LLM server at {0} sent a response that is not JSON: {1}"
+msgstr "The LLM server at {0} sent a response that is not JSON: {1}"
+
+#: docs/llm/transport.py:154 lib/llm/transport.py:201
+msgid "The LLM server stopped sending for {0} seconds"
+msgstr "The LLM server stopped sending for {0} seconds"
+
+#: docs/llm/transport.py:159 lib/llm/transport.py:206
+msgid "The LLM response stream broke off: {0}"
+msgstr "The LLM response stream broke off: {0}"
+
+#: docs/llm/usage.py:93 lib/llm/usage.py:93
+msgid "The daily limit of {0} LLM requests to {1} is reached"
+msgstr "The daily limit of {0} LLM requests to {1} is reached"
+
+#: docs/llm/backends/__init__.py:35 lib/llm/backends/__init__.py:31
+msgid "The LLM backend \"{0}\" is not available yet"
+msgstr "The LLM backend \"{0}\" is not available yet"
+
+#: docs/llm/backends/anthropic.py:77 lib/llm/backends/anthropic.py:77
+msgid "This LLM backend does not accept {0}"
+msgstr "This LLM backend does not accept {0}"
+
+#: docs/llm/backends/anthropic.py:162 lib/llm/backends/anthropic.py:162
+msgid "The model {0} rejected adaptive thinking; sending requests without it"
+msgstr "The model {0} rejected adaptive thinking; sending requests without it"
+
+#: docs/llm/backends/anthropic.py:206 docs/llm/backends/openai_compat.py:270
+#: lib/llm/backends/anthropic.py:206 lib/llm/backends/openai_compat.py:270
+msgid "The LLM server sent a stream event that is not JSON: {0}"
+msgstr "The LLM server sent a stream event that is not JSON: {0}"
+
+#: docs/llm/backends/anthropic.py:213 docs/llm/backends/openai_compat.py:276
+#: lib/llm/backends/anthropic.py:213 lib/llm/backends/openai_compat.py:276
+msgid "The LLM server reported an error: {0}"
+msgstr "The LLM server reported an error: {0}"
+
+#: docs/llm/backends/ollama.py:57 lib/llm/backends/ollama.py:57
+msgid "Ollama accepts images only, not video or documents"
+msgstr "Ollama accepts images only, not video or documents"
+
+#: docs/llm/backends/ollama.py:181 lib/llm/backends/ollama.py:181
+msgid ""
+"Ollama at {0} rejected the reasoning setting; sending requests without it"
+msgstr ""
+"Ollama at {0} rejected the reasoning setting; sending requests without it"
+
+#: docs/llm/backends/ollama.py:185 lib/llm/backends/ollama.py:185
+msgid ""
+"Ollama at {0} rejected token probabilities; sending requests without them"
+msgstr ""
+"Ollama at {0} rejected token probabilities; sending requests without them"
+
+#: docs/llm/backends/ollama.py:218 lib/llm/backends/ollama.py:218
+msgid "Ollama reported an error: {0}"
+msgstr "Ollama reported an error: {0}"
+
+#: docs/llm/backends/ollama.py:230 lib/llm/backends/ollama.py:230
+msgid "Ollama sent a stream line that is not JSON: {0}"
+msgstr "Ollama sent a stream line that is not JSON: {0}"
+
+#: docs/llm/backends/openai_compat.py:90 lib/llm/backends/openai_compat.py:90
+msgid "This LLM backend does not accept documents"
+msgstr "This LLM backend does not accept documents"
+
+#: docs/llm/backends/openai_compat.py:92 lib/llm/backends/openai_compat.py:92
+msgid "This LLM backend does not accept audio"
+msgstr "This LLM backend does not accept audio"
+
+#: docs/llm/backends/openai_compat.py:220
+#: lib/llm/backends/openai_compat.py:220
+msgid "The LLM server at {0} rejected some request fields; adjusted: {1}"
+msgstr "The LLM server at {0} rejected some request fields; adjusted: {1}"
+
+#: docs/llm/backends/openai_compat.py:249
+#: lib/llm/backends/openai_compat.py:249
+msgid "The LLM response contains no choices"
+msgstr "The LLM response contains no choices"
+
+#: docs/llm/backends/systemone.py:62
+msgid "The audio service needs a question"
+msgstr "The audio service needs a question"
+
+#: docs/llm/backends/systemone.py:67
+msgid "The audio service accepts audio only"
+msgstr "The audio service accepts audio only"
+
+#: docs/llm/backends/systemone.py:70
+msgid "The audio service needs an audio file"
+msgstr "The audio service needs an audio file"
+
+#: docs/llm/backends/systemone.py:104
+msgid "The audio service sent no probability: {0}"
+msgstr "The audio service sent no probability: {0}"
 
 #: i18n/bulk_pot_analyzer.py:188 i18n/cross_project_analyzer.py:150
 msgid "Failed to load translations for project {0}: {1}"
@@ -1246,39 +1428,6 @@ msgstr "Argos Translate translation failed: {0}"
 msgid "Failed to get installed packages: {0}"
 msgstr "Failed to get installed packages: {0}"
 
-#: lib/llm.py:154
-msgid "Using LLM model: {0} (state: {1})"
-msgstr "Using LLM model: {0} (state: {1})"
-
-#: lib/llm.py:286
-msgid "LLM response is invalid!"
-msgstr "LLM response is invalid!"
-
-#: lib/llm/transport.py:164
-msgid "Rate limited by the LLM provider (HTTP 429)."
-msgstr "Rate limited by the LLM provider (HTTP 429)."
-
-#: lib/llm.py:294
-msgid "Rate limited by LLM provider (model {0}): {1}"
-msgstr "Rate limited by LLM provider (model {0}): {1}"
-
-#: lib/llm/transport.py:165
-msgid "Forbidden by the LLM provider (HTTP 403)."
-msgstr "Forbidden by the LLM provider (HTTP 403)."
-
-#: lib/llm.py:303
-msgid "Forbidden by LLM provider (model {0}): {1}"
-msgstr "Forbidden by LLM provider (model {0}): {1}"
-
-#: lib/llm.py:308 lib/llm.py:309 lib/llm.py:313 lib/llm.py:315 lib/llm.py:402
-#: lib/llm.py:409
-msgid "Failed to generate LLM response: {0}"
-msgstr "Failed to generate LLM response: {0}"
-
-#: lib/llm/transport.py:172
-msgid "Retry after {0} seconds."
-msgstr "Retry after {0} seconds."
-
 #: lib/translation_service.py:175
 msgid "LLM translation failed: {0}"
 msgstr "LLM translation failed: {0}"
@@ -1302,6 +1451,18 @@ msgid ""
 msgstr ""
 "Invalid variable in multi-locale prompt template: {0}. Using default "
 "template."
+
+#: lib/llm/transport.py:164
+msgid "Rate limited by the LLM provider (HTTP 429)."
+msgstr "Rate limited by the LLM provider (HTTP 429)."
+
+#: lib/llm/transport.py:165
+msgid "Forbidden by the LLM provider (HTTP 403)."
+msgstr "Forbidden by the LLM provider (HTTP 403)."
+
+#: lib/llm/transport.py:172
+msgid "Retry after {0} seconds."
+msgstr "Retry after {0} seconds."
 
 #: tests/test_all_translations_window.py:190
 #: tests/test_all_translations_window.py:204
@@ -1340,6 +1501,49 @@ msgstr "Missing"
 #: ui/translation_windows/outstanding_items/tsv_export.py:256
 msgid "Missing locales: {0}"
 msgstr "Missing locales: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:230
+#: tests/test_outstanding_items_tsv_export.py:245
+#: tests/test_outstanding_items_tsv_export.py:260
+#: ui/translation_windows/outstanding_items/tsv_export.py:91
+msgid "Filled Locales"
+msgstr "Filled Locales"
+
+#: tests/test_outstanding_items_tsv_export.py:231
+#: tests/test_outstanding_items_tsv_export.py:246
+#: tests/test_outstanding_items_tsv_export.py:261
+#: ui/translation_windows/outstanding_items/tsv_export.py:92
+msgid "Still Outstanding"
+msgstr "Still Outstanding"
+
+#: tests/test_outstanding_items_tsv_export.py:232
+#: tests/test_outstanding_items_tsv_export.py:247
+#: ui/translation_windows/outstanding_items/tsv_export.py:93
+msgid "Filled Locale Values"
+msgstr "Filled Locale Values"
+
+#: tests/test_outstanding_items_tsv_export.py:248
+#: tests/test_outstanding_items_tsv_export.py:298
+#: ui/translation_windows/outstanding_items/tsv_export.py:277
+#: ui/translation_windows/outstanding_items/tsv_export.py:293
+msgid "Filled locale values: {0}"
+msgstr "Filled locale values: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:277
+#: ui/translation_windows/outstanding_items/tsv_export.py:281
+msgid "Also applied on save to: {0}"
+msgstr "Also applied on save to: {0}"
+
+#: tests/test_outstanding_items_tsv_export.py:295
+#: ui/translation_windows/outstanding_items/tsv_export.py:287
+msgid "Pre-filled Keys Not Shown in the Table"
+msgstr "Pre-filled Keys Not Shown in the Table"
+
+#: tests/test_outstanding_items_tsv_export.py:297
+#: ui/translation_windows/outstanding_items/tsv_export.py:252
+#: ui/translation_windows/outstanding_items/tsv_export.py:290
+msgid "Default locale value: {0}"
+msgstr "Default locale value: {0}"
 
 #: tests/test_outstanding_items_window.py:775
 #: tests/test_outstanding_items_window.py:788
@@ -1857,21 +2061,15 @@ msgstr "Model (one locale at a time):"
 msgid "Model (all locales per key):"
 msgstr "Model (all locales per key):"
 
-#: ui/llm_settings_dialog.py:116
+#: ui/llm_settings_dialog.py:141
 msgid ""
-"Models are Ollama model names (Ollama supports both local and cloud-hosted "
-"models). The default for \"all locales per key\" is {0}, a capable cloud "
-"model that follows multi-locale JSON instructions more reliably than typical"
-" local models. Some Ollama cloud models require a paid subscription - if you"
-" see a \"403 Forbidden\" error, try a different model here or run \"ollama "
-"run <model>\" in a terminal to check access first."
+"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
+"default model. Some hosted models require a paid subscription - if you see a"
+" \"403 Forbidden\" error, try a different model here."
 msgstr ""
-"Models are Ollama model names (Ollama supports both local and cloud-hosted "
-"models). The default for \"all locales per key\" is {0}, a capable cloud "
-"model that follows multi-locale JSON instructions more reliably than typical"
-" local models. Some Ollama cloud models require a paid subscription - if you"
-" see a \"403 Forbidden\" error, try a different model here or run \"ollama "
-"run <model>\" in a terminal to check access first."
+"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
+"default model. Some hosted models require a paid subscription - if you see a"
+" \"403 Forbidden\" error, try a different model here."
 
 #: ui/llm_settings_dialog.py:155
 msgid "Available Variables"
@@ -2093,6 +2291,106 @@ msgstr "Save"
 #: ui/translation_windows/translation_quality_review_window.py:430
 msgid "Cancel"
 msgstr "Cancel"
+
+#: ui/llm_settings_dialog.py:264
+msgid "LLM Server (all projects)"
+msgstr "LLM Server (all projects)"
+
+#: ui/llm_settings_dialog.py:269
+msgid "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
+msgstr "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
+
+#: ui/llm_settings_dialog.py:270
+msgid "Ollama"
+msgstr "Ollama"
+
+#: ui/llm_settings_dialog.py:271
+msgid "Anthropic"
+msgstr "Anthropic"
+
+#: ui/llm_settings_dialog.py:275
+msgid "Backend:"
+msgstr "Backend:"
+
+#: ui/llm_settings_dialog.py:278
+msgid "Leave empty to use the backend's default address."
+msgstr "Leave empty to use the backend's default address."
+
+#: ui/llm_settings_dialog.py:279
+msgid "Server URL:"
+msgstr "Server URL:"
+
+#: ui/llm_settings_dialog.py:283
+msgid "Needed for hosted APIs; local servers usually take none."
+msgstr "Needed for hosted APIs; local servers usually take none."
+
+#: ui/llm_settings_dialog.py:284
+msgid "API key:"
+msgstr "API key:"
+
+#: ui/llm_settings_dialog.py:289
+msgid "How long to wait for one response."
+msgstr "How long to wait for one response."
+
+#: ui/llm_settings_dialog.py:290
+msgid "Timeout:"
+msgstr "Timeout:"
+
+#: ui/llm_settings_dialog.py:293
+msgid "Auto"
+msgstr "Auto"
+
+#: ui/llm_settings_dialog.py:296
+msgid ""
+"Reasoning models get a longer minimum timeout. Auto decides by the model "
+"name."
+msgstr ""
+"Reasoning models get a longer minimum timeout. Auto decides by the model "
+"name."
+
+#: ui/llm_settings_dialog.py:298
+msgid "Model reasons before answering:"
+msgstr "Model reasons before answering:"
+
+#: ui/llm_settings_dialog.py:301
+msgid "Test Connection"
+msgstr "Test Connection"
+
+#: ui/llm_settings_dialog.py:362
+msgid "Testing {0} ..."
+msgstr "Testing {0} ..."
+
+#: ui/llm_settings_dialog.py:387
+msgid "Test failed: {0}"
+msgstr "Test failed: {0}"
+
+#: ui/llm_settings_dialog.py:391
+msgid "Not reachable: {0}"
+msgstr "Not reachable: {0}"
+
+#: ui/llm_settings_dialog.py:393
+msgid "Reachable, model loaded"
+msgstr "Reachable, model loaded"
+
+#: ui/llm_settings_dialog.py:393
+msgid "Reachable, model not loaded yet"
+msgstr "Reachable, model not loaded yet"
+
+#: ui/llm_settings_dialog.py:396
+msgid "Models: {0}"
+msgstr "Models: {0}"
+
+#: ui/llm_settings_dialog.py:396
+msgid "(none listed)"
+msgstr "(none listed)"
+
+#: ui/llm_settings_dialog.py:407
+msgid "Not listed by this server: {0}"
+msgstr "Not listed by this server: {0}"
+
+#: ui/llm_settings_dialog.py:409
+msgid "Could not list models: {0}"
+msgstr "Could not list models: {0}"
 
 #: ui/llm_settings_dialog.py:446
 msgid "Prompt Template (all locales per key mode)"
@@ -3177,21 +3475,19 @@ msgstr ""
 "Evaluate saved rules against the loaded catalog (when the engine reports "
 "findings)."
 
-#: ui/translation_windows/translation_quality_review_window.py:421
+#: ui/translation_windows/translation_quality_review_window.py:405
 msgid ""
 "Optional catalog-wide LLM review sends token-batched TSV slices to your "
-"configured Ollama model (the same per-key/all-locales model set in LLM "
-"Settings, typically a cloud model rather than a local one), updates a "
-"rolling summary between batches, then requests a final report. Requires "
-"loaded translations (e.g. Check Status). Cancel stops between batches; the "
-"current request may still finish."
+"configured LLM server (with the per-key/all-locales model set in LLM "
+"Settings), updates a rolling summary between batches, then requests a final "
+"report. Requires loaded translations (e.g. Check Status). Cancel stops "
+"between batches; the current request may still finish."
 msgstr ""
 "Optional catalog-wide LLM review sends token-batched TSV slices to your "
-"configured Ollama model (the same per-key/all-locales model set in LLM "
-"Settings, typically a cloud model rather than a local one), updates a "
-"rolling summary between batches, then requests a final report. Requires "
-"loaded translations (e.g. Check Status). Cancel stops between batches; the "
-"current request may still finish."
+"configured LLM server (with the per-key/all-locales model set in LLM "
+"Settings), updates a rolling summary between batches, then requests a final "
+"report. Requires loaded translations (e.g. Check Status). Cancel stops "
+"between batches; the current request may still finish."
 
 #: ui/translation_windows/translation_quality_review_window.py:416
 msgid ""
@@ -3204,13 +3500,13 @@ msgstr ""
 msgid "Run LLM analysis"
 msgstr "Run LLM analysis"
 
-#: ui/translation_windows/translation_quality_review_window.py:441
+#: ui/translation_windows/translation_quality_review_window.py:424
 msgid ""
-"Uses lib.llm.LLM via Ollama (localhost:11434), with the per-key/all-locales "
-"model from LLM Settings. May take several minutes."
+"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
+" take several minutes."
 msgstr ""
-"Uses lib.llm.LLM via Ollama (localhost:11434), with the per-key/all-locales "
-"model from LLM Settings. May take several minutes."
+"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
+" take several minutes."
 
 #: ui/translation_windows/translation_quality_review_window.py:432
 msgid "Request stop after the current batch completes."
@@ -3231,17 +3527,17 @@ msgstr "Configure LLM translation prompt template"
 msgid "Simulate (no network)"
 msgstr "Simulate (no network)"
 
-#: ui/translation_windows/translation_quality_review_window.py:459
+#: ui/translation_windows/translation_quality_review_window.py:442
 msgid ""
 "Runs the same background worker/thread lifecycle as a real review, but "
-"answers every model call locally and instantly instead of calling Ollama -- "
-"no network calls, no LLM credits used. For re-testing the review pipeline "
+"answers every model call locally and instantly instead of calling the LLM --"
+" no network calls, no LLM credits used. For re-testing the review pipeline "
 "itself (e.g. after changing its threading code) without paying for a real "
 "run."
 msgstr ""
 "Runs the same background worker/thread lifecycle as a real review, but "
-"answers every model call locally and instantly instead of calling Ollama -- "
-"no network calls, no LLM credits used. For re-testing the review pipeline "
+"answers every model call locally and instantly instead of calling the LLM --"
+" no network calls, no LLM credits used. For re-testing the review pipeline "
 "itself (e.g. after changing its threading code) without paying for a real "
 "run."
 
@@ -3585,12 +3881,6 @@ msgstr "Outstanding Translation Export"
 msgid "Invalid Issue Details"
 msgstr "Invalid Issue Details"
 
-#: tests/test_outstanding_items_tsv_export.py:297
-#: ui/translation_windows/outstanding_items/tsv_export.py:252
-#: ui/translation_windows/outstanding_items/tsv_export.py:290
-msgid "Default locale value: {0}"
-msgstr "Default locale value: {0}"
-
 #: ui/translation_windows/outstanding_items/tsv_export.py:257
 msgid "Invalid Unicode locales: {0}"
 msgstr "Invalid Unicode locales: {0}"
@@ -3661,6 +3951,30 @@ msgstr "Translation in Progress"
 msgid "Translation is in progress. Are you sure you want to close?"
 msgstr "Translation is in progress. Are you sure you want to close?"
 
+#: ui/translation_windows/outstanding_items/window.py:175
+msgid ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Discard the changes and close?"
+msgstr ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Discard the changes and close?"
+
+#: ui/translation_windows/outstanding_items/window.py:180
+msgid ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Save the changes before closing?"
+msgstr ""
+"This window has unsaved changes. They will be lost if you close it now.\n"
+"\n"
+"Save the changes before closing?"
+
+#: ui/translation_windows/outstanding_items/window.py:183
+msgid "Unsaved Changes"
+msgstr "Unsaved Changes"
+
 #: ui/translation_windows/outstanding_items/window.py:228
 msgid "Translate All (Argos)"
 msgstr "Translate All (Argos)"
@@ -3680,6 +3994,14 @@ msgstr "Translate all missing items using LLM (slower, higher quality)"
 #: ui/translation_windows/outstanding_items/window.py:248
 msgid "Export outstanding keys and invalid locale buckets to TSV"
 msgstr "Export outstanding keys and invalid locale buckets to TSV"
+
+#: ui/translation_windows/outstanding_items/window.py:258
+msgid ""
+"Send the edits in this window to the main window and write them to the "
+"project's translation files"
+msgstr ""
+"Send the edits in this window to the main window and write them to the "
+"project's translation files"
 
 #: ui/translation_windows/outstanding_items/window.py:385
 msgid "No Default Translation"
@@ -3968,6 +4290,10 @@ msgstr "Stop character inconsistency"
 msgid "Quote style mismatch"
 msgstr "Quote style mismatch"
 
+#: utils/llm_config.py:118
+msgid "The LLM configuration is invalid: {0}"
+msgstr "The LLM configuration is invalid: {0}"
+
 #: utils/project_detector.py:26
 msgid "Project path does not exist: {0}"
 msgstr "Project path does not exist: {0}"
@@ -4047,404 +4373,3 @@ msgstr "Target language code (e.g., 'es', 'fr')"
 #: workers/translation_worker.py:88
 msgid "Error in translation worker: {0}"
 msgstr "Error in translation worker: {0}"
-
-#: docs/llm/client.py:217 lib/llm/client.py:217
-msgid "LLM failure count increased to {0} for \"{1}\""
-msgstr "LLM failure count increased to {0} for \"{1}\""
-
-#: docs/llm/client.py:255 lib/llm/client.py:255
-msgid "The LLM server at {0} lists no models"
-msgstr "The LLM server at {0} lists no models"
-
-#: docs/llm/client.py:270 lib/llm/client.py:270
-msgid "The configured LLM does not accept images"
-msgstr "The configured LLM does not accept images"
-
-#: docs/llm/client.py:272 lib/llm/client.py:272
-msgid "The configured LLM does not accept video"
-msgstr "The configured LLM does not accept video"
-
-#: docs/llm/client.py:274 lib/llm/client.py:274
-msgid "The configured LLM does not accept documents"
-msgstr "The configured LLM does not accept documents"
-
-#: docs/llm/client.py:276 lib/llm/client.py:276
-msgid "The configured LLM does not accept audio"
-msgstr "The configured LLM does not accept audio"
-
-#: docs/llm/client.py:315 lib/llm/client.py:317
-msgid ""
-"The LLM server at {0} failed {1} times in a row; requests resume after a "
-"pause"
-msgstr ""
-"The LLM server at {0} failed {1} times in a row; requests resume after a "
-"pause"
-
-#: docs/llm/client.py:345 lib/llm/client.py:347
-msgid "The {0} server at {1} does not know the model \"{2}\": {3}"
-msgstr "The {0} server at {1} does not know the model \"{2}\": {3}"
-
-#: docs/llm/client.py:358 lib/llm/client.py:360
-msgid "LLM generation failed: {0}"
-msgstr "LLM generation failed: {0}"
-
-#: docs/llm/client.py:405 lib/llm/client.py:407
-msgid "The LLM did not finish within {0} seconds"
-msgstr "The LLM did not finish within {0} seconds"
-
-#: docs/llm/client.py:473 lib/llm/client.py:475
-msgid "Could not write the LLM prompt/response history: {0}"
-msgstr "Could not write the LLM prompt/response history: {0}"
-
-#: docs/llm/json_extract.py:63 lib/llm/json_extract.py:63
-msgid "The LLM response contains no JSON object"
-msgstr "The LLM response contains no JSON object"
-
-#: docs/llm/json_extract.py:67 lib/llm/json_extract.py:67
-msgid "The LLM response has no JSON key \"{0}\""
-msgstr "The LLM response has no JSON key \"{0}\""
-
-#: docs/llm/media.py:80
-msgid "Cannot read the image {0}: {1}"
-msgstr "Cannot read the image {0}: {1}"
-
-#: docs/llm/media.py:119
-msgid "{0} is not a video type the LLM can read"
-msgstr "{0} is not a video type the LLM can read"
-
-#: docs/llm/media.py:123
-msgid "Cannot read the video {0}: {1}"
-msgstr "Cannot read the video {0}: {1}"
-
-#: docs/llm/media.py:126
-msgid "The video {0} is larger than {1} MB"
-msgstr "The video {0} is larger than {1} MB"
-
-#: docs/llm/transport.py:99 docs/llm/transport.py:106 lib/llm/transport.py:119
-#: lib/llm/transport.py:126
-msgid "The LLM server at {0} did not respond within {1} seconds"
-msgstr "The LLM server at {0} did not respond within {1} seconds"
-
-#: docs/llm/transport.py:102 docs/llm/transport.py:109
-#: lib/llm/transport.py:122 lib/llm/transport.py:129
-msgid "Cannot reach the LLM server at {0}: {1}"
-msgstr "Cannot reach the LLM server at {0}: {1}"
-
-#: docs/llm/transport.py:129 lib/llm/transport.py:176
-msgid "The LLM server at {0} answered HTTP {1}: {2}"
-msgstr "The LLM server at {0} answered HTTP {1}: {2}"
-
-#: docs/llm/transport.py:140 lib/llm/transport.py:187
-msgid "The LLM server at {0} sent a response that is not JSON: {1}"
-msgstr "The LLM server at {0} sent a response that is not JSON: {1}"
-
-#: docs/llm/transport.py:154 lib/llm/transport.py:201
-msgid "The LLM server stopped sending for {0} seconds"
-msgstr "The LLM server stopped sending for {0} seconds"
-
-#: docs/llm/transport.py:159 lib/llm/transport.py:206
-msgid "The LLM response stream broke off: {0}"
-msgstr "The LLM response stream broke off: {0}"
-
-#: docs/llm/usage.py:93 lib/llm/usage.py:93
-msgid "The daily limit of {0} LLM requests to {1} is reached"
-msgstr "The daily limit of {0} LLM requests to {1} is reached"
-
-#: docs/llm/backends/__init__.py:35 lib/llm/backends/__init__.py:31
-msgid "The LLM backend \"{0}\" is not available yet"
-msgstr "The LLM backend \"{0}\" is not available yet"
-
-#: docs/llm/backends/anthropic.py:77 lib/llm/backends/anthropic.py:77
-msgid "This LLM backend does not accept {0}"
-msgstr "This LLM backend does not accept {0}"
-
-#: docs/llm/backends/anthropic.py:162 lib/llm/backends/anthropic.py:162
-msgid "The model {0} rejected adaptive thinking; sending requests without it"
-msgstr "The model {0} rejected adaptive thinking; sending requests without it"
-
-#: docs/llm/backends/anthropic.py:206 docs/llm/backends/openai_compat.py:270
-#: lib/llm/backends/anthropic.py:206 lib/llm/backends/openai_compat.py:270
-msgid "The LLM server sent a stream event that is not JSON: {0}"
-msgstr "The LLM server sent a stream event that is not JSON: {0}"
-
-#: docs/llm/backends/anthropic.py:213 docs/llm/backends/openai_compat.py:276
-#: lib/llm/backends/anthropic.py:213 lib/llm/backends/openai_compat.py:276
-msgid "The LLM server reported an error: {0}"
-msgstr "The LLM server reported an error: {0}"
-
-#: docs/llm/backends/ollama.py:57 lib/llm/backends/ollama.py:57
-msgid "Ollama accepts images only, not video or documents"
-msgstr "Ollama accepts images only, not video or documents"
-
-#: docs/llm/backends/ollama.py:181 lib/llm/backends/ollama.py:181
-msgid ""
-"Ollama at {0} rejected the reasoning setting; sending requests without it"
-msgstr ""
-"Ollama at {0} rejected the reasoning setting; sending requests without it"
-
-#: docs/llm/backends/ollama.py:185 lib/llm/backends/ollama.py:185
-msgid ""
-"Ollama at {0} rejected token probabilities; sending requests without them"
-msgstr ""
-"Ollama at {0} rejected token probabilities; sending requests without them"
-
-#: docs/llm/backends/ollama.py:218 lib/llm/backends/ollama.py:218
-msgid "Ollama reported an error: {0}"
-msgstr "Ollama reported an error: {0}"
-
-#: docs/llm/backends/ollama.py:230 lib/llm/backends/ollama.py:230
-msgid "Ollama sent a stream line that is not JSON: {0}"
-msgstr "Ollama sent a stream line that is not JSON: {0}"
-
-#: docs/llm/backends/openai_compat.py:90 lib/llm/backends/openai_compat.py:90
-msgid "This LLM backend does not accept documents"
-msgstr "This LLM backend does not accept documents"
-
-#: docs/llm/backends/openai_compat.py:92 lib/llm/backends/openai_compat.py:92
-msgid "This LLM backend does not accept audio"
-msgstr "This LLM backend does not accept audio"
-
-#: docs/llm/backends/openai_compat.py:220
-#: lib/llm/backends/openai_compat.py:220
-msgid "The LLM server at {0} rejected some request fields; adjusted: {1}"
-msgstr "The LLM server at {0} rejected some request fields; adjusted: {1}"
-
-#: docs/llm/backends/openai_compat.py:249
-#: lib/llm/backends/openai_compat.py:249
-msgid "The LLM response contains no choices"
-msgstr "The LLM response contains no choices"
-
-#: docs/llm/backends/systemone.py:62
-msgid "The audio service needs a question"
-msgstr "The audio service needs a question"
-
-#: docs/llm/backends/systemone.py:67
-msgid "The audio service accepts audio only"
-msgstr "The audio service accepts audio only"
-
-#: docs/llm/backends/systemone.py:70
-msgid "The audio service needs an audio file"
-msgstr "The audio service needs an audio file"
-
-#: docs/llm/backends/systemone.py:104
-msgid "The audio service sent no probability: {0}"
-msgstr "The audio service sent no probability: {0}"
-
-#: tests/test_outstanding_items_tsv_export.py:230
-#: tests/test_outstanding_items_tsv_export.py:245
-#: tests/test_outstanding_items_tsv_export.py:260
-#: ui/translation_windows/outstanding_items/tsv_export.py:91
-msgid "Filled Locales"
-msgstr "Filled Locales"
-
-#: tests/test_outstanding_items_tsv_export.py:231
-#: tests/test_outstanding_items_tsv_export.py:246
-#: tests/test_outstanding_items_tsv_export.py:261
-#: ui/translation_windows/outstanding_items/tsv_export.py:92
-msgid "Still Outstanding"
-msgstr "Still Outstanding"
-
-#: tests/test_outstanding_items_tsv_export.py:232
-#: tests/test_outstanding_items_tsv_export.py:247
-#: ui/translation_windows/outstanding_items/tsv_export.py:93
-msgid "Filled Locale Values"
-msgstr "Filled Locale Values"
-
-#: tests/test_outstanding_items_tsv_export.py:248
-#: tests/test_outstanding_items_tsv_export.py:298
-#: ui/translation_windows/outstanding_items/tsv_export.py:277
-#: ui/translation_windows/outstanding_items/tsv_export.py:293
-msgid "Filled locale values: {0}"
-msgstr "Filled locale values: {0}"
-
-#: tests/test_outstanding_items_tsv_export.py:277
-#: ui/translation_windows/outstanding_items/tsv_export.py:281
-msgid "Also applied on save to: {0}"
-msgstr "Also applied on save to: {0}"
-
-#: tests/test_outstanding_items_tsv_export.py:295
-#: ui/translation_windows/outstanding_items/tsv_export.py:287
-msgid "Pre-filled Keys Not Shown in the Table"
-msgstr "Pre-filled Keys Not Shown in the Table"
-
-#: ui/llm_settings_dialog.py:141
-msgid ""
-"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
-"default model. Some hosted models require a paid subscription - if you see a"
-" \"403 Forbidden\" error, try a different model here."
-msgstr ""
-"Model names are the ones the LLM server lists; the default is {0}, Basalt's "
-"default model. Some hosted models require a paid subscription - if you see a"
-" \"403 Forbidden\" error, try a different model here."
-
-#: ui/llm_settings_dialog.py:264
-msgid "LLM Server (all projects)"
-msgstr "LLM Server (all projects)"
-
-#: ui/llm_settings_dialog.py:269
-msgid "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
-msgstr "OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)"
-
-#: ui/llm_settings_dialog.py:270
-msgid "Ollama"
-msgstr "Ollama"
-
-#: ui/llm_settings_dialog.py:271
-msgid "Anthropic"
-msgstr "Anthropic"
-
-#: ui/llm_settings_dialog.py:275
-msgid "Backend:"
-msgstr "Backend:"
-
-#: ui/llm_settings_dialog.py:278
-msgid "Leave empty to use the backend's default address."
-msgstr "Leave empty to use the backend's default address."
-
-#: ui/llm_settings_dialog.py:279
-msgid "Server URL:"
-msgstr "Server URL:"
-
-#: ui/llm_settings_dialog.py:283
-msgid "Needed for hosted APIs; local servers usually take none."
-msgstr "Needed for hosted APIs; local servers usually take none."
-
-#: ui/llm_settings_dialog.py:284
-msgid "API key:"
-msgstr "API key:"
-
-#: ui/llm_settings_dialog.py:289
-msgid "How long to wait for one response."
-msgstr "How long to wait for one response."
-
-#: ui/llm_settings_dialog.py:290
-msgid "Timeout:"
-msgstr "Timeout:"
-
-#: ui/llm_settings_dialog.py:293
-msgid "Auto"
-msgstr "Auto"
-
-#: ui/llm_settings_dialog.py:296
-msgid ""
-"Reasoning models get a longer minimum timeout. Auto decides by the model "
-"name."
-msgstr ""
-"Reasoning models get a longer minimum timeout. Auto decides by the model "
-"name."
-
-#: ui/llm_settings_dialog.py:298
-msgid "Model reasons before answering:"
-msgstr "Model reasons before answering:"
-
-#: ui/llm_settings_dialog.py:301
-msgid "Test Connection"
-msgstr "Test Connection"
-
-#: ui/llm_settings_dialog.py:362
-msgid "Testing {0} ..."
-msgstr "Testing {0} ..."
-
-#: ui/llm_settings_dialog.py:387
-msgid "Test failed: {0}"
-msgstr "Test failed: {0}"
-
-#: ui/llm_settings_dialog.py:391
-msgid "Not reachable: {0}"
-msgstr "Not reachable: {0}"
-
-#: ui/llm_settings_dialog.py:393
-msgid "Reachable, model loaded"
-msgstr "Reachable, model loaded"
-
-#: ui/llm_settings_dialog.py:393
-msgid "Reachable, model not loaded yet"
-msgstr "Reachable, model not loaded yet"
-
-#: ui/llm_settings_dialog.py:396
-msgid "Models: {0}"
-msgstr "Models: {0}"
-
-#: ui/llm_settings_dialog.py:396
-msgid "(none listed)"
-msgstr "(none listed)"
-
-#: ui/llm_settings_dialog.py:407
-msgid "Not listed by this server: {0}"
-msgstr "Not listed by this server: {0}"
-
-#: ui/llm_settings_dialog.py:409
-msgid "Could not list models: {0}"
-msgstr "Could not list models: {0}"
-
-#: ui/translation_windows/translation_quality_review_window.py:405
-msgid ""
-"Optional catalog-wide LLM review sends token-batched TSV slices to your "
-"configured LLM server (with the per-key/all-locales model set in LLM "
-"Settings), updates a rolling summary between batches, then requests a final "
-"report. Requires loaded translations (e.g. Check Status). Cancel stops "
-"between batches; the current request may still finish."
-msgstr ""
-"Optional catalog-wide LLM review sends token-batched TSV slices to your "
-"configured LLM server (with the per-key/all-locales model set in LLM "
-"Settings), updates a rolling summary between batches, then requests a final "
-"report. Requires loaded translations (e.g. Check Status). Cancel stops "
-"between batches; the current request may still finish."
-
-#: ui/translation_windows/translation_quality_review_window.py:424
-msgid ""
-"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
-" take several minutes."
-msgstr ""
-"Uses the LLM server and the per-key/all-locales model from LLM Settings. May"
-" take several minutes."
-
-#: ui/translation_windows/translation_quality_review_window.py:442
-msgid ""
-"Runs the same background worker/thread lifecycle as a real review, but "
-"answers every model call locally and instantly instead of calling the LLM --"
-" no network calls, no LLM credits used. For re-testing the review pipeline "
-"itself (e.g. after changing its threading code) without paying for a real "
-"run."
-msgstr ""
-"Runs the same background worker/thread lifecycle as a real review, but "
-"answers every model call locally and instantly instead of calling the LLM --"
-" no network calls, no LLM credits used. For re-testing the review pipeline "
-"itself (e.g. after changing its threading code) without paying for a real "
-"run."
-
-#: ui/translation_windows/outstanding_items/window.py:175
-msgid ""
-"This window has unsaved changes. They will be lost if you close it now.\n"
-"\n"
-"Discard the changes and close?"
-msgstr ""
-"This window has unsaved changes. They will be lost if you close it now.\n"
-"\n"
-"Discard the changes and close?"
-
-#: ui/translation_windows/outstanding_items/window.py:180
-msgid ""
-"This window has unsaved changes. They will be lost if you close it now.\n"
-"\n"
-"Save the changes before closing?"
-msgstr ""
-"This window has unsaved changes. They will be lost if you close it now.\n"
-"\n"
-"Save the changes before closing?"
-
-#: ui/translation_windows/outstanding_items/window.py:183
-msgid "Unsaved Changes"
-msgstr "Unsaved Changes"
-
-#: ui/translation_windows/outstanding_items/window.py:258
-msgid ""
-"Send the edits in this window to the main window and write them to the "
-"project's translation files"
-msgstr ""
-"Send the edits in this window to the main window and write them to the "
-"project's translation files"
-
-#: utils/llm_config.py:118
-msgid "The LLM configuration is invalid: {0}"
-msgstr "The LLM configuration is invalid: {0}"

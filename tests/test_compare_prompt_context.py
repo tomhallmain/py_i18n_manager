@@ -18,9 +18,9 @@ def _catalog(pairs, locale="de"):
     return catalog
 
 
-def _text(number, answers, reference="Datei", expected=("datei",)):
+def _text(number, answers, reference="Datei", expected=("datei",), locale="de"):
     return {
-        "id": number, "source": f"File {number}", "reference": reference, "used_in": "",
+        "id": number, "locale": locale, "source": f"File {number}", "reference": reference, "used_in": "",
         "expected_terms": list(expected), "contexts": {variant: "" for variant in answers},
         "answers": {v: [{"text": a, "seconds": 1.0, "error": False}] for v, a in answers.items()},
     }
@@ -35,7 +35,7 @@ def test_only_correct_translations_serve_as_reference():
 def test_held_out_translations_are_removed_from_a_copy():
     catalog = _catalog({"Open file": "Datei \u00f6ffnen", "open file": "datei \u00f6ffnen", "Save": "Speichern"})
     key = next(iter(catalog))
-    result = script.without_translations(catalog, [key], "en", "de")
+    result = script.without_translations(catalog, [key], "en", ["de"])
     assert [group.values.get("de") for group in result.values()] == [None, None, "Speichern"]
     assert catalog[key].values["de"] == "Datei \u00f6ffnen"
 
@@ -123,7 +123,18 @@ def test_summary_compares_with_the_first_variant():
     assert "0/6 0%" in lines[1]
     assert "6/6 100%" in lines[2]
     assert "examples vs. none: 6 better, 0 worse (p=0.03)" in lines
-    assert "  better    1  +datei" in lines
+    assert "  better    1  de +datei" in lines
+
+
+def test_locales_of_one_text_count_as_one_comparison():
+    texts = [
+        _text(1, {"none": "Akte", "examples": "Datei"}),
+        _text(1, {"none": "dossier", "examples": "fichier"}, "fichier", ("fichier",), "fr"),
+    ]
+    lines = script.summary(texts, ["none", "examples"]).splitlines()
+    assert "examples vs. none: 1 better, 0 worse (p=1.00)" in lines
+    assert "  better    1  de +datei; fr +fichier" in lines
+    assert "examples    " + f"{'1/1':>14}" * 2 in lines
 
 
 def test_examples_are_a_second_reference():
@@ -144,7 +155,7 @@ def test_marked_rows_are_counted_per_variant(tmp_path, capsys, delimiter, encodi
     script.write_review(path, texts, random.Random(1))
     content = path.read_text(encoding="utf-8-sig")
     assert content.count("Datei,Datei") == 1  # equal answers share a row
-    content = content.replace("1,,File 1,\u00c4kte", "1,x,File 1,\u00c4kte").replace(",", delimiter)
+    content = content.replace("1,de,,File 1,\u00c4kte", "1,de,x,File 1,\u00c4kte").replace(",", delimiter)
     path.write_text(content, encoding=encoding)
 
     assert script.score(tmp_path) == 0
@@ -152,6 +163,12 @@ def test_marked_rows_are_counted_per_variant(tmp_path, capsys, delimiter, encodi
     assert "none           1 of 1 wrong (100%)" in output
     assert "facts          0 of 1 wrong (0%)" in output
     assert "facts vs. none: 1 better, 0 worse (p=1.00)  better: 1" in output
+
+
+def test_locales_are_listed_or_left_to_the_project():
+    assert script.parse_args(["run", "p", "--locale", "de, fr,de"]).locale == ["de", "fr"]
+    args = script.parse_args(["run", "p"])
+    assert args.locale is None and args.mode is None
 
 
 def test_variants_are_checked_and_ordered():

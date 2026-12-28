@@ -10,11 +10,16 @@ translate them again with more and more context:
   survey      + the request about terms and style
   embeddings  like examples, but chosen by shared words and by meaning
 
+Every variant is a separate request for the same text. The app makes only one of them. As in the
+app, a request asks for one locale ("single") or for all locales of a text ("group"); without
+--mode the setting of the project counts.
+
 embeddings needs an embedding model on a server with an OpenAI-compatible /v1/embeddings: name it
 with --embedding-model, and give --embedding-url if it is not the LLM server.
 
-    python scripts/compare_prompt_context.py run <project> --locale de
-    python scripts/compare_prompt_context.py run <project> --locale de --dry-run
+    python scripts/compare_prompt_context.py run <project>
+    python scripts/compare_prompt_context.py run <project> --locale de,fr --mode single
+    python scripts/compare_prompt_context.py run <project> --dry-run
     python scripts/compare_prompt_context.py score <results folder>
 
 "run" compares the answers with the existing translations and writes review.csv. "better" and
@@ -129,14 +134,14 @@ def keys_from_file(path, translations, default_locale):
     return list(keys), unknown
 
 
-def without_translations(translations, keys, default_locale, locale):
+def without_translations(translations, keys, default_locale, locales):
     """Copy of the catalog in which ``keys`` and entries with the same text are untranslated."""
     held_out = {translations[key].get_source_text(default_locale)[0].casefold() for key in keys}
     result = {}
     for key, group in translations.items():
         if group.get_source_text(default_locale)[0].casefold() in held_out:
             group = copy.copy(group)
-            group.values = {loc: text for loc, text in group.values.items() if loc != locale}
+            group.values = {loc: text for loc, text in group.values.items() if loc not in locales}
         result[key] = group
     return result
 
@@ -247,8 +252,22 @@ def compared_pairs(variants):
     return pairs
 
 
+def rates_by_text(texts, rate):
+    """Average of ``rate(text)`` over the locales of each text; None is left out."""
+    values = defaultdict(list)
+    for text in texts:
+        value = rate(text)
+        if value is not None:
+            values[text["id"]].append(value)
+    return {number: sum(found) / len(found) for number, found in values.items()}
+
+
 def comparison(name, base_name, rates, base, higher_is_better=True):
-    """Result of comparing two variants text by text, and the ids of the better and worse texts."""
+    """Result of comparing two variants text by text, and the ids of the better and worse texts.
+
+    A text counts once, however many locales it was translated into: their results depend on
+    each other.
+    """
     better, worse = [], []
     for number in sorted(rates.keys() & base.keys()):
         if rates[number] != base[number]:
@@ -259,7 +278,7 @@ def comparison(name, base_name, rates, base, higher_is_better=True):
 
 
 def term_changes(text, variant, base):
-    """Terms that one variant uses in more of its answers than the other, as "+a -b"."""
+    """Terms that one variant uses in more of its answers than the other, as "de +a -b"."""
     changes = []
     for term in text["expected_terms"]:
         shares = [
@@ -268,11 +287,21 @@ def term_changes(text, variant, base):
         ]
         if shares[0] != shares[1]:
             changes.append(("+" if shares[0] > shares[1] else "-") + term)
-    return " ".join(changes)
+    return " ".join([text.get("locale", ""), *changes]).strip() if changes else ""
+
+
+def terms_kept(texts, variant):
+    """Number of expected terms that the answers use, and of all expected ones."""
+    answers = [(text, answer) for text in texts for answer in text["answers"].get(variant, ())]
+    kept = sum(term_hits(text, answer) for text, answer in answers)
+    return kept, sum(len(text["expected_terms"]) for text, _answer in answers)
 
 
 def summary(texts, variants):
-    """Table with the measures per variant and the texts that make the difference."""
+    """Table with the measures per variant and the texts that make the difference.
+
+    ``texts`` has one entry for each text and locale; those of one text share the id.
+    """
     lines = [
         f"{'variant':<12}{'terms kept':>16}{'similarity':>12}{'identical':>11}{'errors':>8}{'empty':>7}"
         f"{'context':>9}{'seconds':>9}"
@@ -282,18 +311,16 @@ def summary(texts, variants):
         answers = [(text, answer) for text in texts for answer in text["answers"].get(variant, ())]
         if not answers:
             continue
-        kept = sum(term_hits(text, answer) for text, answer in answers)
-        expected = sum(len(text["expected_terms"]) for text, _answer in answers)
+        kept, expected = terms_kept(texts, variant)
         similarity = sum(
             difflib.SequenceMatcher(None, text["reference"], answer["text"], autojunk=False).ratio()
             for text, answer in answers
         )
         count = len(answers)
-        rates[variant] = {
-            text["id"]: sum(term_hits(text, answer) for answer in text["answers"][variant])
-            / len(text["answers"][variant])
-            for text in texts if text["expected_terms"] and text["answers"].get(variant)
-        }
+        rates[variant] = rates_by_text(
+            texts, lambda text: sum(term_hits(text, answer) for answer in text["answers"][variant])
+            / len(text["answers"][variant]) if text["expected_terms"] and text["answers"].get(variant) else None
+        )
         share = f"{kept}/{expected} {kept / expected:.0%}" if expected else "-"
         lines.append(
             f"{variant:<12}{share:>16}{similarity / count:>12.2f}"
@@ -303,13 +330,22 @@ def summary(texts, variants):
             f"{sum(len(text['contexts'][variant]) for text, _answer in answers) / count:>9.0f}"
             f"{sum(answer['seconds'] for _text, answer in answers) / count:>9.1f}"
         )
+    locales = list(dict.fromkeys(text.get("locale", "") for text in texts))
+    if len(locales) > 1:
+        lines += ["", f"{'terms kept':<12}" + "".join(f"{locale:>14}" for locale in locales)]
+        for variant in rates:
+            shares = [terms_kept([t for t in texts if t["locale"] == locale], variant) for locale in locales]
+            lines.append(f"{variant:<12}" + "".join(
+                f"{f'{kept}/{expected}' if expected else '-':>14}" for kept, expected in shares
+            ))
     lines += ["", "Established terms, with the ids of the texts that differ:"]
-    by_id = {text["id"]: text for text in texts}
     for variant, base in compared_pairs(list(rates)):
         line, better, worse = comparison(variant, base, rates[variant], rates[base])
         lines.append(line)
         for label, numbers in (("better", better), ("worse", worse)):
-            lines.extend(f"  {label:<7}{i:>4}  {term_changes(by_id[i], variant, base)}" for i in numbers)
+            for number in numbers:
+                changes = [term_changes(text, variant, base) for text in texts if text["id"] == number]
+                lines.append(f"  {label:<7}{number:>4}  {'; '.join(filter(None, changes))}")
     lines += [
         "",
         "terms kept   established translations in the reference that the answer uses too; compared as",
@@ -318,6 +354,7 @@ def summary(texts, variants):
         "similarity   to the existing translation, 0 to 1; other wording can be just as good",
         "errors       lost placeholders and other mechanical errors",
         "context      average length in characters",
+        "seconds      per request",
         "p            below 0.05: unlikely to be chance; with few texts only large effects show",
     ]
     return "\n".join(lines)
@@ -334,16 +371,18 @@ def write_review(path, texts, rng):
     """One row per different answer, in random order within a text."""
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["id", "error", "source", "translation", "existing translation", "used in"])
+        writer.writerow(["id", "locale", "error", "source", "translation", "existing translation", "used in"])
         for text in texts:
             answers = sorted({a["text"] for group in text["answers"].values() for a in group if a["text"]})
             rng.shuffle(answers)
             for answer in answers:
-                writer.writerow([text["id"], "", text["source"], answer, text["reference"], text["used_in"]])
+                writer.writerow([
+                    text["id"], text["locale"], "", text["source"], answer, text["reference"], text["used_in"]
+                ])
 
 
 def read_review(path):
-    """``{(id, translation)}`` of the rows marked as wrong; accepts what spreadsheets save."""
+    """Ids as in ``answer_id`` of the rows marked as wrong; accepts what spreadsheets save."""
     data = Path(path).read_bytes()
     try:
         content = data.decode("utf-8-sig")
@@ -352,7 +391,14 @@ def read_review(path):
     header = content.splitlines()[0] if content else ""
     delimiter = max(",;\t", key=header.count)
     rows = csv.DictReader(io.StringIO(content, newline=""), delimiter=delimiter)
-    return {(int(row["id"]), _normalized(row["translation"])) for row in rows if (row["error"] or "").strip()}
+    return {
+        (int(row["id"]), row.get("locale") or "", _normalized(row["translation"]))
+        for row in rows if (row["error"] or "").strip()
+    }
+
+
+def answer_id(text, answer):
+    return text["id"], text.get("locale", ""), _normalized(answer["text"])
 
 
 def _normalized(text):
@@ -363,26 +409,24 @@ def score(folder):
     results = json.loads((Path(folder) / RESULTS_FILE).read_text(encoding="utf-8"))
     wrong = read_review(Path(folder) / REVIEW_FILE)
     texts = results["texts"]
-    known = {(t["id"], _normalized(a["text"])) for t in texts for group in t["answers"].values() for a in group}
+    known = {answer_id(t, a) for t in texts for group in t["answers"].values() for a in group}
     print(f"{len(wrong)} answers marked as wrong")
     if wrong - known:
         print(f"Warning: {len(wrong - known)} of them were changed in the file and cannot be assigned")
     all_rates = {}
     for variant in results["variants"]:
-        rates = {}
-        count = 0
-        for text in texts:
-            marks = [
-                (text["id"], _normalized(a["text"])) in wrong for a in text["answers"].get(variant, ()) if a["text"]
-            ]
-            count += len(marks)
-            if marks:
-                rates[text["id"]] = sum(marks) / len(marks)
+        marks = {
+            index: [answer_id(text, a) in wrong for a in text["answers"].get(variant, ()) if a["text"]]
+            for index, text in enumerate(texts)
+        }
+        count = sum(map(len, marks.values()))
         if not count:
             continue
-        total = sum((t["id"], _normalized(a["text"])) in wrong for t in texts
-                    for a in t["answers"].get(variant, ()) if a["text"])
-        all_rates[variant] = rates
+        total = sum(map(sum, marks.values()))
+        by_text = iter(marks.values())
+        all_rates[variant] = rates_by_text(
+            texts, lambda _text: sum(found) / len(found) if (found := next(by_text)) else None
+        )
         print(f"{variant:<12}{total:>4} of {count} wrong ({total / count:.0%})")
     for variant, base in compared_pairs(list(all_rates)):
         line, better, worse = comparison(variant, base, all_rates[variant], all_rates[base], higher_is_better=False)
@@ -464,21 +508,21 @@ def vectors_from(answer, count):
 # --- Run ----------------------------------------------------------------------------------
 
 
-def build_contexts(variants, key, group, source, locale, excerpts, examples, survey, close_examples=None):
+def build_contexts(variants, key, group, source, locales, excerpts, examples, survey, close_examples=None):
     """Context per variant, in the app's order."""
     from i18n.prompt_context import build_prompt_context, join_context
 
     facts = build_prompt_context([group], source)
     code = excerpts.text_for(key) if excerpts else None
-    similar = examples.text_for(key, source, [locale])
-    conventions = survey.text_for(source, [locale]) if survey else None
+    similar = examples.text_for(key, source, locales)
+    conventions = survey.text_for(source, locales) if survey else None
     parts = {
         "none": (),
         "facts": (facts,),
         "source": (facts, code),
         "examples": (facts, similar, code),
         "survey": (facts, conventions, similar, code),
-        "embeddings": (facts, close_examples.text_for(key, source, [locale]) if close_examples else None, code),
+        "embeddings": (facts, close_examples.text_for(key, source, locales) if close_examples else None, code),
     }
     return {variant: join_context(*parts[variant]) or "" for variant in variants}
 
@@ -491,20 +535,26 @@ def run(args):
     from lib.llm import LLMBatchStoppingException
     from lib.translation_service import TranslationService
     from utils.app_paths import app_data_dir
+    from utils.globals import LLMTranslationMode
     from utils.llm_config import source_excerpts_allowed
     from utils.settings_manager import SettingsManager
 
     project = stored_project_path(args.project)
-    locale = args.locale
     settings = SettingsManager()
     manager = I18NManager(project, settings_manager=settings)
     status = manager.manage_translations()
     translations = manager.translations
     if not translations:
         return f"No translations found in {project}. {status.error_message or ''}"
-    if locale not in manager.locales:
-        return f"No locale {locale}; there are: {', '.join(sorted(manager.locales))}"
     default_locale = settings.get_project_default_locale(project)
+    available = sorted(locale for locale in manager.locales if locale != default_locale)
+    locales = args.locale or available
+    unknown = [locale for locale in locales if locale not in available]
+    if unknown or not locales:
+        return f"No locale {', '.join(unknown)}; there are: {', '.join(available)}"
+    mode = args.mode or (
+        "group" if settings.get_llm_translation_mode(project) == LLMTranslationMode.PER_KEY_ALL_LOCALES else "single"
+    )
     ignore_patterns = tuple(settings.get_quality_review_script_ignore_patterns(project))
 
     rng = random.Random(args.seed)
@@ -513,25 +563,34 @@ def run(args):
         for line in unknown:
             print(f"Not in the catalog: {line}")
     else:
-        candidates = translated_keys(translations, default_locale, locale, ignore_patterns)
+        candidates = translated_keys(translations, default_locale, locales[0], ignore_patterns)
+        for locale in locales[1:]:
+            translated = set(translated_keys(translations, default_locale, locale, ignore_patterns))
+            candidates = [key for key in candidates if key in translated]
         keys = rng.sample(candidates, min(args.count, len(candidates)))
     if not keys:
-        return f"No texts to translate into {locale}"
+        return f"No texts with a translation into {', '.join(locales)}"
 
-    catalog = without_translations(translations, keys, default_locale, locale)
+    catalog = without_translations(translations, keys, default_locale, locales)
     examples = TranslationExamples(catalog, default_locale, ignore_patterns)
-    terms = established_terms(examples.pairs(locale))
+    terms = {locale: established_terms(examples.pairs(locale)) for locale in locales}
     service = TranslationService(
         default_locale=default_locale,
         prompt_template=settings.get_llm_prompt_template(project),
         project_path=project,
         llm_model=args.model,
+        prompt_template_multi_locale=settings.get_llm_prompt_template_multi_locale(project),
+        llm_model_multi_locale=args.model,
     )
-    if "{context}" not in service.prompt_template:
+    template, llm = (
+        (service.prompt_template_multi_locale, service.llm_multi) if mode == "group"
+        else (service.prompt_template, service.llm)
+    )
+    if "{context}" not in template:
         return "The prompt template has no {context} variable, so all variants would be the same"
 
     variants = list(args.variants)
-    model = service.llm.model_name
+    model = llm.model_name
     excerpts = None
     if source_excerpts_allowed(settings.get_llm_source_excerpt_mode(project), model):
         excerpts = SourceExcerpts(source_root(project), lambda: True)
@@ -544,16 +603,19 @@ def run(args):
     sources = {key: catalog[key].get_source_text(default_locale) for key in keys}
     survey = None
     if "survey" in variants:
-        survey = CatalogSurvey(examples, {locale: [source for source, _locale in sources.values()]})
+        survey = CatalogSurvey(examples, {
+            locale: [source for source, _locale in sources.values()] for locale in locales
+        })
         if args.dry_run or not survey.locales:
             print("Variant survey is left out: " + (
-                "it needs the LLM" if args.dry_run else f"too few translations into {locale}"
+                "it needs the LLM" if args.dry_run else "there are too few translations"
             ))
             survey = None
         else:
             print(f"Asking {model} about the existing translations ...", flush=True)
             try:
-                survey.run(locale, service.llm.generate_text)
+                for locale in survey.locales:
+                    survey.run(locale, llm.generate_text)
             except Exception as e:
                 print(f"Variant survey is left out: {e}")
                 survey = None
@@ -571,7 +633,7 @@ def run(args):
                 embeddings.add([source for source, _locale in sources.values()])
                 close_examples = TranslationExamples(catalog, default_locale, ignore_patterns, embeddings.closeness)
                 # Gets the vectors of the whole catalog, so that a failure shows before the translations.
-                close_examples.text_for(keys[0], sources[keys[0]][0], [locale])
+                close_examples.text_for(keys[0], sources[keys[0]][0], locales)
             except Exception as e:
                 reason, close_examples = e, None
         if close_examples is None:
@@ -581,52 +643,73 @@ def run(args):
         return "No variant left to run"
 
     texts = []
+    # Key and the entries of ``texts`` that one request translates.
+    requests = []
     for number, key in enumerate(keys, 1):
         group = catalog[key]
         source, _source_locale = sources[key]
-        reference = group.value_as_text(translations[key].values.get(locale) or "")
-        texts.append({
-            "id": number,
-            "source": source,
-            "reference": reference,
-            "used_in": ", ".join(f"{path}:{line}" for path, line in (group.occurrences or ())[:3]),
-            "expected_terms": expected_terms(source, reference, terms),
-            "contexts": build_contexts(
-                variants, key, group, source, locale, excerpts, examples, survey, close_examples
-            ),
-            "answers": {},
-        })
+        for request_locales in [locales] if mode == "group" else [[locale] for locale in locales]:
+            contexts = build_contexts(
+                variants, key, group, source, request_locales, excerpts, examples, survey, close_examples
+            )
+            entries = []
+            for locale in request_locales:
+                reference = group.value_as_text(translations[key].values.get(locale) or "")
+                entries.append({
+                    "id": number,
+                    "locale": locale,
+                    "source": source,
+                    "reference": reference,
+                    "used_in": ", ".join(f"{path}:{line}" for path, line in (group.occurrences or ())[:3]),
+                    "expected_terms": expected_terms(source, reference, terms[locale]),
+                    "contexts": contexts,
+                    "answers": {},
+                })
+            requests.append((key, entries))
+            texts.extend(entries)
+    total = len(requests) * len(variants) * args.repeat
+    plan = (
+        f"{len(keys)} texts, {', '.join(locales)}, "
+        + ("all locales in one request" if mode == "group" else "one request per locale")
+        + f"\n{total} requests to {model}: each of the {len(variants)} variants translates every text"
+        + (f" {args.repeat} times" if args.repeat > 1 else " once")
+    )
 
     if args.dry_run:
-        for text in texts[:args.show]:
+        for _key, (text, *_others) in requests[:args.show]:
             print(f"\n=== {text['source']}\n{text['contexts'][variants[-1]] or '(no context)'}")
-        print(f"\n{len(texts)} texts, {len(texts) * len(variants) * args.repeat} requests to {model}")
+        print(f"\n{plan}")
         return 0
 
     output = Path(args.output or Path(app_data_dir()) / "prompt_context_comparison"
                   / datetime.now().strftime("%Y%m%d-%H%M%S"))
     output.mkdir(parents=True, exist_ok=True)
 
-    total = len(texts) * len(variants) * args.repeat
-    print(f"{total} requests to {model}; Ctrl+C stops and keeps what is done", flush=True)
+    print(f"{plan}\nCtrl+C stops and keeps what is done", flush=True)
     done = 0
     try:
-        for key, text in zip(keys, texts):
+        for key, entries in requests:
             source, source_locale = sources[key]
             for _attempt in range(args.repeat):
                 # In random order, so that caching and load on the server do not favour a variant.
                 for variant in rng.sample(variants, len(variants)):
+                    context = entries[0]["contexts"][variant] or None
                     start = time.monotonic()
-                    answer = service.translate_with_llm(
-                        source, locale, text["contexts"][variant] or None, source_locale
-                    )
-                    text["answers"].setdefault(variant, []).append({
-                        "text": answer,
-                        "seconds": time.monotonic() - start,
-                        "error": bool(answer) and mechanical_errors(
-                            catalog[key], source, source_locale, locale, answer, ignore_patterns
-                        ),
-                    })
+                    if mode == "group":
+                        answers = service.translate_with_llm_multi_locale(source, locales, context, source_locale)
+                    else:
+                        locale = entries[0]["locale"]
+                        answers = {locale: service.translate_with_llm(source, locale, context, source_locale)}
+                    seconds = time.monotonic() - start
+                    for text in entries:
+                        answer = answers.get(text["locale"]) or ""
+                        text["answers"].setdefault(variant, []).append({
+                            "text": answer,
+                            "seconds": seconds,
+                            "error": bool(answer) and mechanical_errors(
+                                catalog[key], source, source_locale, text["locale"], answer, ignore_patterns
+                            ),
+                        })
                     done += 1
             print(f"{done}/{total}  {_normalized(source)[:70]}", flush=True)
     except KeyboardInterrupt:
@@ -638,22 +721,26 @@ def run(args):
     texts = [t for t in texts if all(len(t["answers"].get(v, ())) == args.repeat for v in variants)]
     if not texts:
         return "No text was completed"
-    results = {"project": project, "locale": locale, "model": model, "seed": args.seed,
+    results = {"project": project, "locales": locales, "mode": mode, "model": model, "seed": args.seed,
                "embedding_model": args.embedding_model if close_examples else None,
                "variants": variants, "texts": texts}
     (output / RESULTS_FILE).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     write_review(output / REVIEW_FILE, texts, rng)
     table = summary(texts, variants)
-    (output / "summary.txt").write_text(table + "\n", encoding="utf-8")
-    print(f"\n{len(texts)} texts, {locale}, {model}\n\n{table}\n")
+    (output / "summary.txt").write_text(f"{plan}\n\n{table}\n", encoding="utf-8")
+    print(f"\n{table}\n")
     print(f"Results: {output}")
     print(f"Mark wrong translations in {REVIEW_FILE} with an x under \"error\", then run:")
     print(f'python scripts/compare_prompt_context.py score "{output}"')
     return 0
 
 
+def _names(value):
+    return list(dict.fromkeys(name.strip() for name in value.split(",") if name.strip()))
+
+
 def _variants(value):
-    names = [name.strip() for name in value.split(",") if name.strip()]
+    names = _names(value)
     unknown = set(names) - set(VARIANTS)
     if unknown or not names:
         raise argparse.ArgumentTypeError(f"choose from {', '.join(VARIANTS)}")
@@ -672,12 +759,14 @@ def parse_args(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("run", help="translate with each variant and compare")
     p.add_argument("project", help="folder of a project with existing translations")
-    p.add_argument("--locale", required=True, help="target locale, e.g. de")
+    p.add_argument("--locale", type=_names, help="target locales, e.g. de or de,fr (default: all)")
+    p.add_argument("--mode", choices=("single", "group"),
+                   help="one locale or all locales per request (default: as set for the project)")
     p.add_argument("--count", type=_positive, default=40, help="number of random texts (default: 40)")
     p.add_argument("--texts", help="file with the message ids to use, one per line, in place of random ones")
     p.add_argument("--variants", type=_variants, default=list(VARIANTS),
                    help=f"comma-separated (default: {','.join(VARIANTS)})")
-    p.add_argument("--repeat", type=_positive, default=1, help="requests per text and variant (default: 1)")
+    p.add_argument("--repeat", type=_positive, default=1, help="how often each variant translates a text (default: 1)")
     p.add_argument("--seed", type=int, default=1, help="choice of the random texts (default: 1)")
     p.add_argument("--model", help="model name (default: the one in the settings)")
     p.add_argument("--embedding-model", help="embedding model for the variant embeddings")
