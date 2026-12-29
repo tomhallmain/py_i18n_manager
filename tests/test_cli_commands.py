@@ -8,11 +8,12 @@ from the app, whose loggers open a file in the user's log folder as they load.
 import json
 import os
 import re
-import site
 import subprocess
 import sys
 
 import pytest
+
+from cli_helpers import entry, files, gettext_project, user_folders
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLI = os.path.join(REPO_ROOT, "cli.py")
@@ -44,53 +45,25 @@ def home(tmp_path):
 
 def _run(home, *args, command="check", start=(CLI,), cwd=None):
     env = {name: value for name, value in os.environ.items() if not name.startswith("PY_I18N_MANAGER")}
-    env.update(HOME=str(home), USERPROFILE=str(home), APPDATA=str(home), PYTHONDONTWRITEBYTECODE="1")
-    env.update(dict.fromkeys(("LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"), str(home)))
-    env.update(dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(home.parent / "temp")))
-    # Packages installed with ``pip install --user`` are found through the home directory.
-    env["PYTHONUSERBASE"] = site.getuserbase()
+    env.update(user_folders(home, home.parent / "temp"))
     return subprocess.run(
         [sys.executable, *start, command, *map(str, args)],
         cwd=cwd or home, env=env, capture_output=True, encoding="utf-8", timeout=120,
     )
 
 
-def _entry(msgid, msgstr=""):
-    return f"msgid {json.dumps(msgid)}\nmsgstr {json.dumps(msgstr, ensure_ascii=False)}\n\n"
-
-
-def _gettext_project(root, **catalogs):
-    """A project whose POT has every msgid used in *catalogs* ({locale: {msgid: msgstr}})."""
-    header = 'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
-    root.mkdir()
-    (root / "requirements.txt").write_text("", encoding="utf-8")
-    msgids = list(dict.fromkeys(msgid for entries in catalogs.values() for msgid in entries))
-    (root / "locale").mkdir()
-    (root / "locale" / "base.pot").write_text(header + "".join(map(_entry, msgids)), encoding="utf-8")
-    for locale, entries in catalogs.items():
-        folder = root / "locale" / locale / "LC_MESSAGES"
-        folder.mkdir(parents=True)
-        text = header + "".join(_entry(msgid, msgstr) for msgid, msgstr in entries.items())
-        (folder / "base.po").write_text(text, encoding="utf-8")
-    return root
-
-
-def _files(root):
-    return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
-
-
 def test_valid_project_exits_with_0_and_writes_nothing(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
-    before = _files(project)
+    project = gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
+    before = files(project)
     result = _run(home, project)
     assert result.returncode == 0, result.stderr
     assert str(project) in result.stderr
-    assert _files(project) == before
+    assert files(project) == before
     assert list(home.iterdir()) == []
 
 
 def test_findings_exit_with_1_and_json_is_the_whole_output(tmp_path, home):
-    project = _gettext_project(
+    project = gettext_project(
         tmp_path / "p",
         de={"Hello {0}": "Grüße {1}", "Use --notes": "--Notizen verwenden", "Open": ""},
     )
@@ -113,17 +86,17 @@ def test_non_breaking_hyphen_in_an_option_is_an_error(tmp_path, home):
         "gh (GitHub CLI) n’est pas installé\u202f; installez\u2011le, "
         "exécutez `gh auth login` ou utilisez {0}upload."
     )
-    project = _gettext_project(tmp_path / "p", fr={original: translation.format("--no\u2011")})
+    project = gettext_project(tmp_path / "p", fr={original: translation.format("--no\u2011")})
     result = _run(home, project, "--format", "json")
     assert result.returncode == 1, result.stderr
     assert [f["check"] for f in json.loads(result.stdout)["findings"]] == ["protected_text"]
 
-    fixed = _gettext_project(tmp_path / "fixed", fr={original: translation.format("--no-")})
+    fixed = gettext_project(tmp_path / "fixed", fr={original: translation.format("--no-")})
     assert _run(home, fixed).returncode == 0
 
 
 def test_rules_file_applies_and_its_errors_exit_with_2(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Open GitHub": "Git-Hub öffnen"})
+    project = gettext_project(tmp_path / "p", de={"Open GitHub": "Git-Hub öffnen"})
     assert _run(home, project).returncode == 0
     rules = project / "locale" / "i18n-rules.toml"
     rules.write_text('protected = ["GitHub"]', encoding="utf-8")
@@ -135,9 +108,9 @@ def test_rules_file_applies_and_its_errors_exit_with_2(tmp_path, home):
 
 
 def test_stale_entries_are_skipped_and_counted(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Open": "Öffnen"})
+    project = gettext_project(tmp_path / "p", de={"Open": "Öffnen"})
     with open(project / "locale" / "de" / "LC_MESSAGES" / "base.po", "a", encoding="utf-8") as f:
-        f.write(_entry("Use --notes", "--Notizen verwenden"))
+        f.write(entry("Use --notes", "--Notizen verwenden"))
     result = _run(home, project)
     assert result.returncode == 0, result.stdout
     # One entry checked, one skipped. The path can contain digits too.
@@ -146,20 +119,20 @@ def test_stale_entries_are_skipped_and_counted(tmp_path, home):
 
 
 def test_untranslated_default_locale_is_not_a_finding(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", en={"Hello {0}": ""}, de={"Hello {0}": "Hallo {0}"})
+    project = gettext_project(tmp_path / "p", en={"Hello {0}": ""}, de={"Hello {0}": "Hallo {0}"})
     result = _run(home, project)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_locale_option_limits_the_check(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo"}, fr={"Hello {0}": "Bonjour {0}"})
+    project = gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo"}, fr={"Hello {0}": "Bonjour {0}"})
     assert _run(home, project, "--locale", "fr").returncode == 0
     assert _run(home, project, "--locale", "de").returncode == 1
     assert _run(home, project, "--locale", "xx").returncode == 2
 
 
 def test_projects_that_cannot_be_read_exit_with_2(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    project = gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
     (project / "locale" / "base.pot").unlink()
     for path in (project, tmp_path / "absent"):
         result = _run(home, path, "--format", "json")
@@ -182,10 +155,10 @@ def test_unreadable_ruby_file_exits_with_2(tmp_path, home):
 
 
 def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Pass --notes": "--Notizen angeben"})
+    project = gettext_project(tmp_path / "p", de={"Pass --notes": "--Notizen angeben"})
     with open(project / "locale" / "de" / "LC_MESSAGES" / "base.po", "a", encoding="utf-8") as f:
-        f.write(_entry("Use --quiet", "--leise verwenden"))
-    before = _files(project)
+        f.write(entry("Use --quiet", "--leise verwenden"))
+    before = files(project)
     command = "check-quality"
 
     result = _run(home, project, "--format", "json", command=command)
@@ -198,7 +171,7 @@ def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
         ("protected_text_changed", ("de",), "Pass --notes", "--Notizen angeben", False),
         ("protected_text_changed", ("de",), "Use --quiet", "--leise verwenden", True),
     }
-    assert _files(project) == before
+    assert files(project) == before
     assert list(home.iterdir()) == []
 
     result = _run(home, project, "--strict", command=command)
@@ -209,17 +182,17 @@ def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
 
 @pytest.mark.parametrize("command", ["status", "check", "check-quality", "list", "rules", "export"])
 def test_imports_no_user_interface_and_writes_nothing(tmp_path, home, command):
-    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
-    before = _files(project)
+    project = gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    before = files(project)
     result = _run(home, project, command=command, start=("-c", _BLOCKED_IMPORTS_RUNNER, REPO_ROOT, CLI))
     assert result.returncode == 0, result.stderr
     assert result.stdout
-    assert _files(project) == before
+    assert files(project) == before
     assert list(home.iterdir()) == []
 
 
 def test_several_pot_files_need_a_choice(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
+    project = gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
     locale = project / "locale"
     (locale / "admin.pot").write_bytes((locale / "base.pot").read_bytes())
     broken = (locale / "de" / "LC_MESSAGES" / "base.po").read_text(encoding="utf-8").replace("Hallo {0}", "Hallo")
@@ -234,10 +207,10 @@ def test_several_pot_files_need_a_choice(tmp_path, home):
 
 
 def _two_pot_project(root):
-    project = _gettext_project(root, de={"Hello": "Hallo", "Open": ""})
+    project = gettext_project(root, de={"Hello": "Hallo", "Open": ""})
     locale = project / "locale"
     (locale / "admin.pot").write_bytes((locale / "base.pot").read_bytes())
-    (locale / "de" / "LC_MESSAGES" / "admin.po").write_text(_entry("Hello", "Hallo"), encoding="utf-8")
+    (locale / "de" / "LC_MESSAGES" / "admin.po").write_text(entry("Hello", "Hallo"), encoding="utf-8")
     return project
 
 
@@ -248,19 +221,19 @@ def _json(result):
 
 def _add_fuzzy(project, msgid, msgstr):
     for name, text in (
-        ("base.pot", _entry(msgid)), ("de/LC_MESSAGES/base.po", "#, fuzzy\n" + _entry(msgid, msgstr)),
+        ("base.pot", entry(msgid)), ("de/LC_MESSAGES/base.po", "#, fuzzy\n" + entry(msgid, msgstr)),
     ):
         with open(project / "locale" / name, "a", encoding="utf-8") as f:
             f.write(text)
 
 
 def test_relative_project_path_counts_from_the_current_directory(tmp_path, home):
-    _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
     assert _run(home, "p", cwd=tmp_path).returncode == 0
 
 
 def test_status_counts_the_states_per_locale(tmp_path, home):
-    project = _gettext_project(
+    project = gettext_project(
         tmp_path / "p", de={"Hello": "Hallo", "Open": ""}, fr={"Hello": "Bonjour", "Open": "Ouvrir"},
     )
     _add_fuzzy(project, "Close", "Schließen")
@@ -284,7 +257,7 @@ def test_status_names_the_pot_files_without_a_choice(tmp_path, home):
 
 
 def test_list_filters_and_limits(tmp_path, home):
-    project = _gettext_project(
+    project = gettext_project(
         tmp_path / "p", de={"Hello": "Hallo", "Open": "", "Close": ""}, fr={"Hello": "", "Open": "Ouvrir"},
     )
 
@@ -308,7 +281,7 @@ def test_list_filters_and_limits(tmp_path, home):
 
 
 def test_rules_are_given_as_written(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    project = gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
     assert _json(_run(home, project, "--format", "json", command="rules"))["rules"] == {}
     path = project / "locale" / "i18n-rules.toml"
     path.write_text('protected = ["GitHub"]\n[[terms]]\nsource = "release"\nde = "Release"\n', encoding="utf-8")
@@ -321,7 +294,7 @@ def test_rules_are_given_as_written(tmp_path, home):
 
 
 def test_export_writes_a_correction_list(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Hello": "Grüße", "Two\nlines": ""}, fr={"Hello": "Bonjour"})
+    project = gettext_project(tmp_path / "p", de={"Hello": "Grüße", "Two\nlines": ""}, fr={"Hello": "Bonjour"})
     expected = (
         "locale\tmsgctxt\tmsgid\tcurrent\tproposed\tseverity\tnote\n"
         "de\t\tHello\tGrüße\t\t\t\n"
@@ -341,7 +314,7 @@ def test_app_settings_apply_only_on_request_and_stay_unchanged(tmp_path, home):
     settings.write_text(json.dumps({
         "project_settings": {str(project): {"pot_domain": "admin", "default_locale": "fr"}},
     }), encoding="utf-8")
-    before = _files(home)
+    before = files(home)
 
     def status(*options):
         data = _json(_run(home, project, "--format", "json", *options, command="status"))
@@ -351,6 +324,24 @@ def test_app_settings_apply_only_on_request_and_stay_unchanged(tmp_path, home):
     assert status("--app-settings") == ("admin", "fr")
     assert status("--app-settings", "--pot", "base", "--default-locale", "en") == ("base", "en")
     assert _run(home, project, "--app-settings", command="check").returncode == 1
-    assert _files(home) == before
+    assert files(home) == before
     # The copy can contain an API key, so none may stay behind.
     assert list((tmp_path / "temp").iterdir()) == []
+
+
+def test_files_outside_of_the_given_folder_are_refused(tmp_path, home):
+    project = gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    assert _run(home, project, "--inside", tmp_path).returncode == 0
+    assert _run(home, project, "--inside", tmp_path / "other", "--inside", project).returncode == 0
+    result = _run(home, project, "--inside", tmp_path / "other")
+    assert (result.returncode, result.stdout) == (2, "")
+
+
+def test_server_needs_a_folder_and_the_sdk(tmp_path, home):
+    assert _run(home, command="mcp").returncode == 2
+    assert _run(home, "--root", tmp_path / "absent", command="mcp").returncode == 2
+    without_sdk = "import runpy, sys; sys.modules['mcp'] = None; sys.path.insert(0, sys.argv.pop(1)); " \
+        "sys.argv.pop(0); runpy.run_path(sys.argv[0], run_name='__main__')"
+    result = _run(home, "--root", tmp_path, command="mcp", start=("-c", without_sdk, REPO_ROOT, CLI))
+    assert (result.returncode, result.stdout) == (2, "")
+    assert "requirements-mcp.txt" in result.stderr

@@ -2,7 +2,7 @@
 
 import argparse
 
-from cli_commands import check, check_quality, export, list_entries, rules, status
+from cli_commands import check, check_quality, export, list_entries, rules, serve, status
 from utils.translations import _
 
 COMMANDS = (status, check, check_quality, list_entries, rules, export)
@@ -26,6 +26,12 @@ def parse_args(argv):
             "--app-settings", action="store_true",
             help=_("Use a copy of the app's settings, with those of the project"),
         )
+        subparser.add_argument(
+            "--inside", action="append", metavar="PATH",
+            help=_("Refuse a project with files outside of this folder; can be repeated"),
+        )
         command.add_options(subparser)
         subparser.set_defaults(run=command.run)
+    # For the list of commands; the runner starts the server without this parser.
+    subparsers.add_parser(serve.NAME, help=serve.get_description())
     return parser.parse_args(argv)

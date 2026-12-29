@@ -1,0 +1,2 @@
+# For "python cli.py mcp" and its tests; needs Python 3.11 or newer.
+mcp>=2.4,<3

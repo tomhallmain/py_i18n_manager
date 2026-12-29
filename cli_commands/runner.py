@@ -16,6 +16,7 @@ from utils.settings_copy import copy_user_files, find_user_files
 from utils.smoke_test import SCRATCH_DIR_ENV, isolate_environment
 
 APP_SETTINGS_OPTION = "--app-settings"
+SERVER_COMMAND = "mcp"
 
 
 def main(argv=None):
@@ -23,6 +24,10 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    if argv[:1] == [SERVER_COMMAND]:
+        from cli_commands import serve
+
+        return serve.main(argv[1:])
     os.environ.pop(SCRATCH_DIR_ENV, None)
     user_files = find_user_files()
     scratch = isolate_environment()

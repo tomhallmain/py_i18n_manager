@@ -79,6 +79,47 @@ The findings of `check-quality` are all hints, so it exits with 1 only with `--s
 For a Python project with several POT files, `--pot admin` selects `admin.pot`. Without it, `status`
 lists the names and the other commands that read translations exit with 2.
 
+## MCP server
+
+`cli.py mcp` lets an [MCP](https://modelcontextprotocol.io) client on the same machine inspect
+translation projects. It speaks MCP over standard input and output, opens no network port and needs
+Python 3.11 or newer and one more package:
+
+```bash
+pip install -r requirements-mcp.txt
+```
+
+The client starts the server itself. Many clients take a configuration like this one, with absolute
+paths; `command` is the Python of the environment with the app's packages:
+
+```json
+{
+  "mcpServers": {
+    "i18n": {
+      "command": "C:/path/to/env/python.exe",
+      "args": ["C:/path/to/i18n-manager/cli.py", "mcp", "--root", "C:/projects"]
+    }
+  }
+}
+```
+
+| Tool | Command |
+|---|---|
+| `project_status` | `status` |
+| `check_translations` | `check` |
+| `review_quality` | `check-quality` |
+| `list_entries` | `list` |
+| `project_rules` | `rules` |
+
+- The tools only read. Results have at most 100 items unless the call asks for more, up to 1000.
+- `--root` can be repeated. Projects outside of these folders are refused, also if links lead there.
+- With `--app-settings` the server uses a copy of the app's settings, like the commands.
+- The client's model sees the texts, comments and file references of the projects. Only allow
+  folders whose contents may go to the provider of that model.
+- Texts from a project can contain instructions aimed at a model. The server marks results as data,
+  but whether the model heeds that is up to the client.
+- Each call is logged to standard error with tool, project and outcome.
+
 ## Project rules
 
 `i18n-rules.toml` in the project's locale folder, versioned with the project, tells the quality
