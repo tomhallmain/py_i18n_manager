@@ -88,3 +88,27 @@ class EntryList(Page):
 class RulesResult(BaseModel):
     rules_file: Optional[str] = Field(description="Null if the project has no rules.")
     rules: Dict[str, Any]
+
+
+class WriteResult(BaseModel):
+    changed_files: List[str]
+    notes: List[str] = Field(description="What to do next, or to look out for.")
+
+
+class AppliedRow(BaseModel):
+    locale: str
+    msgctxt: str
+    msgid: str
+    status: str = Field(description=(
+        "applied (in a dry run: would be applied), done (already the text), check_failed, "
+        "differs (current is not the text in the file), conflicting, list_value, unknown_message, "
+        "unknown_locale or no_proposal."
+    ))
+    reason: str
+    catalog_text: Optional[str] = Field(description="The text before the call; null if there is no such entry.")
+
+
+class ApplyResult(WriteResult):
+    dry_run: bool
+    applied: int = Field(description="Number of translations written; 0 in a dry run.")
+    rows: List[AppliedRow] = Field(description="One for each translation of the call, in the same order.")

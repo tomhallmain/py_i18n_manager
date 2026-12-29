@@ -103,7 +103,7 @@ These commands write to the project, following the [write policy](#write-policy-
 ## MCP server
 
 `cli.py mcp` lets an [MCP](https://modelcontextprotocol.io) client on the same machine inspect
-translation projects. It speaks MCP over standard input and output, opens no network port and needs
+translation projects and, if allowed, edit them. It speaks MCP over standard input and output, opens no network port and needs
 Python 3.11 or newer and one more package:
 
 ```bash
@@ -131,8 +131,16 @@ paths; `command` is the Python of the environment with the app's packages:
 | `review_quality` | `check-quality` |
 | `list_entries` | `list` |
 | `project_rules` | `rules` |
+| `apply_translations`, only with `--allow-write` | `apply` |
+| `write_locale_files`, only with `--allow-write` | `write` |
+| `compile_catalogs`, only with `--allow-write` | `compile` |
+| `sync_base`, only with `--allow-sync` | `sync-base` |
 
-- The tools only read. Results have at most 100 items unless the call asks for more, up to 1000.
+- Without these two options the tools only read. The options go after `"mcp"`, like `--root`, and
+  neither includes the other. `--allow-sync` lets the client run code of Rails projects.
+- The server never writes files with plural forms or proposals that fail a check. Use the commands
+  with their options for that.
+- Results have at most 100 items unless the call asks for more, up to 1000.
 - `--root` can be repeated. Projects outside of these folders are refused, also if links lead there.
 - With `--app-settings` the server uses a copy of the app's settings, like the commands.
 - The client's model sees the texts, comments and file references of the projects. Only allow

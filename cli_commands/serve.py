@@ -17,7 +17,7 @@ NAME = SERVER_COMMAND
 
 
 def get_description():
-    return _("Serve the reading commands to an MCP client over standard input and output.")
+    return _("Serve these commands to an MCP client over standard input and output.")
 
 
 def add_options(parser):
@@ -28,6 +28,13 @@ def add_options(parser):
     parser.add_argument(
         "--app-settings", action="store_true",
         help=_("Use a copy of the app's settings, with those of the project"),
+    )
+    parser.add_argument(
+        "--allow-write", action="store_true", help=_("Also offer the tools that change translation files"),
+    )
+    parser.add_argument(
+        "--allow-sync", action="store_true",
+        help=_("Also offer the tool that updates the base file, which can run code of the project"),
     )
 
 
@@ -58,7 +65,9 @@ def main(argv):
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     try:
-        create_server(args.roots, app_settings=args.app_settings).run()
+        create_server(
+            args.roots, app_settings=args.app_settings, allow_write=args.allow_write, allow_sync=args.allow_sync,
+        ).run()
     except KeyboardInterrupt:
         pass
     return EXIT_OK

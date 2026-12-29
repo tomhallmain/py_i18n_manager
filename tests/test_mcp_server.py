@@ -19,6 +19,8 @@ from mcp_server.server import create_server
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = {"project_status", "check_translations", "review_quality", "list_entries", "project_rules"}
+WRITE_TOOLS = {"apply_translations", "write_locale_files", "compile_catalogs"}
+WRITING = {"allow_write": True}
 
 
 @pytest.fixture
@@ -49,25 +51,33 @@ def _with_client(root, action, **options):
     return anyio.run(run)
 
 
-def _call(root, tool, project, *, app_settings=False, **arguments):
+def _call(root, tool, project, options=None, **arguments):
     result = _with_client(
-        root, lambda client: client.call_tool(tool, {"project": str(project), **arguments}), app_settings=app_settings
+        root, lambda client: client.call_tool(tool, {"project": str(project), **arguments}), **(options or {})
     )
     assert not result.is_error, result.content
     return result.structured_content
 
 
-def _error(root, tool, project, **arguments):
-    result = _with_client(root, lambda client: client.call_tool(tool, {"project": str(project), **arguments}))
+def _error(root, tool, project, options=None, **arguments):
+    result = _with_client(
+        root, lambda client: client.call_tool(tool, {"project": str(project), **arguments}), **(options or {})
+    )
     assert result.is_error
     return result.content[0].text
 
 
-def test_offers_only_reading_tools(root):
-    tools = {tool.name: tool for tool in _with_client(root, lambda client: client.list_tools()).tools}
-    assert set(tools) == TOOLS
-    for tool in tools.values():
-        assert tool.annotations.read_only_hint
+@pytest.mark.parametrize("options, more", [
+    ({}, set()),
+    ({"allow_write": True}, WRITE_TOOLS),
+    ({"allow_sync": True}, {"sync_base"}),
+    ({"allow_write": True, "allow_sync": True}, WRITE_TOOLS | {"sync_base"}),
+])
+def test_offers_only_the_allowed_tools(root, options, more):
+    tools = {tool.name: tool for tool in _with_client(root, lambda client: client.list_tools(), **options).tools}
+    assert set(tools) == TOOLS | more
+    for name, tool in tools.items():
+        assert tool.annotations.read_only_hint == (name in TOOLS)
         assert tool.description and tool.output_schema
 
 
@@ -145,7 +155,87 @@ def test_app_settings_are_used_on_request(root, home):
     settings.parent.mkdir()
     settings.write_text(json.dumps({"project_settings": {str(project): {"default_locale": "fr"}}}), encoding="utf-8")
     assert _call(root, "project_status", project)["default_locale"] == "en"
-    assert _call(root, "project_status", project, app_settings=True)["default_locale"] == "fr"
+    assert _call(root, "project_status", project, {"app_settings": True})["default_locale"] == "fr"
+
+
+def _po(project):
+    return project / "locale" / "de" / "LC_MESSAGES" / "base.po"
+
+
+def _proposal(msgid, current, proposed):
+    return {"locale": "de", "msgid": msgid, "current": current, "proposed": proposed}
+
+
+def test_applies_and_compiles_translations(root):
+    project = gettext_project(root / "p", de={"Hello {0}": "Hallo {0}", "Open": "", "Save": "Speichern"})
+    before = files(project)
+    proposals = [
+        _proposal("Open", "", "Öffnen"), _proposal("Hello {0}", "Hallo {0}", "Hi"), _proposal("Save", "?", "Sichern"),
+    ]
+    dry = _call(root, "apply_translations", project, WRITING, translations=proposals, dry_run=True)
+    assert (dry["dry_run"], dry["applied"], files(project)) == (True, 0, before)
+
+    result = _call(root, "apply_translations", project, WRITING, translations=proposals)
+    assert [row["status"] for row in result["rows"]] == ["applied", "check_failed", "differs"]
+    assert (result["applied"], result["changed_files"]) == (1, [str(_po(project))])
+    assert "Öffnen" in _po(project).read_text(encoding="utf-8")
+
+    compiled = _call(root, "compile_catalogs", project, WRITING)
+    assert compiled["changed_files"] == [str(_po(project).with_suffix(".mo"))]
+
+
+def test_simultaneous_writes_do_not_lose_translations(root):
+    msgids = ["Open", "Save", "Close"]
+    project = gettext_project(root / "p", de=dict.fromkeys(msgids, ""))
+
+    async def apply_all(client):
+        async with anyio.create_task_group() as tasks:
+            for msgid in msgids:
+                tasks.start_soon(client.call_tool, "apply_translations", {
+                    "project": str(project), "translations": [_proposal(msgid, "", f"{msgid} auf Deutsch")],
+                })
+
+    _with_client(root, apply_all, **WRITING)
+    text = _po(project).read_text(encoding="utf-8")
+    assert all(f"{msgid} auf Deutsch" in text for msgid in msgids)
+
+
+def test_a_cancelled_write_is_finished(root):
+    project = gettext_project(root / "p", de={"Hello": "Hallo"}, fr={"Hello": "Bonjour", "Open": "Ouvrir"})
+
+    async def run():
+        with anyio.move_on_after(0.01):
+            await commands.run_command("write", ["--", str(project)], timeout=None, finish=True)
+
+    anyio.run(run)
+    assert 'msgid "Open"' in _po(project).read_text(encoding="utf-8")
+
+
+def test_write_and_sync(root):
+    project = gettext_project(root / "p", de={"Hello": "Hallo"})
+    (project / "main.py").write_text('_("Hello")\n_("From the sources")\n', encoding="utf-8")
+    synced = _call(root, "sync_base", project, {"allow_sync": True})
+    assert synced["changed_files"] == [str(project / "locale" / "base.pot")]
+    written = _call(root, "write_locale_files", project, WRITING, locales=["de"])
+    assert written["changed_files"] == [str(_po(project))]
+    assert "From the sources" in _po(project).read_text(encoding="utf-8")
+
+
+def test_refuses_writes_to_plural_files_and_outside_of_the_roots(root, tmp_path):
+    outside = gettext_project(tmp_path / "outside", de={"Hello": "Hallo", "Open": ""})
+    before = files(outside)
+    proposals = [_proposal("Open", "", "Öffnen")]
+    assert "Outside" in _error(root, "apply_translations", outside, WRITING, translations=proposals)
+    assert "Outside" in _error(root, "write_locale_files", outside, WRITING)
+    assert "Outside" in _error(root, "sync_base", outside, {"allow_sync": True})
+    assert files(outside) == before
+
+    project = gettext_project(root / "p", de={"Hello": "Hallo", "Open": ""})
+    with open(_po(project), "a", encoding="utf-8") as f:
+        f.write('msgid "file"\nmsgid_plural "files"\nmsgstr[0] "Datei"\nmsgstr[1] "Dateien"\n')
+    before = files(project)
+    assert "plural" in _error(root, "apply_translations", project, WRITING, translations=proposals)
+    assert files(project) == before
 
 
 def test_a_command_that_takes_too_long_is_ended(root):
