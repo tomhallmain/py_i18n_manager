@@ -1,5 +1,5 @@
 import os
-from typing import Dict, Optional, Set
+from typing import Dict, Iterable, Optional, Set
 
 from utils.globals import ProjectType
 from utils.project_detector import ProjectDetector
@@ -237,6 +237,14 @@ class I18NManager(I18NManagerBase):
     def write_po_files(self, modified_locales, results):
         """Write translation files for modified locales."""
         return self._manager.write_po_files(modified_locales, results)
+    
+    def find_plural_entries(self, locales: Optional[Iterable[str]] = None) -> Dict[str, int]:
+        """Files with plural forms, whose texts cannot be edited, with their number of plural entries."""
+        return self._manager.find_plural_entries(locales)
+    
+    def set_plural_loss_allowed(self, allowed: bool) -> None:
+        """Record whether the user agreed to write files with plural forms."""
+        self._manager.set_plural_loss_allowed(allowed)
     
     def get_invalid_translations(self):
         """Calculate invalid translations and return them in a structured format."""

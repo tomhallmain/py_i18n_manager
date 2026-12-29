@@ -151,3 +151,26 @@ class TestI18NManagerDelegation:
             mgr = I18NManager(tmpdir, project_type=ProjectType.RUBY)
             mgr._manager._custom_attr = "hello"
             assert mgr._custom_attr == "hello"
+
+    def test_plural_check_and_consent_reach_the_inner_manager(self, tmp_path):
+        """With a real project: the main window and the cross-project analysis go through I18NManager."""
+        header = 'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+        folder = tmp_path / "locale" / "fr" / "LC_MESSAGES"
+        folder.mkdir(parents=True)
+        (tmp_path / "locale" / "base.pot").write_text(header + 'msgid "Hello"\nmsgstr ""\n', encoding="utf-8")
+        po = folder / "base.po"
+        po.write_text(
+            header + 'msgid "Hello"\nmsgstr "Bonjour"\n\n'
+            'msgid "{0} file"\nmsgid_plural "{0} files"\nmsgstr[0] "{0} fichier"\nmsgstr[1] "{0} fichiers"\n',
+            encoding="utf-8",
+        )
+        mgr = I18NManager(str(tmp_path), project_type=ProjectType.PYTHON)
+        mgr.manage_translations()
+        assert mgr.find_plural_entries() == {str(po): 1}
+        assert mgr.find_plural_entries({"de"}) == {}
+
+        assert not mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"}).action_successful
+        mgr.set_plural_loss_allowed(True)
+        assert mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"}).action_successful
+        mgr.set_plural_loss_allowed(False)
+        assert not mgr._manager._plural_loss_allowed

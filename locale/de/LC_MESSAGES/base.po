@@ -4629,7 +4629,7 @@ msgstr "Interpunktionsstil"
 #: i18n/translation_quality_review.py:235
 #: tests/test_translation_quality_review.py:1018
 msgid "\"{0}\" is not translated as \"{1}\"."
-msgstr "„{0}\" ist nicht als „{1}\" übersetzt."
+msgstr "„{0}“ ist nicht als „{1}“ übersetzt."
 
 #: i18n/translation_quality_review.py:237
 #: tests/test_translation_quality_review.py:1019
@@ -4732,7 +4732,7 @@ msgid ""
 "Earlier text: {0}\n"
 "Text now: {1}"
 msgstr ""
-"Vorschlag, nicht gespeichert: Übersetzung einer ähnlichen Nachricht, die entfernt wurde. Bearbeiten Sie sie, oder wählen Sie „Übersetzung bestätigen\" im Kontextmenü.\n"
+"Vorschlag, nicht gespeichert: Übersetzung einer ähnlichen Nachricht, die entfernt wurde. Bearbeiten Sie sie, oder wählen Sie „Übersetzung bestätigen“ im Kontextmenü.\n"
 "\n"
 "Früherer Text: {0}\n"
 "Text jetzt: {1}"
