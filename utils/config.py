@@ -9,6 +9,14 @@ from utils.translations import _
 
 logger = get_logger("config")
 
+# Defaults of earlier versions, by dotted key. User config files can contain a copy of
+# every default, so a stored former default is dropped on load and the current default
+# applies. A default that is changed has to be added here; the former value can then no
+# longer be chosen in the user config.
+FORMER_DEFAULTS = {
+    "ui.recent_projects.max_items": (10,),
+}
+
 
 class ConfigManager:
     def __init__(self):
@@ -50,8 +58,23 @@ class ConfigManager:
             except Exception as e:
                 logger.warning(_("Could not load user config: {0}").format(e))
         
+        self._drop_former_defaults(user_config)
+        self.default_config = default_config
+        self.user_config = user_config
+
         # Merge configs, user config takes precedence
         return self.merge_configs(default_config, user_config)
+
+    @staticmethod
+    def _drop_former_defaults(user_config):
+        """Remove values that are a copy of an earlier version's default (FORMER_DEFAULTS)."""
+        for key, former_values in FORMER_DEFAULTS.items():
+            *parents, last = key.split('.')
+            current = user_config
+            for k in parents:
+                current = current.get(k) if isinstance(current, dict) else None
+            if isinstance(current, dict) and current.get(last) in former_values:
+                del current[last]
     
     def merge_configs(self, default, user):
         """Recursively merge user config with default config."""
@@ -88,9 +111,13 @@ class ConfigManager:
             return default
     
     def set(self, key, value):
-        """Set a configuration value using dot notation."""
+        """Set a configuration value using dot notation.
+
+        Only the user's own values are written: a stored copy of the defaults would keep
+        later changes of them from taking effect.
+        """
         keys = key.split('.')
-        current = self.config
+        current = self.user_config
         
         # Navigate to the correct nested location
         for k in keys[:-1]:
@@ -99,12 +126,14 @@ class ConfigManager:
             current = current[k]
             
         current[keys[-1]] = value
-        return self.save_user_config(self.config)
+        # Applies for this session even if saving fails.
+        self.config = self.merge_configs(self.default_config, self.user_config)
+        return self.save_user_config(self.user_config)
 
     def remove(self, key):
         """Remove a value using dot notation, so that its default applies again."""
         *parents, last = key.split('.')
-        current = self.config
+        current = self.user_config
         for k in parents:
             current = current.get(k)
             if not isinstance(current, dict):
@@ -112,7 +141,8 @@ class ConfigManager:
         if last not in current:
             return True
         del current[last]
-        return self.save_user_config(self.config)
+        self.config = self.merge_configs(self.default_config, self.user_config)
+        return self.save_user_config(self.user_config)
 
 
 # Single shared instance; all config reads/writes go through this.
