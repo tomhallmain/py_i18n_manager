@@ -2,10 +2,14 @@
 
 import argparse
 
-from cli_commands import check, check_quality, export, list_entries, rules, serve, status
+from cli_commands import (
+    apply, check, check_quality, compile_catalogs, export, list_entries, rules, serve, status, sync_base, write_files,
+)
 from utils.translations import _
 
-COMMANDS = (status, check, check_quality, list_entries, rules, export)
+COMMANDS = (
+    status, check, check_quality, list_entries, rules, export, apply, write_files, compile_catalogs, sync_base,
+)
 
 
 def parse_args(argv):

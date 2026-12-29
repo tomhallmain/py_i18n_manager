@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from collections import defaultdict
 from typing import Optional
 
+from utils.child_environment import user_environment
 from utils.logging_setup import get_logger
 from utils.subprocess_flags import NO_CONSOLE_WINDOW
 
@@ -119,7 +120,7 @@ class SyncBaseFromUnusedResult:
 
 
 def _bundle_subprocess_env() -> dict[str, str]:
-    env = os.environ.copy()
+    env = user_environment()
     extra = os.environ.get("I18N_MANAGER_PATH_EXTRA", "").strip()
     if extra:
         env["PATH"] = extra + os.pathsep + env.get("PATH", "")

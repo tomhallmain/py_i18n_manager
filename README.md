@@ -58,7 +58,7 @@ python cli.py <command> <project>
 | `rules` | the project's rules file |
 | `export` | a [correction list](#correction-lists), to standard output or `--output FILE` |
 
-None of them changes the translations. `--locale de` limits the output to a locale and can be
+These commands only read. `--locale de` limits the output to a locale and can be
 repeated, `--default-locale` names the locale of the original texts (default: `en`), and
 `--format json` gives JSON; `python cli.py <command> --help` lists the options of a command.
 
@@ -78,6 +78,27 @@ The findings of `check-quality` are all hints, so it exits with 1 only with `--s
 
 For a Python project with several POT files, `--pot admin` selects `admin.pot`. Without it, `status`
 lists the names and the other commands that read translations exit with 2.
+
+These commands write to the project, following the [write policy](#write-policy-by-project-type):
+
+| Command | Effect |
+|---|---|
+| `apply <project> <list>` | enters the proposals of a [correction list](#correction-lists) |
+| `write` | brings the locale files in line with the base file |
+| `compile` | creates the MO files of a Python project |
+| `sync-base` | creates or updates the base file from the sources |
+
+- Each lists the files it changed. Commit or back up the project first, and reload it if it is open in
+  the app: the app writes the texts it has in memory.
+- `apply` only accepts a proposal if the text is still exactly `current` (empty for a missing
+  translation) and the proposal passes the checks. `--include-failed` applies those that fail a check
+  too, `--dry-run` only shows the result. It exits with 1 if rows are left. The list can come
+  from standard input (`-`) and, with `--input-format json`, be a JSON list of objects.
+- `apply` and `write` write whole locale files. That includes the usual repairs of spaces and
+  newlines and the removal of stale entries.
+- PO files with plural forms are only written with `--allow-plural-files`.
+- `sync-base` always uses a copy of the app's settings, which make up the header of a POT file. For
+  Rails projects with a Gemfile it runs `bundle exec i18n-tasks`, and with it code of the project.
 
 ## MCP server
 

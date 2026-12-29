@@ -59,7 +59,8 @@ class Project:
             raise CommandError(_("Locales not found in the project: {0}").format(", ".join(unknown)))
 
 
-def _require_inside(paths: Iterable[str], roots: Tuple[str, ...]) -> None:
+def require_inside(paths: Iterable[str], roots: Tuple[str, ...]) -> None:
+    """Raise CommandError for a path outside of the folders, if there are any."""
     for path in paths:
         if roots and not is_inside(path, roots):
             raise CommandError(_("Outside of the allowed folders: {0}").format(path))
@@ -70,7 +71,7 @@ def open_project(args) -> Project:
     if not os.path.isdir(args.project):
         raise CommandError(_("Project path does not exist: {0}").format(args.project))
     roots = tuple(args.inside or ())
-    _require_inside([args.project], roots)
+    require_inside([args.project], roots)
     # Without --app-settings, these are the bundled defaults.
     settings = SettingsManager()
     if args.app_settings:
@@ -89,7 +90,7 @@ def open_project(args) -> Project:
         settings_manager=settings if args.app_settings else None,
     )
     rules_path = manager.get_project_rules_path()
-    _require_inside([os.path.dirname(rules_path), rules_path], roots)
+    require_inside([os.path.dirname(rules_path), rules_path], roots)
     return Project(manager, path, default_locale, tuple(ignore_patterns), roots)
 
 
@@ -104,8 +105,8 @@ def needs_pot_choice(project: Project, pot: Optional[str]) -> bool:
     )
 
 
-def load_translations(project: Project, pot: Optional[str]) -> None:
-    """Read the project's translations; raises CommandError if that is not possible in full."""
+def choose_pot(project: Project, pot: Optional[str]) -> None:
+    """Manage the POT file of this name; raises CommandError if there is none or the choice is open."""
     manager = project.manager
     domains = manager.list_pot_domains()
     # Using only one of them unasked would look like a result for the whole project.
@@ -118,7 +119,12 @@ def load_translations(project: Project, pot: Optional[str]) -> None:
             raise CommandError(_("POT file not found: {0}").format(pot))
         manager.set_pot_domain(pot)
 
-    _require_inside(manager.list_translation_file_paths(), project.allowed_roots)
+
+def load_translations(project: Project, pot: Optional[str]) -> None:
+    """Read the project's translations; raises CommandError if that is not possible in full."""
+    manager = project.manager
+    choose_pot(project, pot)
+    require_inside(manager.list_translation_file_paths(), project.allowed_roots)
     results = manager.manage_translations()
     if not results.action_successful:
         raise CommandError(results.error_message or _("The translations could not be read."))

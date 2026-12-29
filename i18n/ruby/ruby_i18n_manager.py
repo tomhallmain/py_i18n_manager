@@ -29,6 +29,7 @@ from .yaml_parser_utils import (
     ruamel_yaml_dump_new_file,
 )
 
+from utils.child_environment import user_environment
 from utils.logging_setup import get_logger
 from utils.nested_mapping import add_to_nested_dict, get_nested_value, remove_from_nested_dict
 from utils.translations import _
@@ -1391,7 +1392,7 @@ msgstr ""
         ``I18N_MANAGER_PATH_EXTRA`` (if set) is prepended to ``PATH`` so GUI-started
         processes can find Ruby/Bundler without changing the system PATH.
         """
-        env = os.environ.copy()
+        env = user_environment()
         extra = os.environ.get("I18N_MANAGER_PATH_EXTRA", "").strip()
         if extra:
             env["PATH"] = extra + os.pathsep + env.get("PATH", "")
