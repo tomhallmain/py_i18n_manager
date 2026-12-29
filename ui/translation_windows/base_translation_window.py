@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QAction, QBrush
 from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox
 
 from i18n.project_rules import ProjectRules
@@ -85,6 +86,8 @@ class BaseTranslationWindow(SmartWindow):
             offset_x=offset_x,
             offset_y=offset_y,
         )
+        # Translations confirmed by the user, as (key, locale), until they are saved.
+        self._confirmations: list[tuple[Any, str]] = []
 
     def setup_table(self):
         """Set up the common table configuration (first column frozen when scrolling)."""
@@ -173,6 +176,33 @@ class BaseTranslationWindow(SmartWindow):
         for item in marked:
             item.setData(_MARKED_TEXT_ROLE, None)
         return True
+
+    def _add_confirm_action(self, menu, item) -> None:
+        """Offer to confirm the translation in ``item`` if it is marked as fuzzy and not edited."""
+        key = self.get_key_from_row(item.row())
+        locale = self.table.horizontalHeaderItem(item.column()).text()
+        group = (self._get_translations_catalog() or {}).get(key)
+        if not group or not item.text().strip() or not group.is_unconfirmed(locale, item.text()):
+            return
+        confirm = QAction(_("Confirm Translation"), self)
+        confirm.setEnabled((key, locale) not in self._confirmations)
+        confirm.triggered.connect(lambda: self.confirm_translation(item))
+        menu.addAction(confirm)
+        menu.addSeparator()
+
+    def confirm_translation(self, item) -> None:
+        """Note that the translation is right although it is marked as fuzzy; saving applies this."""
+        locale = self.table.horizontalHeaderItem(item.column()).text()
+        self._confirmations.append((self.get_key_from_row(item.row()), locale))
+        item.setBackground(QBrush())
+        item.setToolTip(_("Confirmed; applied when you save"))
+
+    def _apply_confirmations(self) -> None:
+        catalog = self._get_translations_catalog() or {}
+        for key, locale in self._confirmations:
+            if key in catalog:
+                catalog[key].fuzzy_locales.discard(locale)
+        self._confirmations.clear()
 
     def _create_source_excerpts(self, llm) -> Optional[SourceExcerpts]:
         return create_source_excerpts(self.settings_manager, self.project_path, llm)

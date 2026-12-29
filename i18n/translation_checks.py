@@ -27,6 +27,7 @@ def other_error_name(check_id: str) -> str:
         "protected_text": _("Protected text changed"),
         "escaped_quotes": _("Escaped quotes"),
         "foreign_letters": _("Letters from another script"),
+        "fuzzy": _("Not confirmed (fuzzy)"),
     }[check_id]
 
 
@@ -46,7 +47,7 @@ def find_problems(
         ("placeholders", _("Invalid Indices"), invalid.invalid_index_locales),
         *(
             (check_id, other_error_name(check_id), [loc for loc, ids in invalid.other_errors.items() if check_id in ids])
-            for check_id in ("protected_text", "escaped_quotes", "foreign_letters")
+            for check_id in ("protected_text", "escaped_quotes", "foreign_letters", "fuzzy")
         ),
         ("braces", _("Invalid Braces"), invalid.invalid_brace_locales),
         ("outer_spaces", _("Invalid Leading Space"), invalid.invalid_leading_space_locales),

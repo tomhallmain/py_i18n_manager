@@ -328,8 +328,8 @@ class CrossProjectAnalyzer:
         if target_key in source_manager.translations:
             source_group = source_manager.translations[target_key]
             
-            # Check if source has translation for target locale
-            if target_locale in source_group.values:
+            # Check if source has a confirmed translation for target locale
+            if target_locale in source_group.values and target_locale not in source_group.fuzzy_locales:
                 source_translation = source_group.values[target_locale]
                 # logger.debug(f"Source has target locale '{target_locale}': '{source_translation}' (strip: '{source_translation.strip()}')")
                 if source_translation.strip():
@@ -366,8 +366,8 @@ class CrossProjectAnalyzer:
                     
                     match_count += 1
                     # logger.debug(f"Found matching default translation in source key '{source_key}' (match #{match_count})")
-                    # Check if source has translation for target locale
-                    if target_locale in source_group.values:
+                    # Check if source has a confirmed translation for target locale
+                    if target_locale in source_group.values and target_locale not in source_group.fuzzy_locales:
                         source_translation = source_group.values[target_locale]
                         # logger.debug(f"Source has target locale '{target_locale}': '{source_translation}' (strip: '{target_translation.strip()}')")
                         if source_translation.strip():
@@ -409,13 +409,13 @@ class CrossProjectAnalyzer:
                                     if False, only apply missing translations
             apply_selected_matches (bool): If True, apply selected matches, if False, apply all matches
             dry_run (bool): If True, only show what would be applied without making changes
-            allow_plural_loss (bool): If True, write even if that deletes plural forms
+            allow_plural_loss (bool): If True, write files with plural forms as well
             
         Returns:
             Dict[str, int]: Summary of applied changes by locale
 
         Raises:
-            PluralFormsError: If writing would delete plural forms and that is not allowed;
+            PluralFormsError: If files with plural forms would be written and that is not allowed;
                               nothing has been changed then, in memory or on disk
         """
         # Choose which matches to apply

@@ -60,7 +60,7 @@ class I18NManagerBase(ABC):
         self.pending_deleted_keys.clear()
 
     def find_plural_entries(self, locales: Optional[Iterable[str]] = None) -> Dict[str, int]:
-        """Files whose plural forms a write for ``locales`` (default: all) would delete.
+        """Files for ``locales`` (default: all) with plural forms, whose texts cannot be edited.
 
         Returns a mapping of file path to number of plural entries. Empty for formats whose
         write path has no such loss.
@@ -68,7 +68,7 @@ class I18NManagerBase(ABC):
         return {}
 
     def set_plural_loss_allowed(self, allowed: bool) -> None:
-        """Record whether the user agreed to lose plural forms; writes refuse otherwise."""
+        """Record whether the user agreed to write files with plural forms; writes refuse otherwise."""
         self._plural_loss_allowed = allowed
 
     def get_quality_review_excluded_msgids(self) -> frozenset:

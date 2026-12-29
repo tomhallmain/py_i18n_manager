@@ -162,10 +162,11 @@ executable can read; a build tells you at startup when that checkout has moved o
 The manager writes translation files according to the detected project type. In all cases, it is recommended to keep changes under version control and review diffs after write operations.
 
 - **Python (gettext / Babel)**:
-  - Updates locale PO files for keys present in the base POT.
+  - Updates locale PO files for keys present in the base POT. Only entries that differ are changed; header fields, flags and translator comments are kept, and a file without differences is not written.
+  - Lists translations marked as `fuzzy` as outstanding ("Not confirmed (fuzzy)") until they are edited or confirmed from the context menu. MO files do not contain them.
   - Supports MO compilation as a separate explicit action.
   - May remove stale (not-in-base) entries as part of normal synchronization.
-  - Does not preserve plural forms (`msgid_plural`). If a PO file contains any, the app names the files and asks before writing; the default is not to write.
+  - Keeps plural forms (`msgid_plural`), but cannot edit them. If a PO file contains any, the app names the files and asks before writing; the default is not to write.
 
 - **Ruby (Rails YAML)**:
   - Preserves Rails-oriented YAML structure and attempts to keep file topology consistent with the default locale.

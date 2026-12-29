@@ -213,7 +213,10 @@ class ReplaceKeyWindow(BaseTranslationWindow):
         new_group.occurrences = list(self.group.occurrences)
         for col, locale in enumerate(self.locales, 1):
             item = self.table.item(0, col)
-            new_group.add_translation(locale, item.text() if item else "")
+            text = item.text() if item else ""
+            new_group.add_translation(locale, text)
+            if self.group.is_unconfirmed(locale, text):
+                new_group.fuzzy_locales.add(locale)
 
         self.key_replaced.emit(self.old_key, new_group)
         self.close()

@@ -339,6 +339,8 @@ class TranslationGroup():
                  context_is_bundle=False):
         self.key = TranslationKey(msgid, context=context or '')
         self.values = {}
+        # Locales whose translation is marked in the file as not confirmed (gettext's "fuzzy")
+        self.fuzzy_locales: Set[str] = set()
         # Java and JavaScript managers store the resource bundle in the key's context, where
         # gettext has the msgctxt that tells apart different meanings of one text.
         self.context_is_bundle = context_is_bundle
@@ -382,7 +384,16 @@ class TranslationGroup():
         return "" if self.context_is_bundle else self.key.context
 
     def add_translation(self, locale, msgstr):
+        """Set the translation. A new text counts as confirmed; the same text stays unconfirmed."""
+        if not self.is_unconfirmed(locale, msgstr):
+            self.fuzzy_locales.discard(locale)
         self.values[locale] = msgstr
+
+    def is_unconfirmed(self, locale, text) -> bool:
+        """Whether *text* is the locale's translation, in either Unicode form, and not confirmed."""
+        return locale in self.fuzzy_locales and unescape_unicode(
+            self.value_as_text(text)
+        ) == self.get_translation_unescaped_as_text(locale)
     
     def get_translation(self, locale, fail_on_key_error=False):
         try:
@@ -696,6 +707,7 @@ class TranslationGroup():
         ``protected_text``: an option, command, file name or other protected text was changed.
         ``escaped_quotes``: a literal ``\\"`` that the original does not have.
         ``foreign_letters``: see :meth:`InvalidCharacterSetAnalyzer.has_foreign_letters`.
+        ``fuzzy``: marked in the file as not confirmed.
         """
         original = self.get_translation_as_text(self.default_locale)
         errors: Dict[str, List[str]] = {}
@@ -710,6 +722,8 @@ class TranslationGroup():
                 found.append("escaped_quotes")
             if InvalidCharacterSetAnalyzer.has_foreign_letters(locale, text, original or self.key.msgid):
                 found.append("foreign_letters")
+            if locale in self.fuzzy_locales:
+                found.append("fuzzy")
             if found:
                 errors[locale] = found
         return errors

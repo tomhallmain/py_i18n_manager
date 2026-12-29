@@ -136,6 +136,17 @@ class TestWindow:
         preview.assert_not_called()
         assert self.window.table.item(2, 1).text() == "Sichern"
 
+    def test_confirmed_translation_is_saved_without_an_edit(self):
+        key = list(self.translations)[2]
+        self.translations[key].fuzzy_locales.add("de")
+        updates = []
+        self.window.translation_updated.connect(lambda *args: updates.append(args))
+        self.window.confirm_translation(self.window.table.item(2, 1))
+        with patch.object(QMessageBox, "information"):
+            self.window.save_changes()
+        assert updates == [("de", [(key, "Speichern")])]
+        assert self.translations[key].fuzzy_locales == set()
+
     def test_texts_applied_elsewhere_do_not_count_as_edits(self):
         keys = list(self.translations)
         self.window.table.item(1, 1).setText("edited")

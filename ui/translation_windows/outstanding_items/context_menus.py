@@ -67,6 +67,7 @@ def _show_context_menu_for_item(window, item, global_position):
     # Only show translation options for non-key column cells
     if item.column() > 0:
         menu.addSeparator()
+        window._add_confirm_action(menu, item)
         # Add Argos Translate option
         translate_with_argos = QAction(_("Translate with Argos Translate"), window)
         translate_with_argos.triggered.connect(lambda: window.translate_selected_item(item, use_llm=False))

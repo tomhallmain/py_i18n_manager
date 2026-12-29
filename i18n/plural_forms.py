@@ -1,4 +1,4 @@
-"""Detection of gettext plural forms, which writing a PO file would drop."""
+"""Detection of gettext plural forms, which are kept in PO files but cannot be edited."""
 
 from typing import Dict
 
@@ -20,7 +20,7 @@ def describe_plural_files(plural_files: Dict[str, int]) -> str:
 
 
 class PluralFormsError(Exception):
-    """Raised when a write would delete plural forms and the user has not agreed to that.
+    """Raised before a write to files with plural forms that the user has not agreed to.
 
     ``plural_files`` maps each affected PO file path to its number of plural entries.
     """
@@ -28,7 +28,7 @@ class PluralFormsError(Exception):
     def __init__(self, plural_files: Dict[str, int]):
         self.plural_files = dict(plural_files)
         super().__init__(
-            _("Nothing was written, because these files contain plural forms that would be lost:\n{0}").format(
+            _("Nothing was written, because these files contain plural forms, which cannot be edited here:\n{0}").format(
                 describe_plural_files(self.plural_files),
             )
         )

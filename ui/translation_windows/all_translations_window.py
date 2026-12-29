@@ -191,6 +191,7 @@ class AllTranslationsWindow(BaseTranslationWindow):
         self.all_translations = translations
         self.all_locales = locales
         self.status_cache.clear()  # Clear any existing cache
+        self._confirmations.clear()
         
         # Set up columns (first column is msgid, then one for each locale)
         self.table.setColumnCount(len(locales) + 1)
@@ -509,6 +510,7 @@ class AllTranslationsWindow(BaseTranslationWindow):
 
         if item.column() > 0:
             menu.addSeparator()
+            self._add_confirm_action(menu, item)
             argos = QAction(_("Translate with Argos Translate"), self)
             argos.triggered.connect(lambda: self.translate_selected_item(item, use_llm=False))
             menu.addAction(argos)
@@ -632,6 +634,11 @@ class AllTranslationsWindow(BaseTranslationWindow):
                     if locale not in changes_by_locale:
                         changes_by_locale[locale] = []
                     changes_by_locale[locale].append((key, new_value))
+
+        for key, locale in self._confirmations:
+            changes = changes_by_locale.setdefault(locale, [])
+            if key in self.all_translations and key not in dict(changes):
+                changes.append((key, self.all_translations[key].get_translation(locale)))
         
         if not changes_by_locale:
             parent = self.parent()
@@ -650,6 +657,8 @@ class AllTranslationsWindow(BaseTranslationWindow):
         
         if not self._confirm_saving_marked_answers():
             return
+
+        self._apply_confirmations()
 
         # Emit changes grouped by locale
         total_changes = sum(len(changes) for changes in changes_by_locale.values())

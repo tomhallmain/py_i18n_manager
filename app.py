@@ -479,7 +479,7 @@ class MainWindow(SmartMainWindow):
         self.worker.start()
         
     def _confirm_write(self, locales) -> bool:
-        """Ask before a write that deletes plural forms; returns whether to go on.
+        """Ask before a write to files with plural forms; returns whether to go on.
 
         Consent is recorded on the manager and has to be withdrawn once the write is done.
         An empty ``locales`` means all of them.

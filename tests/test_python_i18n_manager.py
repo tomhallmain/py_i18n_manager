@@ -5,6 +5,8 @@ import tempfile
 import textwrap
 
 from i18n.python.python_i18n_manager import PythonI18NManager
+from i18n.translation_checks import find_problems
+from i18n.translation_group import TranslationKey
 from i18n.translation_manager_results import TranslationAction
 
 # Minimal valid POT / PO content
@@ -260,7 +262,7 @@ _PLURAL_ENTRY = textwrap.dedent("""\
 
 
 class TestPythonI18NManagerPluralForms:
-    """Writing rebuilds PO files without plural forms, so it needs explicit consent."""
+    """Plural forms cannot be edited, so writing files that have any needs explicit consent."""
 
     @staticmethod
     def _project_with_plural(root, entry=_PLURAL_ENTRY):
@@ -313,6 +315,134 @@ class TestPythonI18NManagerPluralForms:
             result = mgr.manage_translations(TranslationAction.WRITE_PO_FILES, {"fr"})
             assert result.action_successful
             assert "Bonjour" in self._read(po_path)
+
+
+class TestPythonI18NManagerKeepsFileContent:
+    """Writing changes only what differs from the existing PO file."""
+
+    _POT = _POT_CONTENT + textwrap.dedent("""\
+
+        #: app.py:7
+        msgctxt "menu"
+        msgid "Open"
+        msgstr ""
+
+        msgid "{0} file"
+        msgid_plural "{0} files"
+        msgstr[0] ""
+        msgstr[1] ""
+    """)
+    _PO = textwrap.dedent("""\
+        # Header comment
+        msgid ""
+        msgstr ""
+        "Project-Id-Version: Mine 2\\n"
+        "PO-Revision-Date: 2020-01-01 10:00+0000\\n"
+        "Language-Team: French <fr@example.org>\\n"
+        "Language: fr\\n"
+        "Content-Type: text/plain; charset=UTF-8\\n"
+        "Plural-Forms: nplurals=2; plural=(n > 1);\\n"
+        "X-Generator: Tool\\n"
+
+        msgid "{0} file"
+        msgid_plural "{0} files"
+        msgstr[0] "{0} fichier"
+        msgstr[1] "{0} fichiers"
+
+        # Note of a translator
+        #, python-brace-format
+        msgid "Item {0} of {1}"
+        msgstr "Élément {0} sur {1}"
+
+        #: app.py:7
+        #, fuzzy
+        #| msgid "Open file"
+        msgctxt "menu"
+        msgid "Open"
+        msgstr "Ouvrir"
+    """)
+
+    @classmethod
+    def _load(cls, root, po=None, newline="\n"):
+        _build_python_project(root)
+        mgr = PythonI18NManager(root)
+        po_path = mgr.get_po_file_path("fr")
+        for path, content in ((mgr.get_pot_file_path(), cls._POT), (po_path, po or cls._PO + cls._hello())):
+            with open(path, "w", encoding="utf-8", newline=newline) as f:
+                f.write(content)
+        mgr.manage_translations(TranslationAction.CHECK_STATUS)
+        mgr.set_plural_loss_allowed(True)
+        return mgr, po_path
+
+    @staticmethod
+    def _hello():
+        return '\nmsgid "Hello"\nmsgstr "Bonjour"\n'
+
+    @staticmethod
+    def _read(path):
+        with open(path, encoding="utf-8", newline="") as f:
+            return f.read()
+
+    def test_file_without_changes_is_not_written(self):
+        for newline in ("\n", "\r\n"):
+            with tempfile.TemporaryDirectory() as tmpdir:
+                mgr, po_path = self._load(tmpdir, newline=newline)
+                before = self._read(po_path)
+                mgr.write_po_file(po_path, "fr")
+                assert self._read(po_path) == before
+
+    def test_edit_changes_only_its_entry_and_the_revision_date(self):
+        for newline in ("\n", "\r\n"):
+            with tempfile.TemporaryDirectory() as tmpdir:
+                mgr, po_path = self._load(tmpdir, newline=newline)
+                before = self._read(po_path)
+                mgr.translations[TranslationKey("Hello")].add_translation("fr", "Salut")
+                mgr.write_po_file(po_path, "fr")
+                after = self._read(po_path)
+                old, new = before.split(newline), after.split(newline)
+                changed = [(a, b) for a, b in zip(old, new) if a != b]
+                assert len(old) == len(new) and len(changed) == 2
+                assert changed[0][1].startswith('"PO-Revision-Date: ') and "2020" not in changed[0][1]
+                assert changed[1] == ('msgstr "Bonjour"', 'msgstr "Salut"')
+
+    def test_new_entry_follows_its_predecessor_and_removed_one_disappears(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._load(tmpdir, self._PO + '\nmsgid "Gone"\nmsgstr "Parti"\n')
+            mgr.write_po_file(po_path, "fr")
+            after = self._read(po_path)
+            assert after.index('msgid "Hello"') < after.index('msgid "{0} file"')
+            assert "Gone" not in after and "fichiers" in after
+
+    def test_fuzzy_is_open_until_the_text_is_edited_or_confirmed(self):
+        key = TranslationKey("Open", context="menu")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._load(tmpdir)
+            group = mgr.translations[key]
+            assert group.get_other_errors() == {"fr": ["fuzzy"]}
+            assert "fuzzy" in [f.check_id for f in find_problems(group, ["en", "fr"])]
+
+            group.add_translation("fr", "Ouvrir")
+            assert group.fuzzy_locales == {"fr"}
+            group.add_translation("fr", "Ouvre")
+            assert group.fuzzy_locales == set() and group.get_other_errors() == {}
+            mgr.write_po_file(po_path, "fr")
+            after = self._read(po_path)
+            assert "fuzzy" not in after and "#|" not in after and "#, python-brace-format" in after
+
+    def test_active_entry_wins_over_obsolete_one(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._load(
+                tmpdir, self._PO + self._hello() + '\n#~ msgid "Hello"\n#~ msgstr "Ancien"\n'
+            )
+            assert mgr.translations[TranslationKey("Hello")].get_translation("fr") == "Bonjour"
+            mgr.write_po_file(po_path, "fr")
+            assert "Ancien" not in self._read(po_path) and "Bonjour" in self._read(po_path)
+
+    def test_obsolete_entry_is_revived_when_its_message_is_back(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._load(tmpdir, self._PO + '\n#~ msgid "Hello"\n#~ msgstr "Bonjour"\n')
+            mgr.write_po_file(po_path, "fr")
+            assert '\nmsgid "Hello"\nmsgstr "Bonjour"\n' in self._read(po_path)
 
 
 class TestPythonI18NManagerMessageContext:

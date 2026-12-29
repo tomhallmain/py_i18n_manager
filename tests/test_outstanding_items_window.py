@@ -182,6 +182,45 @@ class TestLoadData(_OutstandingItemsWindowTestBase):
         assert self.window.table.rowCount() == 1  # combined per the reused "yes" choice
 
 
+class TestUnconfirmedTranslations(_OutstandingItemsWindowTestBase):
+    def _load(self):
+        group = _make_group("farewell", {"en": "Bye", "es": "Hasta luego"})
+        group.fuzzy_locales.add("es")
+        assert self.window.load_data({group.key: group}, ["en", "es"])
+        self.received = []
+        self.window.translation_updated.connect(lambda *args: self.received.append(args))
+        return group, self.window.table.item(0, self._col_for_locale("es"))
+
+    def test_saving_does_not_confirm(self):
+        group, item = self._load()
+        assert item.toolTip()
+        self.window.save_changes()
+        for _locale, changes in self.received:
+            for _key, text in changes:
+                group.add_translation("es", text)
+        assert group.fuzzy_locales == {"es"}
+
+    def test_confirmation_is_applied_on_save(self):
+        group, item = self._load()
+        self.window.confirm_translation(item)
+        assert self.window._has_unsaved_changes() and group.fuzzy_locales == {"es"}
+        self.window.save_changes()
+        assert group.fuzzy_locales == set()
+        assert self.received == [("es", [(group.key, "Hasta luego")])]
+
+    def test_menu_offers_confirmation_only_for_the_unedited_text(self):
+        from PyQt6.QtWidgets import QMenu
+
+        _group, item = self._load()
+        menu = QMenu()
+        self.window._add_confirm_action(menu, item)
+        assert len(menu.actions()) == 2
+        item.setText("Adiós")
+        menu = QMenu()
+        self.window._add_confirm_action(menu, item)
+        assert menu.actions() == []
+
+
 class TestSaveChanges(_OutstandingItemsWindowTestBase):
     def test_emits_translation_updated_with_edited_cell_value(self):
         missing = _make_group("farewell", {"en": "Bye", "es": ""})

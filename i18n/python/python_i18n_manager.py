@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import datetime
 import glob
 import os
@@ -327,6 +328,18 @@ class PythonI18NManager(I18NManagerBase):
         _dirname2 = os.path.dirname(_dirname1)
         return os.path.basename(_dirname2)
 
+    @staticmethod
+    def _entries_by_key(po) -> dict[TranslationKey, polib.POEntry]:
+        """The entries with a text. An obsolete one counts only if its key has no active entry."""
+        entries = {}
+        for entry in po:
+            if entry.msgid and entry.msgid.strip():
+                key = TranslationKey.from_entry(entry)
+                if entry.obsolete and key in entries and not entries[key].obsolete:
+                    continue
+                entries[key] = entry
+        return entries
+
     def _parse_po(self, PO, locale):
         """Parse a PO file using polib.
         
@@ -350,41 +363,41 @@ class PythonI18NManager(I18NManagerBase):
         explicit_newline = '\\n'
         actual_newline = '\n'
         
-        for entry in po:
-            if entry.msgid and entry.msgid.strip():
-                total_entries += 1
+        for entry in self._entries_by_key(po).values():
+            total_entries += 1
+            
+            # Debug logging for comment handling
+            if entry.comment or entry.tcomment:
+                entries_with_comments += 1
+            
+            # Debug logging for newline handling
+            if entry.msgstr and ('\n' in entry.msgstr or '\\n' in entry.msgstr):
+                entries_with_newlines += 1
+                has_explicit = explicit_newline in entry.msgstr
+                has_actual = actual_newline in entry.msgstr
                 
-                # Debug logging for comment handling
-                if entry.comment or entry.tcomment:
-                    entries_with_comments += 1
-                
-                # Debug logging for newline handling
-                if entry.msgstr and ('\n' in entry.msgstr or '\\n' in entry.msgstr):
-                    entries_with_newlines += 1
-                    has_explicit = explicit_newline in entry.msgstr
-                    has_actual = actual_newline in entry.msgstr
-                    
-                    # logger.debug(f"Found newlines in msgstr for msgid '{entry.msgid}':")
-                    # logger.debug(f"  Raw msgstr: {repr(entry.msgstr)}")
-                    if has_explicit:
-                        entries_with_explicit_newlines += 1
-                        total_explicit_newlines += entry.msgstr.count(explicit_newline)
-                        # logger.debug(f"  Number of '\\n' sequences: {entry.msgstr.count(explicit_newline)}")
-                    # else:
-                        # logger.debug(f"  Contains '\\n': {has_explicit}")
-                    if has_actual:
-                        entries_with_actual_newlines += 1
-                        total_actual_newlines += entry.msgstr.count(actual_newline)
-                        # logger.debug(f"  Number of actual newlines: {entry.msgstr.count(actual_newline)}")
-                    # else:
-                        # logger.debug(f"  Contains actual newline: {has_actual}")
-                
-                group = TranslationGroup.from_polib_entry(entry, is_in_base=False)
-                if group.key in self.translations:
-                    self.translations[group.key].add_translation(locale, entry.msgstr)
-                else:
-                    group.add_translation(locale, entry.msgstr)
-                    self.translations[group.key] = group
+                # logger.debug(f"Found newlines in msgstr for msgid '{entry.msgid}':")
+                # logger.debug(f"  Raw msgstr: {repr(entry.msgstr)}")
+                if has_explicit:
+                    entries_with_explicit_newlines += 1
+                    total_explicit_newlines += entry.msgstr.count(explicit_newline)
+                    # logger.debug(f"  Number of '\\n' sequences: {entry.msgstr.count(explicit_newline)}")
+                # else:
+                    # logger.debug(f"  Contains '\\n': {has_explicit}")
+                if has_actual:
+                    entries_with_actual_newlines += 1
+                    total_actual_newlines += entry.msgstr.count(actual_newline)
+                    # logger.debug(f"  Number of actual newlines: {entry.msgstr.count(actual_newline)}")
+                # else:
+                    # logger.debug(f"  Contains actual newline: {has_actual}")
+            
+            group = TranslationGroup.from_polib_entry(entry, is_in_base=False)
+            group = self.translations.setdefault(group.key, group)
+            group.add_translation(locale, entry.msgstr)
+            if 'fuzzy' in entry.flags:
+                group.fuzzy_locales.add(locale)
+            else:
+                group.fuzzy_locales.discard(locale)
         
         # Log summary statistics
         logger.info(f"PO file {PO} statistics:")
@@ -415,7 +428,7 @@ class PythonI18NManager(I18NManagerBase):
             self.write_po_file(PO, locale)
 
     def find_plural_entries(self, locales=None) -> dict[str, int]:
-        """PO files with plural forms; :meth:`write_po_file` rebuilds files without them."""
+        """PO files with plural forms; :meth:`write_po_file` keeps them, but not texts entered for them."""
         if locales is None:
             po_files = glob.glob(os.path.join(
                 glob.escape(os.path.join(self._directory, self._locale_dir)), "*", "LC_MESSAGES", "base.po"
@@ -462,14 +475,18 @@ class PythonI18NManager(I18NManagerBase):
             results.updated_locales = successful_updates
 
     def write_po_file(self, po_file, locale):
-        """Write translations to a PO file for a specific locale using polib.
+        """Write the translations for a locale to a PO file.
+
+        In an existing file, only what differs is changed. Header fields, flags, comments of
+        translators and plural forms are kept, and a file without differences is not written.
+        Entries whose message is not in the base are removed.
         
         Args:
             po_file (str): Path to the PO file
             locale (str): Locale code
 
         Raises:
-            PluralFormsError: If the existing file has plural forms and losing them is not allowed
+            PluralFormsError: If the existing file has plural forms and the user has not agreed to the write
         """
         if not self._plural_loss_allowed and os.path.isfile(po_file):
             plural_count = count_plural_entries(po_file)
@@ -477,81 +494,34 @@ class PythonI18NManager(I18NManagerBase):
                 raise PluralFormsError({po_file: plural_count})
 
         try:
-            logger.debug(f"Starting to write PO file for locale {locale}: {po_file}")
-            
-            # Create a new PO file
-            po = polib.POFile()
-            logger.debug("Created new POFile object")
-            
-            # Set metadata
-            metadata = {
-                'Project-Id-Version': self.intro_details["version"],
-                'POT-Creation-Date': time.strftime('%Y-%m-%d %H:%M%z'),
-                'PO-Revision-Date': time.strftime('%Y-%m-%d %H:%M%z'),
-                'Last-Translator': self.intro_details["last_translator"],
-                'Language': locale,
-                'Language-Team': f"{locale} Team <<EMAIL>>",
-                'MIME-Version': '1.0',
-                'Content-Type': 'text/plain; charset=UTF-8',
-                'Content-Transfer-Encoding': '8bit',
-                'Plural-Forms': 'nplurals=2; plural=(n != 1);'
-            }
-            po.metadata = metadata
-            logger.debug(f"Set PO file metadata: {metadata}")
-            
-            # Add translations
-            translation_count = 0
-            for key, group in self.translations.items():
-                if not group.is_in_base:
-                    continue
-                msgid = group.key.msgid
-                msgctxt = group.key.context or None
-                # Extract comments
-                comment = None
-                tcomment = None
-                if group.usage_comment:
-                    comment = group.usage_comment.strip('#\n')
-                if group.tcomment:
-                    tcomment = group.tcomment.strip('#\n')
-                # Get the translation and ensure it's properly encoded
-                msgstr = group.get_translation_unescaped(locale) or ""
+            before = newline = None
+            if os.path.isfile(po_file):
+                po = polib.pofile(po_file, encoding='utf-8')
+                with open(po_file, 'rb') as f:
+                    newline = '\r\n' if b'\r\n' in f.read() else '\n'
+                before = str(po)
+            else:
+                po = polib.POFile()
+            if not po.metadata:
+                po.metadata = self._new_po_metadata(locale)
+                if before is not None:
+                    before = str(po)
+
+            self._update_po_entries(po, locale)
+            if str(po) == before:
+                logger.debug(f"PO file is up to date: {po_file}")
+            else:
+                po.metadata['PO-Revision-Date'] = time.strftime('%Y-%m-%d %H:%M%z')
+                if 'utf-8' not in po.metadata.get('Content-Type', '').lower():
+                    po.metadata['Content-Type'] = 'text/plain; charset=UTF-8'
                 try:
-                    entry = polib.POEntry(
-                        msgid=msgid,
-                        msgstr=msgstr,
-                        comment=comment,
-                        tcomment=tcomment,
-                        occurrences=group.occurrences,
-                        msgctxt=msgctxt
-                    )
-                    po.append(entry)
-                    translation_count += 1
-                    if translation_count % 100 == 0:  # Log progress every 100 entries
-                        logger.debug(f"Added {translation_count} translations so far...")
+                    po.save(po_file, newline=newline)
                 except Exception as e:
-                    logger.error(f"Error creating POEntry for msgid '{msgid}': {e}")
-                    logger.error(f"  msgstr: {repr(msgstr)}")
-                    logger.error(f"  comment: {repr(comment)}")
-                    logger.error(f"  tcomment: {repr(tcomment)}")
-                    logger.error(f"  occurrences: {repr(group.occurrences)}")
+                    logger.error(_("Error saving PO file: {0}").format(e))
+                    logger.error(_("File path: {0}").format(po_file))
+                    logger.error(_("Number of entries: {0}").format(len(po)))
                     raise
-            
-            logger.debug(f"Finished adding {translation_count} translations")
-            
-            # Save the file
-            try:
-                logger.debug(f"Attempting to save PO file to: {po_file}")
-                po.save(po_file)
-                logger.debug("Successfully saved PO file")
-            except Exception as e:
-                logger.error(_("Error saving PO file: {0}").format(e))
-                logger.error(_("File path: {0}").format(po_file))
-                logger.error(_("Number of entries: {0}").format(
-                    translation_count,
-                ))
-                raise
-            
-            logger.debug(f"Wrote {translation_count} translations to PO file")
+                logger.debug(f"Wrote {len(po)} entries to PO file: {po_file}")
             
             # Mark this locale as having been written to
             self.written_locales.add(locale)
@@ -566,6 +536,71 @@ class PythonI18NManager(I18NManagerBase):
                 e,
             ))
             raise
+
+    def _new_po_metadata(self, locale) -> dict[str, str]:
+        """Header fields for a PO file that has none."""
+        now = time.strftime('%Y-%m-%d %H:%M%z')
+        return {
+            'Project-Id-Version': self.intro_details["version"],
+            'POT-Creation-Date': now,
+            'PO-Revision-Date': now,
+            'Last-Translator': self.intro_details["last_translator"],
+            'Language': locale,
+            'Language-Team': f"{locale} Team <<EMAIL>>",
+            'MIME-Version': '1.0',
+            'Content-Type': 'text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding': '8bit',
+            'Plural-Forms': 'nplurals=2; plural=(n != 1);'
+        }
+
+    def _update_po_entries(self, po, locale) -> None:
+        """Bring the entries in line with the translations in memory and the messages of the base.
+
+        The order of the file is kept; a new entry follows the one that precedes it in the base.
+        """
+        entries = self._entries_by_key(po)
+        kept = set()
+        new_after = defaultdict(list)
+        previous = None
+        for group in self.translations.values():
+            if not group.is_in_base:
+                continue
+            msgstr = group.get_translation_unescaped(locale) or ""
+            entry = entries.get(group.key)
+            if entry is None:
+                entry = polib.POEntry(
+                    msgid=group.key.msgid,
+                    msgstr=msgstr,
+                    msgctxt=group.key.context or None,
+                    flags=['fuzzy'] if locale in group.fuzzy_locales else [],
+                )
+                new_after[previous].append(entry)
+            else:
+                previous = id(entry)
+                kept.add(previous)
+                entry.obsolete = False
+                # Plural forms are not in memory, so neither are they changed nor confirmed.
+                if not entry.msgid_plural:
+                    entry.msgstr = msgstr
+                    if 'fuzzy' in entry.flags and locale not in group.fuzzy_locales:
+                        entry.flags = [flag for flag in entry.flags if flag != 'fuzzy']
+                        # The former source text explains why the translation was not confirmed.
+                        entry.previous_msgctxt = entry.previous_msgid = entry.previous_msgid_plural = None
+
+            # Source comments and references come from the base, comments of translators from the file.
+            comment = (group.usage_comment or "").strip('#\n')
+            if entry.comment.strip('#\n') != comment:
+                entry.comment = comment
+            entry.occurrences = list(group.occurrences)
+            if not entry.tcomment and group.tcomment:
+                entry.tcomment = group.tcomment.strip('#\n')
+
+        updated = new_after[None]
+        for entry in po:
+            if id(entry) in kept or not entry.msgid.strip():
+                updated.append(entry)
+            updated.extend(new_after.get(id(entry), ()))
+        po[:] = updated
 
     def _purge_stale_translations(self):
         """Remove translations that are not in base once all locales have been written."""

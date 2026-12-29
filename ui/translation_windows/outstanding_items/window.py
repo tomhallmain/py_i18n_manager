@@ -163,7 +163,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
     def _has_unsaved_changes(self):
         """True if table cells differ from the last load/save, or duplicate-prefill updates
         are still queued (they are only sent to the main window on save)."""
-        if self._prefill.pending_prefill_update_count() > 0:
+        if self._prefill.pending_prefill_update_count() > 0 or self._confirmations:
             return True
         return self._table_cell_texts() != self._clean_cell_texts
 
@@ -957,6 +957,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         """
         self.translations = translations
         self.locales = locales
+        self._confirmations.clear()
         logger.debug("Resetting duplicate groups at start of load_data")
         self._prefill.reset_for_load()
         self._prefill.update_notice(self.prefill_notice_label)
@@ -1228,6 +1229,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             logger.debug("Processing table changes...")
             logger.debug(f"Duplicate groups tracked: {len(self._prefill.outstanding_duplicate_groups)}")
 
+            self._apply_confirmations()
+
             # Collect all changes first, grouped by locale
             changes_by_locale = {}
 
@@ -1246,7 +1249,11 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                             changes_by_locale[locale].append((key, new_value))
 
                             # If this key represents a duplicate group, apply to all matched keys
-                            if key in self._prefill.outstanding_duplicate_groups:
+                            # (an unconfirmed text only stays where it is).
+                            if (
+                                key in self._prefill.outstanding_duplicate_groups
+                                and not self.translations[key].is_unconfirmed(locale, new_value)
+                            ):
                                 matched_keys = self._prefill.outstanding_duplicate_groups[key]
                                 for matched_key in matched_keys:
                                     if matched_key != key:  # Don't duplicate the representative
