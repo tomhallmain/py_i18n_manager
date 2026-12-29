@@ -9,6 +9,21 @@ from utils.translations import _
 
 logger = get_logger("project_detector")
 
+RUBY_INDICATORS = (
+    "Gemfile",
+    "Gemfile.lock",
+    "Rakefile",
+    "config.ru",      # Rack
+    "config/application.rb",  # Rails
+    "app/controllers/",       # Rails
+    "app/models/",            # Rails
+    "app/views/",             # Rails
+    "db/migrate/",            # Rails
+    "config/routes.rb",       # Rails
+    "config/environments/",   # Rails
+)
+
+
 class ProjectDetector:
     """Detects the type of internationalization project based on file structure and configuration."""
     
@@ -28,6 +43,13 @@ class ProjectDetector:
             ))
             return None
             
+        # A Rails project can have Python scripts and their requirements.txt; its translations decide.
+        if ProjectDetector._has_only_rails_translations(project_path):
+            logger.info(_("Detected Ruby project: {0}").format(
+                project_path,
+            ))
+            return ProjectType.RUBY
+
         # Check for Python project indicators
         if ProjectDetector._is_python_project(project_path):
             logger.info(_("Detected Python project: {0}").format(
@@ -95,11 +117,32 @@ class ProjectDetector:
                 logger.debug(f"Found Python indicator: {indicator}")
                 return True
                 
-        # If we have Python files and no other clear indicators, assume Python
-        if python_files:
-            return True
-            
+        # Single Python files can be part of a Ruby project, for example in node_modules.
+        return bool(python_files) and not ProjectDetector._has_ruby_indicator(project_path)
+
+    @staticmethod
+    def _has_ruby_indicator(project_path: str) -> bool:
+        for indicator in RUBY_INDICATORS:
+            if os.path.exists(os.path.join(project_path, indicator)):
+                logger.debug(f"Found Ruby indicator: {indicator}")
+                return True
         return False
+
+    @staticmethod
+    def _has_only_rails_translations(project_path: str) -> bool:
+        """Whether a Ruby project has YAML files in config/locales, and no gettext files."""
+        if not ProjectDetector._has_ruby_indicator(project_path):
+            return False
+        root = glob.escape(project_path)
+        if not any(
+            glob.glob(os.path.join(root, "config", "locales", "**", pattern), recursive=True)
+            for pattern in ("*.yml", "*.yaml")
+        ):
+            return False
+        return not any(
+            glob.glob(os.path.join(root, folder, "**", pattern), recursive=True)
+            for folder in ("locale", "locales") for pattern in ("*.pot", "*.po")
+        )
     
     @staticmethod
     def _is_ruby_project(project_path: str) -> bool:
@@ -111,33 +154,15 @@ class ProjectDetector:
         Returns:
             bool: True if this appears to be a Ruby project
         """
-        # Check for Ruby-specific files
-        ruby_indicators = [
-            "Gemfile",
-            "Gemfile.lock",
-            "Rakefile",
-            "config.ru",      # Rack
-            "config/application.rb",  # Rails
-            "app/controllers/",       # Rails
-            "app/models/",            # Rails
-            "app/views/",             # Rails
-            "db/migrate/",            # Rails
-            "config/routes.rb",       # Rails
-            "config/environments/",   # Rails
-        ]
-        
         # Check for Ruby files in the project
         ruby_files = glob.glob(os.path.join(project_path, "**/*.rb"), recursive=True)
         if ruby_files:
             logger.debug(f"Found {len(ruby_files)} Ruby files in {project_path}")
             
         # Check for Ruby-specific configuration files and directories
-        for indicator in ruby_indicators:
-            indicator_path = os.path.join(project_path, indicator)
-            if os.path.exists(indicator_path):
-                logger.debug(f"Found Ruby indicator: {indicator}")
-                return True
-                
+        if ProjectDetector._has_ruby_indicator(project_path):
+            return True
+
         # Check for Rails-specific patterns
         if ProjectDetector._is_rails_project(project_path):
             return True

@@ -345,3 +345,17 @@ def test_server_needs_a_folder_and_the_sdk(tmp_path, home):
     result = _run(home, "--root", tmp_path, command="mcp", start=("-c", without_sdk, REPO_ROOT, CLI))
     assert (result.returncode, result.stdout) == (2, "")
     assert "requirements-mcp.txt" in result.stderr
+
+
+def test_status_of_a_rails_project_with_python_files(tmp_path, home):
+    project = tmp_path / "r"
+    for name, text in {
+        "Gemfile": "", "requirements.txt": "", "node_modules/gyp/main.py": "",
+        "config/locales/en.yml": "en:\n  hello: Hello\n  open: Open\n",
+        "config/locales/de.yml": "de:\n  hello: Hallo\n",
+    }.items():
+        (project / name).parent.mkdir(parents=True, exist_ok=True)
+        (project / name).write_text(text, encoding="utf-8")
+    status = _json(_run(home, project, "--format", "json", command="status"))
+    assert (status["type"], status["pot_files"], status["entries"]) == ("ruby", [], 2)
+    assert status["locales"] == {"de": {"translated": 1, "missing": 1, "fuzzy": 0}}

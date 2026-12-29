@@ -127,7 +127,12 @@ def load_translations(project: Project, pot: Optional[str]) -> None:
     require_inside(manager.list_translation_file_paths(), project.allowed_roots)
     results = manager.manage_translations()
     if not results.action_successful:
-        raise CommandError(results.error_message or _("The translations could not be read."))
+        message = results.error_message or _("The translations could not be read.")
+        if not manager.settings_manager:
+            message += "\n" + _(
+                "The project was read as {0}. With --app-settings, the type set in the app applies."
+            ).format(manager._project_type.get_display_name())
+        raise CommandError(message)
     if manager.unreadable_files:
         raise CommandError(_("Files that could not be read: {0}").format(", ".join(manager.unreadable_files)))
     require_valid_rules(project, results.project_rule_errors)
