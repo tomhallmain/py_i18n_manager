@@ -62,9 +62,7 @@ def build_rules_context(rules: ProjectRules, source_text: str, locales: Sequence
         style = for_locale(rules.styles, locale)
         if style and style.address:
             lines.append(f"- Form of address in {locale}: {_quoted([style.address])}")
-    for term in rules.terms:
-        if not term.occurs_in(source_text):
-            continue
+    for term in rules.terms_in(source_text):
         facts = [f"meaning: {term.note}"] if term.note else []
         for locale in locales:
             translation = for_locale(term.translations, locale)

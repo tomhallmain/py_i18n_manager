@@ -71,7 +71,8 @@ review, the command line checks and the LLM what stays untranslated and which te
 the name `i18n-rules.toml` and adapt it.
 
 LLM requests contain the protected texts and terms that occur in the message, and the form of
-address. `[[rules]]` with patterns and `space_before_punctuation` are read but not applied yet.
+address. The quality review and `check_quality` report translations that do not follow the glossary
+or `[[rules]]`, as hints. `space_before_punctuation` is read but not applied yet.
 
 The quality review window opens the file with "Rules file...". Project settings in the app keep
 applying alongside it.

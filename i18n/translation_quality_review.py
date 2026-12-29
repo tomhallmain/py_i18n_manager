@@ -1,11 +1,11 @@
-"""Advisory translation quality review: built-in heuristics, custom rules (future), LLM batching.
+"""Advisory translation quality review: built-in heuristics, project rules, LLM batching.
 
 Built-in signals are collected per :class:`~i18n.translation_group.TranslationGroup` and aggregated
 into :class:`~i18n.invalid_translation_groups.TranslationQualityFindings` when
 :data:`~i18n.translation_manager_results.TranslationAction.QUALITY_REVIEW` runs.
 
-Per-project settings (see :class:`utils.settings_manager.SettingsManager`): excluded msgids,
-custom rules, and LLM catalog token budget per batch. Protected texts and terms come from the
+Per-project settings (see :class:`utils.settings_manager.SettingsManager`): excluded msgids
+and LLM catalog token budget per batch. Protected texts, terms and custom rules come from the
 project's rules file (see :mod:`i18n.project_rules`).
 """
 
@@ -24,13 +24,14 @@ from i18n.quote_styles import (
 from i18n.stop_character_utils import translation_has_stop_inconsistency_vs_source
 from utils.globals import QualityHeuristicKind
 from utils.logging_setup import get_logger
+from utils.translations import _
 from utils.utils import Utils
 
 if TYPE_CHECKING:
     from utils.settings_manager import SettingsManager
 
 from .invalid_translation_groups import QualityReviewFinding, TranslationQualityFindings
-from .project_rules import ProjectRules, for_locale, whole_text_pattern
+from .project_rules import CustomRule, ProjectRules, for_locale, whole_text_pattern
 from .protected_text import keeps_protected_text, remove_protected_text
 from .script_utils import is_latin_char
 from .text_scrub import scrub_dynamic_segments
@@ -183,6 +184,61 @@ def collect_findings_for_group(
         findings.append(nond)
 
     findings.extend(_findings_high_english_ratio_stub(group, default_locale, locales))
+    findings.extend(_glossary_findings(group, base, default_locale, locales, rules))
+    return findings
+
+
+# Scripts written without spaces between words, and Hangul, where particles follow a word directly.
+_UNSPACED_SCRIPTS = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af"
+_SPACED_LETTER = rf"[^\W\d_{_UNSPACED_SCRIPTS}]"
+
+
+def _has_avoided_word(text: str, avoided: str, expected: Optional[str]) -> bool:
+    """Whether *text* has *avoided* as a word, with an ending of up to two letters.
+
+    An occurrence within *expected* does not count. In unspaced scripts any occurrence counts.
+    """
+    pattern = re.escape(avoided)
+    if not re.search(f"[{_UNSPACED_SCRIPTS}]", avoided):
+        pattern = rf"(?<!{_SPACED_LETTER}){pattern}{_SPACED_LETTER}{{0,2}}(?!{_SPACED_LETTER})"
+    allowed = [m.span() for m in re.finditer(re.escape(expected), text, re.IGNORECASE)] if expected else []
+    return any(
+        not any(start <= m.start() and m.start() + len(avoided) <= end for start, end in allowed)
+        for m in re.finditer(pattern, text, re.IGNORECASE)
+    )
+
+
+def _glossary_findings(
+    group: TranslationGroup, base: str, default_locale: str, locales: Sequence[str], rules: ProjectRules
+) -> List[QualityReviewFinding]:
+    """One finding per term and locale. The set translation may be inflected or part of a compound."""
+    findings: List[QualityReviewFinding] = []
+    terms = rules.terms_in(base)
+    if not terms:
+        return findings
+    for loc in locales:
+        text = (group.get_translation(loc) or "").strip()
+        if loc == default_locale or not text:
+            continue
+        own_text = remove_protected_text(base, text, rules.protected_patterns)
+        for term in terms:
+            expected = for_locale(term.translations, loc)
+            details = []
+            if expected and expected.casefold() not in text.casefold():
+                details.append(_("\"{0}\" is not translated as \"{1}\".").format(term.source, expected))
+            details.extend(
+                _("\"{0}\" must not be used for \"{1}\".").format(avoided, term.source)
+                for avoided in for_locale(term.avoid, loc) or ()
+                if _has_avoided_word(own_text, avoided, expected)
+            )
+            if details:
+                findings.append(QualityReviewFinding(
+                    key_msgid=group.key.msgid,
+                    key_context=group.key.context or "",
+                    locale=loc,
+                    signal=QualityHeuristicKind.GLOSSARY_TERM,
+                    detail=" ".join(details),
+                ))
     return findings
 
 
@@ -580,6 +636,7 @@ def collect_project_quality_findings(
             rules=rules,
         )
     )
+    rows.extend(run_custom_rules(translations, loc_list, default_locale, rules.custom_rules, excluded).findings)
     return TranslationQualityFindings(findings=rows)
 
 
@@ -587,16 +644,37 @@ def run_custom_rules(
     translations: Dict[TranslationKey, TranslationGroup],
     locales: Sequence[str],
     default_locale: str,
-    rules: Sequence[dict],
+    rules: Sequence[CustomRule],
     excluded_msgids: AbstractSet[str] = frozenset(),
 ) -> TranslationQualityFindings:
-    """Evaluate user-defined business rules stored per project in settings.
-
-    Rules are typically ``{"name": str, "description": str}``. The evaluation engine is
-    extended here over time; excluded msgids are skipped like built-in heuristics.
-    """
-    _ = (translations, locales, default_locale, rules, excluded_msgids)
-    return TranslationQualityFindings(findings=[])
+    """Evaluate the ``[[rules]]`` of the project's rules file; one finding per entry and rule."""
+    findings: List[QualityReviewFinding] = []
+    for group in translations.values():
+        if not rules or group.key.msgid in excluded_msgids:
+            continue
+        base = (group.get_translation(default_locale) or "").strip()
+        for rule in rules:
+            if not base or not rule.source.search(base):
+                continue
+            failed = []
+            for loc in locales:
+                if loc == default_locale or (rule.locales and not for_locale(dict.fromkeys(rule.locales, True), loc)):
+                    continue
+                text = (group.get_translation(loc) or "").strip()
+                if text and (
+                    (rule.require and not rule.require.search(text)) or (rule.forbid and rule.forbid.search(text))
+                ):
+                    failed.append(loc)
+            if failed:
+                findings.append(QualityReviewFinding(
+                    key_msgid=group.key.msgid,
+                    key_context=group.key.context or "",
+                    locale="",
+                    signal=QualityHeuristicKind.CUSTOM_RULE,
+                    notes=", ".join(sorted(failed)),
+                    detail=_("Rule not met: {0}").format(rule.name),
+                ))
+    return TranslationQualityFindings(findings=findings)
 
 
 # --- LLM catalog prompts & batching -------------------------------------------

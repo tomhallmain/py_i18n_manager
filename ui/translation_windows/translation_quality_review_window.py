@@ -1,10 +1,11 @@
 """
 Translation quality review (single entry point for two related feature areas):
 
-1. **Possible issues** — lower-severity signals (built-in heuristics via ``QUALITY_REVIEW``).
+1. **Possible issues** — lower-severity signals (built-in heuristics and the project's rules file,
+   via ``QUALITY_REVIEW``).
 
-2. **Business rules** — per-project rules stored in settings; evaluation hooks in
-   :mod:`i18n.translation_quality_review` (engine may still return no findings until extended).
+2. **Business rules** — runs only the ``[[rules]]`` of the rules file, and keeps notes about rules
+   that no pattern can check in the settings.
 
 3. **LLM-assisted review** — batched catalog review with rolling state in :mod:`i18n.llm_catalog_review`.
 
@@ -346,8 +347,8 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
 
         rules_intro = QLabel(
             _(
-                "Per-project rules saved in application settings. The rule engine may "
-                "still be extended; use “Run custom rules” to evaluate when implemented."
+                "“Run custom rules” checks the patterns under [[rules]] in the project's rules file. "
+                "The list holds notes saved in the application settings; they are not checked."
             )
         )
         rules_intro.setWordWrap(True)
@@ -377,7 +378,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
 
         self._run_rules_btn = QPushButton(_("Run custom rules"))
         self._run_rules_btn.setToolTip(
-            _("Evaluate saved rules against the loaded catalog (when the engine reports findings).")
+            _("Show the translations that do not meet the rules in the project's rules file.")
         )
         self._run_rules_btn.clicked.connect(self._on_run_custom_rules)
         layout.addWidget(self._run_rules_btn)
@@ -501,7 +502,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             self._manage_exclusions_btn.setToolTip("")
         self._update_rules_buttons()
         has_mgr = self._i18n_manager is not None
-        self._run_rules_btn.setEnabled(has_mgr and bool(self._custom_rules))
+        self._run_rules_btn.setEnabled(has_mgr)
         has_catalog = has_mgr and bool(self._i18n_manager.translations)
         llm_running = self._llm_thread is not None and self._llm_thread.isRunning()
         self._run_llm_btn.setEnabled(has_catalog and not llm_running)
@@ -670,11 +671,15 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
                 _("Load translation data first (e.g. Check Status on the main window)."),
             )
             return
-        if not self._custom_rules:
+        rules = self._i18n_manager.load_project_rules()
+        self._warn_about_rule_errors(rules.errors)
+        if not rules.custom_rules:
             QMessageBox.information(
                 self,
                 _("Custom rules"),
-                _("Add at least one rule before running."),
+                _("The project's rules file has no valid [[rules]] section:\n{0}").format(
+                    self._i18n_manager.get_project_rules_path()
+                ),
             )
             return
 
@@ -686,25 +691,32 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             self._i18n_manager.translations,
             locales,
             default_locale,
-            self._custom_rules,
+            rules.custom_rules,
             frozenset(self._excluded_msgids),
         )
-        n = len(findings.findings) if findings else 0
-        if n == 0:
+        if not findings.findings:
             QMessageBox.information(
                 self,
                 _("Custom rules"),
-                _(
-                    "No findings reported. Rules are saved for this project; extend the "
-                    "rule engine in i18n.translation_quality_review when you add evaluators."
-                ),
+                _("All translations meet the rules."),
             )
-        else:
-            QMessageBox.information(
+            return
+        self._show_findings(findings)
+        self._tabs.setCurrentIndex(0)
+
+    def _warn_about_rule_errors(self, errors) -> None:
+        if errors:
+            QMessageBox.warning(
                 self,
-                _("Custom rules"),
-                _("Reported {0} finding(s). (Detailed table UI can be added later.)").format(n),
+                _("Rules file"),
+                _("The rules file has errors. Only its valid parts were used:\n{0}").format("\n".join(errors)),
             )
+
+    def _show_findings(self, findings: TranslationQualityFindings) -> None:
+        self._heuristic_rows = self._build_heuristic_rows(findings)
+        self._sync_filter_options_from_rows()
+        self._apply_heuristic_filters()
+        self._update_settings_dependent_controls()
 
     def _disconnect_heuristic_worker(self) -> None:
         w = self._heuristic_worker
@@ -906,14 +918,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             )
             return
 
-        if results.project_rule_errors:
-            QMessageBox.warning(
-                self,
-                _("Rules file"),
-                _("The rules file has errors. Only its valid parts were used:\n{0}").format(
-                    "\n".join(results.project_rule_errors)
-                ),
-            )
+        self._warn_about_rule_errors(results.project_rule_errors)
 
         qf = results.quality_findings
         if not qf or not qf.findings:
@@ -929,10 +934,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             )
             return
 
-        self._heuristic_rows = self._build_heuristic_rows(qf)
-        self._sync_filter_options_from_rows()
-        self._apply_heuristic_filters()
-        self._update_settings_dependent_controls()
+        self._show_findings(qf)
 
     def _on_app_about_to_quit(self) -> None:
         """Give the catalog LLM thread a bounded chance to stop before the process tears down.
@@ -1067,7 +1069,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
                 if loc_for_value:
                     locale_text = group.get_translation(loc_for_value) or ""
             kind = f.signal
-            det = kind.get_display_details()
+            det = f.detail or kind.get_display_details()
             if group is not None and not group.is_in_base:
                 det = _("Stale entry, not in the base file.") + " " + det
             out.append(

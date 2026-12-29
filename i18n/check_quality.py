@@ -52,6 +52,7 @@ def _as_json(found, default_locale):
                 "original": group.get_translation_as_text(default_locale),
                 "texts": {locale: group.get_translation_as_text(locale) for locale in locales},
                 "description": finding.signal.get_display_name(),
+                "detail": finding.detail,
             }
             for finding, group, locales in found
         ],
@@ -67,6 +68,8 @@ def _as_text(found, default_locale):
         lines.append(
             f"{', '.join(locales)}: {finding.signal.get_display_name()} [{finding.signal.value}]{stale}"
         )
+        if finding.detail:
+            lines.append(f"    {finding.detail}")
         lines.append(f"    {str(group.key)!r}")
         for locale in (default_locale, *locales):
             lines.append(f"    {locale}: {group.get_translation_as_text(locale)!r}")

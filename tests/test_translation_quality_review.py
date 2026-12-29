@@ -1,13 +1,17 @@
+import re
 import unicodedata as u
 
+import pytest
+
 from i18n.script_utils import is_latin_char
-from i18n.project_rules import ProjectRules, Term, whole_text_pattern
+from i18n.project_rules import CustomRule, ProjectRules, Term, whole_text_pattern
 from i18n.translation_group import TranslationGroup
 from i18n.translation_quality_review import (
     collect_findings_for_group,
     collect_project_quality_findings,
     collect_quote_style_findings,
     _is_allowed_identical_copy,
+    _has_avoided_word,
     _has_mixed_script_latin_leakage,
     _has_significant_latin_run,
 )
@@ -986,6 +990,54 @@ class TestCollectQuoteStyleFindings:
         qf = collect_project_quality_findings({g.key: g}, ["en", "de"], "en")
         signals = {f.signal for f in qf.findings}
         assert QualityHeuristicKind.QUOTE_STYLE_MISMATCH in signals
+
+
+class TestProjectRules:
+    def _details(self, rules, values, signal):
+        g = TranslationGroup(values["en"], is_in_base=True)
+        g.default_locale = "en"
+        for locale, text in values.items():
+            g.add_translation(locale, text)
+        qf = collect_project_quality_findings({g.key: g}, list(values), "en", rules=rules)
+        return [(f.locale or f.notes, f.detail) for f in qf.findings if f.signal == signal]
+
+    @pytest.mark.parametrize("text, words", [
+        ("Assets hochladen", []),
+        ("Assetliste hochladen", []),
+        ("Vermögenswerte hochladen", ["Asset", "Vermögenswert"]),
+        ("Datei hochladen", ["Asset"]),
+        ("", []),
+    ])
+    def test_glossary(self, text, words):
+        rules = ProjectRules(terms=(Term("asset", "", {"de": "Asset"}, {"de": ("Vermögenswert",)}),))
+        found = self._details(
+            rules, {"en": "Upload assets", "de_AT": text, "fr": "Envoyer"}, QualityHeuristicKind.GLOSSARY_TERM
+        )
+        assert [locale for locale, _detail in found] == (["de_AT"] if words else [])
+        assert all(f'"{word}"' in found[0][1] for word in words)
+
+    @pytest.mark.parametrize("text, avoided, expected, found", [
+        ("nachdem", "nach", None, False),
+        ("nach dem", "nach", None, True),
+        ("Die Vermögenswerten", "vermögenswert", None, True),
+        ("Die Release-Datei", "Datei", "Release-Datei", False),
+        ("Release-Datei und Datei", "Datei", "Release-Datei", True),
+        ("この資産を削除", "資産", None, True),
+        ("このAssetを削除", "Asset", None, True),
+    ])
+    def test_avoided_word(self, text, avoided, expected, found):
+        assert _has_avoided_word(text, avoided, expected) is found
+
+    def test_custom_rules(self):
+        rules = ProjectRules(custom_rules=(
+            CustomRule("Arrow", source=re.compile(" > "), require=re.compile("→"), locales=("de",)),
+            CustomRule("No ellipsis", source=re.compile("^File"), forbid=re.compile("…")),
+        ))
+        values = {"en": "File > Save", "de_AT": "Datei > Speichern", "fr": "Fichier > Enregistrer…"}
+        found = self._details(rules, values, QualityHeuristicKind.CUSTOM_RULE)
+        assert [locales for locales, _detail in found] == ["de_AT", "fr"]
+        assert "Arrow" in found[0][1] and "No ellipsis" in found[1][1]
+        assert self._details(rules, {**values, "en": "Save"}, QualityHeuristicKind.CUSTOM_RULE) == []
 
 
 class TestProtectedText:

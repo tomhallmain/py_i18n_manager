@@ -9,6 +9,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Pattern, Tuple
 
+from .protected_text import remove_protected_text
 from utils.translations import _
 
 RULES_FILE_NAME = "i18n-rules.toml"
@@ -25,12 +26,12 @@ class Term:
     translations: Mapping[str, str] = field(default_factory=dict)
     avoid: Mapping[str, Tuple[str, ...]] = field(default_factory=dict)
 
-    def occurs_in(self, original: str) -> bool:
-        """Whether *original* has the term as a word, in any case or as an English plural."""
-        return any(
-            whole_text_pattern(form, re.IGNORECASE).search(original)
-            for form in (self.source, self.source + "s", self.source + "es")
-        )
+    def spans_in(self, original: str) -> List[Tuple[int, int]]:
+        """Where *original* has the term as a word, in any case or as an English plural."""
+        forms = (self.source, self.source + "s", self.source + "es")
+        return [
+            match.span() for form in forms for match in whole_text_pattern(form, re.IGNORECASE).finditer(original)
+        ]
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,22 @@ class ProjectRules:
     custom_rules: Tuple[CustomRule, ...] = ()
     # What is wrong with the file, each with its place. The rules hold the valid parts.
     errors: Tuple[str, ...] = ()
+
+    def terms_in(self, original: str) -> List[Term]:
+        """The glossary terms of *original*.
+
+        Protected texts do not count, nor does a term that is only there as part of a longer one.
+        """
+        text = remove_protected_text(original, original, self.protected_patterns)
+        found = [(term, term.spans_in(text)) for term in self.terms]
+        spans = [span for _term, term_spans in found for span in term_spans]
+        return [
+            term for term, term_spans in found
+            if any(
+                not any(start <= span[0] and span[1] <= end and (start, end) != span for start, end in spans)
+                for span in term_spans
+            )
+        ]
 
 
 def for_locale(values: Mapping[str, Any], locale: str) -> Any:

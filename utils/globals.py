@@ -282,6 +282,8 @@ class QualityHeuristicKind(str, Enum):
     STOP_CHARACTER_INCONSISTENCY = "stop_character_inconsistency"
     QUOTE_STYLE_MISMATCH = "quote_style_mismatch"
     PROTECTED_TEXT_CHANGED = "protected_text_changed"
+    GLOSSARY_TERM = "glossary_term"
+    CUSTOM_RULE = "custom_rule"
 
     @classmethod
     def from_signal(cls, signal: str) -> Optional["QualityHeuristicKind"]:
@@ -319,6 +321,10 @@ class QualityHeuristicKind(str, Enum):
             return _(
                 "An option, command, file name or environment variable from the default locale is missing, changed, or used a different number of times."
             )
+        if self is QualityHeuristicKind.GLOSSARY_TERM:
+            return _("A term is not translated as set in the project's rules file.")
+        if self is QualityHeuristicKind.CUSTOM_RULE:
+            return _("A rule from the project's rules file is not met.")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_name(self) -> str:
@@ -338,6 +344,10 @@ class QualityHeuristicKind(str, Enum):
             return _("Quote style mismatch")
         if self is QualityHeuristicKind.PROTECTED_TEXT_CHANGED:
             return _("Protected text changed")
+        if self is QualityHeuristicKind.GLOSSARY_TERM:
+            return _("Glossary term")
+        if self is QualityHeuristicKind.CUSTOM_RULE:
+            return _("Custom rule")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_details(self) -> str:

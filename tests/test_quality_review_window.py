@@ -8,6 +8,7 @@ set of signal names visibly reflowed every column after it.
 """
 
 import os
+import re
 import time
 from pathlib import Path
 from unittest.mock import patch
@@ -24,6 +25,7 @@ except Exception:
     _HAS_PYQT6 = False
 
 from test_utils import isolated_settings_and_cache_env
+from i18n.project_rules import CustomRule, ProjectRules
 from utils.globals import QualityHeuristicKind
 from utils.translations import _
 
@@ -113,6 +115,19 @@ class TestTranslationQualityReviewWindow:
         assert {r["key_msgid"]: marker in r["detail"] for r in rows} == {
             "Pass --notes": False, "Use --quiet": True,
         }
+
+    def test_run_custom_rules_lists_the_findings(self):
+        group = self._make_group("File > Save", {"en": "File > Save", "de": "Datei > Speichern"})
+        rule = CustomRule("Menu paths", source=re.compile(" > "), require=re.compile("→"))
+        manager = _FakeI18nManager({group.key: group})
+        manager.locales = ["en", "de"]
+        manager.load_project_rules = lambda: ProjectRules(custom_rules=(rule,))
+        self.window._i18n_manager = manager
+
+        self.window._on_run_custom_rules()
+
+        assert [(r["key_msgid"], r["locales"]) for r in self.window._heuristic_rows] == [("File > Save", "de")]
+        assert "Menu paths" in self.window._heuristic_rows[0]["detail"]
 
     def test_grouped_latin_in_cjk_finding_renders_one_row_with_locales_listed(self):
         group = self._make_group(

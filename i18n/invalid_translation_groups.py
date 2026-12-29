@@ -23,6 +23,8 @@ class QualityReviewFinding:
     locale: str
     signal: QualityHeuristicKind
     notes: str = ""
+    # What was found in this text; empty where the signal's own description says it all.
+    detail: str = ""
 
 
 @dataclass

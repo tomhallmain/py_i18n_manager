@@ -21,14 +21,15 @@ address = "vous"
 space_before_punctuation = "\u00a0"
 
 # Glossary, one [[terms]] section per term. "source" is the term in the original; its plural
-# with -s or -es counts too. "note" tells the LLM what is meant.
+# with -s or -es counts too. "note" tells the LLM what is meant. The quality review reports
+# translations without the word set here; words that contain it, such as "Assets", are fine.
 [[terms]]
 source = "asset"
 note = "A file attached to a release"
 de = "Asset"
 # A term in Latin letters is not reported as untranslated in other scripts.
 ja = "Asset"
-# Translations that must not be used. So far this is only passed to the LLM, not checked.
+# Translations that must not be used for the term. Endings of up to two letters count too.
 avoid.de = ["Vermögenswert"]
 
 [[terms]]
@@ -37,7 +38,7 @@ note = "A published version of the software"
 de = "Release"
 fr = "version"
 
-# Not applied yet: own rules. Where "source" matches the original, the translation has to match
+# Own rules, checked by the quality review. Where "source" matches the original, the translation has to match
 # "require" and must not match "forbid"; one of the two is enough. Both are regular expressions.
 # Without "locales" the rule is for every locale.
 [[rules]]

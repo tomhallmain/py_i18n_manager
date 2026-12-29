@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from i18n.project_rules import Term, for_locale, load_project_rules, whole_text_pattern
+from i18n.project_rules import ProjectRules, Term, for_locale, load_project_rules, whole_text_pattern
 
 _FULL_FILE = r"""
 protected = ["app-release", "GitHub"]
@@ -99,9 +99,23 @@ def test_language_applies_to_its_regions():
 
 
 def test_term_occurs_as_a_word_or_plural():
-    term = Term("asset")
-    assert term.occurs_in("Upload the Assets")
-    assert not term.occurs_in("The assetless release")
+    rules = ProjectRules(terms=(Term("asset"),))
+    assert rules.terms_in("Upload the Assets") == [Term("asset")]
+    assert rules.terms_in("The assetless release") == []
+
+
+def test_term_within_a_longer_term_or_protected_text_does_not_count():
+    rules = ProjectRules(
+        protected_patterns=(whole_text_pattern("app-release"),),
+        terms=(Term("release"), Term("release notes")),
+    )
+
+    def found(text):
+        return [term.source for term in rules.terms_in(text)]
+
+    assert found("Edit the release notes") == ["release notes"]
+    assert found("Release notes of the release") == ["release", "release notes"]
+    assert found("Run app-release with --release") == []
 
 
 def test_whole_text_pattern():
