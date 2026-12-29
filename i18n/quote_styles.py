@@ -30,6 +30,8 @@ import re
 from enum import Enum
 from typing import TYPE_CHECKING, Dict, Optional, Sequence, Tuple
 
+from .protected_text import remove_protected_text
+
 if TYPE_CHECKING:
     from .translation_group import TranslationGroup, TranslationKey
 
@@ -165,6 +167,17 @@ def default_valid_quote_style(locale: str) -> Optional[QuoteStyle]:
     return DEFAULT_VALID_QUOTE_STYLE_BY_LANGUAGE.get(language)
 
 
+def detect_translation_quote_style(
+    group: "TranslationGroup", locale: str, default_locale: str
+) -> Optional[QuoteStyle]:
+    """Quote style of a translation, apart from the quotes in protected text (``EDITOR="code"``)."""
+    text = group.get_translation(locale)
+    if not text or not str(text).strip():
+        return None
+    original = group.get_translation_as_text(default_locale)
+    return detect_quote_style(remove_protected_text(original, str(text)))
+
+
 def compute_dominant_quote_style_by_locale(
     translations: Dict["TranslationKey", "TranslationGroup"],
     locales: Sequence[str],
@@ -179,10 +192,7 @@ def compute_dominant_quote_style_by_locale(
         for loc in locales:
             if loc == default_locale:
                 continue
-            text = group.get_translation(loc)
-            if not text or not str(text).strip():
-                continue
-            style = detect_quote_style(str(text))
+            style = detect_translation_quote_style(group, loc, default_locale)
             if style is None:
                 continue
             locale_counts = counts.setdefault(loc, {})

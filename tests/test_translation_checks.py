@@ -32,3 +32,8 @@ def test_findings_agree_with_the_group_checks():
     findings = find_problems(group, ["en", "de", "fr"])
     assert {f.check_id for f in findings} == {"placeholders", "braces", "outer_spaces", "newlines"}
     assert {f.locale for f in findings} == {"de"}
+
+
+def test_changed_protected_text_is_a_finding():
+    findings = find_problems(_group("Use --notes", de="--Notizen verwenden", fr="Utiliser --notes"), ["en", "de", "fr"])
+    assert [(f.check_id, f.locale) for f in findings] == [("protected_text", "de")]

@@ -18,7 +18,7 @@ from i18n.quote_styles import (
     QuoteStyle,
     compute_dominant_quote_style_by_locale,
     default_valid_quote_style,
-    detect_quote_style,
+    detect_translation_quote_style,
 )
 from i18n.stop_character_utils import translation_has_stop_inconsistency_vs_source
 from utils.globals import QualityHeuristicKind
@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from utils.settings_manager import SettingsManager
 
 from .invalid_translation_groups import QualityReviewFinding, TranslationQualityFindings
+from .protected_text import keeps_protected_text
 from .script_utils import is_latin_char
 from .text_scrub import scrub_dynamic_segments
 from .translation_group import TranslationGroup, TranslationKey
@@ -116,6 +117,7 @@ def collect_findings_for_group(
     mid = group.key.msgid
     base = (group.get_translation(default_locale) or "").strip()
 
+    protected_text_locales: List[str] = []
     latin_in_cjk_locales: List[str] = []
     latin_mixed_script_locales: List[str] = []
     stop_char_inconsistency_locales: List[str] = []
@@ -127,6 +129,8 @@ def collect_findings_for_group(
         if not text or not text.strip():
             continue
         tstrip = text.strip()
+        if not keeps_protected_text(base, tstrip):
+            protected_text_locales.append(loc)
         # DEBUG PROBE DISABLED (keep helper method for quick future investigations):
         # if base_language(loc) == "ru":
         #     _debug_heuristic_probe(mid, loc, tstrip, latin_ignore_patterns)
@@ -141,6 +145,7 @@ def collect_findings_for_group(
             stop_char_inconsistency_locales.append(loc)
 
     for signal, matching_locales in (
+        (QualityHeuristicKind.PROTECTED_TEXT_CHANGED, protected_text_locales),
         (QualityHeuristicKind.LATIN_IN_CJK_LOCALE, latin_in_cjk_locales),
         (QualityHeuristicKind.LATIN_MIXED_SCRIPT_IN_NON_LATIN_LOCALE, latin_mixed_script_locales),
         (QualityHeuristicKind.STOP_CHARACTER_INCONSISTENCY, stop_char_inconsistency_locales),
@@ -508,10 +513,7 @@ def collect_quote_style_findings(
         for loc in locales:
             if loc == default_locale:
                 continue
-            text = group.get_translation(loc)
-            if not text or not str(text).strip():
-                continue
-            detected = detect_quote_style(str(text))
+            detected = detect_translation_quote_style(group, loc, default_locale)
             if detected is None:
                 continue
             expected = _effective_valid_quote_style(loc, overrides, dominant_by_locale)

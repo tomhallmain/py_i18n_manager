@@ -985,3 +985,31 @@ class TestCollectQuoteStyleFindings:
         qf = collect_project_quality_findings({g.key: g}, ["en", "de"], "en")
         signals = {f.signal for f in qf.findings}
         assert QualityHeuristicKind.QUOTE_STYLE_MISMATCH in signals
+
+
+class TestProtectedText:
+    def _group(self, values: dict) -> TranslationGroup:
+        g = TranslationGroup(values["en"], is_in_base=True)
+        g.default_locale = "en"
+        for locale, text in values.items():
+            g.add_translation(locale, text)
+        return g
+
+    def _signals(self, group, locales):
+        qf = collect_project_quality_findings({group.key: group}, locales, "en")
+        return {f.signal: f.notes for f in qf.findings}
+
+    def test_changed_option_is_flagged_for_its_locale_only(self):
+        g = self._group({"en": "Use --notes", "de": "--Notizen verwenden", "fr": "Utiliser --notes"})
+        signals = self._signals(g, ["en", "de", "fr"])
+        assert signals[QualityHeuristicKind.PROTECTED_TEXT_CHANGED] == "de"
+
+    def test_quotes_in_protected_text_are_not_a_quote_style(self):
+        g = self._group({"en": 'Set EDITOR="code --wait" first', "de": 'Zuerst EDITOR="code --wait" setzen'})
+        signals = self._signals(g, ["en", "de"])
+        assert QualityHeuristicKind.QUOTE_STYLE_MISMATCH not in signals
+        assert QualityHeuristicKind.PROTECTED_TEXT_CHANGED not in signals
+
+    def test_other_quotes_are_still_checked(self):
+        g = self._group({"en": 'Set EDITOR="code" for "x"', "de": 'EDITOR="code" für "x" setzen'})
+        assert QualityHeuristicKind.QUOTE_STYLE_MISMATCH in self._signals(g, ["en", "de"])

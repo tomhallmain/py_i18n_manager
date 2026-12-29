@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import List
 
+from .protected_text import keeps_protected_text
 from .translation_group import TranslationGroup
 from utils.translations import _
 
@@ -24,12 +25,19 @@ def find_problems(
     locales: List[str],
     ignore_patterns: tuple[str, ...] = tuple(),
 ) -> List[Finding]:
-    """Run the checks of :meth:`TranslationGroup.get_invalid_translations` and list what they found."""
+    """List what :meth:`TranslationGroup.get_invalid_translations` and the protected text check find."""
     invalid = group.get_invalid_translations(locales, ignore_patterns=ignore_patterns)
+    original = group.get_translation_as_text(group.default_locale)
+    texts = {locale: group.get_translation_as_text(locale) for locale in locales}
+    protected_text_locales = [
+        locale for locale, text in texts.items()
+        if locale != group.default_locale and text.strip() and not keeps_protected_text(original, text)
+    ]
     results = (
         ("missing", _("Missing"), invalid.missing_locales),
         ("unicode", _("Invalid Unicode"), invalid.invalid_unicode_locales),
         ("placeholders", _("Invalid Indices"), invalid.invalid_index_locales),
+        ("protected_text", _("Protected text changed"), protected_text_locales),
         ("braces", _("Invalid Braces"), invalid.invalid_brace_locales),
         ("outer_spaces", _("Invalid Leading Space"), invalid.invalid_leading_space_locales),
         ("newlines", _("Invalid Newline"), invalid.invalid_newline_locales),

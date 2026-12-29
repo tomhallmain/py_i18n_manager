@@ -271,6 +271,7 @@ class QualityHeuristicKind(str, Enum):
     HIGH_ENGLISH_RATIO = "high_english_ratio"
     STOP_CHARACTER_INCONSISTENCY = "stop_character_inconsistency"
     QUOTE_STYLE_MISMATCH = "quote_style_mismatch"
+    PROTECTED_TEXT_CHANGED = "protected_text_changed"
 
     @classmethod
     def from_signal(cls, signal: str) -> Optional["QualityHeuristicKind"]:
@@ -304,6 +305,10 @@ class QualityHeuristicKind(str, Enum):
                 "Quote characters do not match the expected style for this locale "
                 "(e.g. straight \" \" vs. locale-specific „ “ / « » / 「 」)."
             )
+        if self is QualityHeuristicKind.PROTECTED_TEXT_CHANGED:
+            return _(
+                "An option, command, file name or environment variable from the default locale is missing, changed, or used a different number of times."
+            )
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_name(self) -> str:
@@ -321,6 +326,8 @@ class QualityHeuristicKind(str, Enum):
             return _("Stop character inconsistency")
         if self is QualityHeuristicKind.QUOTE_STYLE_MISMATCH:
             return _("Quote style mismatch")
+        if self is QualityHeuristicKind.PROTECTED_TEXT_CHANGED:
+            return _("Protected text changed")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_details(self) -> str:
