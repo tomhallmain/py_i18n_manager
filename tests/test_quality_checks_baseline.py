@@ -4,6 +4,7 @@ import pytest
 
 from i18n.character_checks import breaks_punctuation_style
 from i18n.invalid_character_set import InvalidCharacterSetAnalyzer
+from i18n.leading_case import has_leading_case_mismatch
 from i18n.project_rules import ProjectRules, Style, whole_text_pattern
 from i18n.script_utils import is_latin_char
 from i18n.stop_character_utils import (
@@ -69,6 +70,7 @@ def test_each_error_is_found_in_its_locale_only(check_id, text):
     ({"de": "{0} Dateien nach --ausgabe speichern."}, Kind.PROTECTED_TEXT_CHANGED, "de"),
     ({"de": "{0} Dateien nach --output speichern"}, Kind.STOP_CHARACTER_INCONSISTENCY, "de"),
     ({"de": '"{0}" Dateien nach --output speichern.'}, Kind.QUOTE_STYLE_MISMATCH, "de"),
+    ({"fr": "enregistrer {0} fichiers à --output."}, Kind.LEADING_CASE_MISMATCH, "fr"),
     ({"de": CLEAN["en"]}, Kind.IDENTICAL_TO_DEFAULT, "de"),
     ({"de": CLEAN["fr"]}, Kind.IDENTICAL_TO_NONDEFAULT, "de, fr"),
     ({"ru": "Сохранить {0} files в --output."}, Kind.LATIN_IN_CJK_LOCALE, "ru"),
@@ -227,6 +229,61 @@ def test_punctuation_style_is_a_hint_for_its_locale():
 ])
 def test_is_latin_char(ch, expected):
     assert is_latin_char(ch) is expected
+
+
+# --- Case of the first letter ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("original, translation, locale", [
+    ("Save file", "speichern", "de"),
+    ("file", "Fichier", "fr"),
+    ("Save", "сохранить", "ru"),
+    ("Save?", "¿guardar?", "es"),
+    ("<b>Save</b>", "<b>enregistrer</b>", "fr"),
+    ("&File", "&fichier", "fr"),
+    ("...and more", "…Et plus", "fr"),
+])
+def test_leading_case_mismatch(original, translation, locale):
+    assert has_leading_case_mismatch(original, translation, "en", locale)
+    assert not has_leading_case_mismatch(original, original, "en", locale)
+
+
+@pytest.mark.parametrize("original, translation, locale", [
+    ("Save", "Enregistrer", "fr"),
+    # German nouns
+    ("file", "Datei", "de_AT"),
+    # Placeholders, numbers and protected texts at the start
+    ("Save {0}", "{0} speichern", "de"),
+    ("%{name} files", "Fichiers de %{name}", "fr"),
+    ("3 files", "Trois fichiers", "fr"),
+    ("Use --notes", "--notes verwenden", "de"),
+    # Acronyms and names
+    ("API key", "clé API", "fr"),
+    ("iPhone sync", "Synchroniser", "fr"),
+    ("Python files", "fichiers Python", "fr"),
+    ("npm failed", "Échec de npm", "fr"),
+    ("Monday", "lunes", "es"),
+    # Scripts without capitals at the start
+    ("Save", "保存", "ja"),
+    ("the Python file", "Pythonファイル", "ja"),
+    ("Save", "შენახვა", "ka"),
+    ("A file", "'n Lêer", "af"),
+    ("", "x", "fr"),
+    ("Save", "", "fr"),
+])
+def test_accepted_leading_case(original, translation, locale):
+    assert not has_leading_case_mismatch(original, translation, "en", locale)
+
+
+def test_leading_case_with_german_as_default_locale():
+    assert not has_leading_case_mismatch("Datei", "file", "de", "en")
+    assert has_leading_case_mismatch("speichern", "Save", "de", "en")
+
+
+def test_leading_case_skips_protected_texts_of_the_rules_file():
+    patterns = (whole_text_pattern("Mustermeister"),)
+    assert has_leading_case_mismatch("Mustermeister help", "aide", "en", "fr")
+    assert not has_leading_case_mismatch("Mustermeister help", "aide", "en", "fr", patterns)
 
 
 # --- Placeholders and markup -----------------------------------------------------------------

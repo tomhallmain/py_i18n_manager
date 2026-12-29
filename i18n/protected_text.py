@@ -61,9 +61,9 @@ def keeps_protected_text(
 
 
 def remove_protected_text(
-    original: str, translation: str, extra_patterns: Sequence[Pattern[str]] = ()
+    original: str, translation: str, extra_patterns: Sequence[Pattern[str]] = (), replacement: str = " "
 ) -> str:
-    """The translation without the protected parts of the original."""
+    """The translation with *replacement* for each protected part of the original."""
     for part in sorted(_protected_texts(original, extra_patterns), key=len, reverse=True):
-        translation = translation.replace(part, " ")
+        translation = translation.replace(part, replacement)
     return translation

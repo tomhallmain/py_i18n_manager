@@ -286,6 +286,7 @@ class QualityHeuristicKind(str, Enum):
     CUSTOM_RULE = "custom_rule"
     NON_BREAKING_HYPHEN = "non_breaking_hyphen"
     PUNCTUATION_STYLE = "punctuation_style"
+    LEADING_CASE_MISMATCH = "leading_case_mismatch"
 
     @classmethod
     def from_signal(cls, signal: str) -> Optional["QualityHeuristicKind"]:
@@ -331,6 +332,8 @@ class QualityHeuristicKind(str, Enum):
             return _("Contains a non-breaking hyphen (U+2011) that the default locale text does not have.")
         if self is QualityHeuristicKind.PUNCTUATION_STYLE:
             return _("The space before or the width of punctuation differs from the project's rules file.")
+        if self is QualityHeuristicKind.LEADING_CASE_MISMATCH:
+            return _("Starts with a capital letter where the default locale text starts with a small one, or vice versa.")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_name(self) -> str:
@@ -358,6 +361,8 @@ class QualityHeuristicKind(str, Enum):
             return _("Non-breaking hyphen")
         if self is QualityHeuristicKind.PUNCTUATION_STYLE:
             return _("Punctuation style")
+        if self is QualityHeuristicKind.LEADING_CASE_MISMATCH:
+            return _("Leading letter case mismatch")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_details(self) -> str:
