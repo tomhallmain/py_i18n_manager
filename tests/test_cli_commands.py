@@ -1,7 +1,8 @@
-"""Tests for ``python -m i18n.check`` and ``python -m i18n.check_quality``.
+"""Tests for the commands of ``cli.py`` that only read a project.
 
 Each runs in a subprocess: the command points the process's user paths elsewhere, and
-modules other tests have imported would hide what it loads itself.
+modules other tests have imported would hide what it loads itself. This module imports nothing
+from the app, whose loggers open a file in the user's log folder as they load.
 """
 
 import json
@@ -14,6 +15,7 @@ import sys
 import pytest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLI = os.path.join(REPO_ROOT, "cli.py")
 
 _BLOCKED_IMPORTS_RUNNER = """
 import runpy, sys
@@ -26,25 +28,30 @@ class _Block:
 
 sys.meta_path.insert(0, _Block())
 sys.path.insert(0, sys.argv.pop(1))
-runpy.run_module(sys.argv.pop(1), run_name="__main__", alter_sys=True)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
 """
 
 
 @pytest.fixture
 def home(tmp_path):
+    """The home folder of the commands; ``temp`` next to it is their folder for temporary files."""
     path = tmp_path / "home"
     path.mkdir()
+    (tmp_path / "temp").mkdir()
     return path
 
 
-def _run(home, *args, command=("-m", "i18n.check")):
+def _run(home, *args, command="check", start=(CLI,), cwd=None):
     env = {name: value for name, value in os.environ.items() if not name.startswith("PY_I18N_MANAGER")}
     env.update(HOME=str(home), USERPROFILE=str(home), APPDATA=str(home), PYTHONDONTWRITEBYTECODE="1")
+    env.update(dict.fromkeys(("LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"), str(home)))
+    env.update(dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(home.parent / "temp")))
     # Packages installed with ``pip install --user`` are found through the home directory.
     env["PYTHONUSERBASE"] = site.getuserbase()
     return subprocess.run(
-        [sys.executable, *command, *map(str, args)],
-        cwd=REPO_ROOT, env=env, capture_output=True, encoding="utf-8", timeout=120,
+        [sys.executable, *start, command, *map(str, args)],
+        cwd=cwd or home, env=env, capture_output=True, encoding="utf-8", timeout=120,
     )
 
 
@@ -179,7 +186,7 @@ def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
     with open(project / "locale" / "de" / "LC_MESSAGES" / "base.po", "a", encoding="utf-8") as f:
         f.write(_entry("Use --quiet", "--leise verwenden"))
     before = _files(project)
-    command = ("-m", "i18n.check_quality")
+    command = "check-quality"
 
     result = _run(home, project, "--format", "json", command=command)
     assert result.returncode == 0, result.stderr
@@ -200,11 +207,15 @@ def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
     assert _run(home, tmp_path / "absent", command=command).returncode == 2
 
 
-@pytest.mark.parametrize("module", ["i18n.check", "i18n.check_quality"])
-def test_imports_no_user_interface(tmp_path, home, module):
+@pytest.mark.parametrize("command", ["status", "check", "check-quality", "list", "rules", "export"])
+def test_imports_no_user_interface_and_writes_nothing(tmp_path, home, command):
     project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
-    result = _run(home, REPO_ROOT, module, project, command=("-c", _BLOCKED_IMPORTS_RUNNER))
+    before = _files(project)
+    result = _run(home, project, command=command, start=("-c", _BLOCKED_IMPORTS_RUNNER, REPO_ROOT, CLI))
     assert result.returncode == 0, result.stderr
+    assert result.stdout
+    assert _files(project) == before
+    assert list(home.iterdir()) == []
 
 
 def test_several_pot_files_need_a_choice(tmp_path, home):
@@ -220,3 +231,126 @@ def test_several_pot_files_need_a_choice(tmp_path, home):
     assert _run(home, project, "--pot", "base").returncode == 0
     assert _run(home, project, "--pot", "admin").returncode == 1
     assert _run(home, project, "--pot", "other").returncode == 2
+
+
+def _two_pot_project(root):
+    project = _gettext_project(root, de={"Hello": "Hallo", "Open": ""})
+    locale = project / "locale"
+    (locale / "admin.pot").write_bytes((locale / "base.pot").read_bytes())
+    (locale / "de" / "LC_MESSAGES" / "admin.po").write_text(_entry("Hello", "Hallo"), encoding="utf-8")
+    return project
+
+
+def _json(result):
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def _add_fuzzy(project, msgid, msgstr):
+    for name, text in (
+        ("base.pot", _entry(msgid)), ("de/LC_MESSAGES/base.po", "#, fuzzy\n" + _entry(msgid, msgstr)),
+    ):
+        with open(project / "locale" / name, "a", encoding="utf-8") as f:
+            f.write(text)
+
+
+def test_relative_project_path_counts_from_the_current_directory(tmp_path, home):
+    _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    assert _run(home, "p", cwd=tmp_path).returncode == 0
+
+
+def test_status_counts_the_states_per_locale(tmp_path, home):
+    project = _gettext_project(
+        tmp_path / "p", de={"Hello": "Hallo", "Open": ""}, fr={"Hello": "Bonjour", "Open": "Ouvrir"},
+    )
+    _add_fuzzy(project, "Close", "Schließen")
+    status = _json(_run(home, project, "--format", "json", command="status"))
+    assert (status["type"], status["default_locale"], status["pot"]) == ("python", "en", "base")
+    assert (status["entries"], status["stale"], status["rules_file"]) == (3, 0, None)
+    assert status["locales"] == {
+        "de": {"translated": 1, "missing": 1, "fuzzy": 1},
+        "fr": {"translated": 2, "missing": 1, "fuzzy": 0},
+    }
+    assert _run(home, project, command="status").returncode == 0
+
+
+def test_status_names_the_pot_files_without_a_choice(tmp_path, home):
+    project = _two_pot_project(tmp_path / "p")
+    status = _json(_run(home, project, "--format", "json", command="status"))
+    assert (status["pot_files"], status["pot"], status["locales"]) == (["admin", "base"], None, None)
+    assert "admin, base" in _run(home, project, command="status").stdout
+    status = _json(_run(home, project, "--format", "json", "--pot", "admin", command="status"))
+    assert (status["pot"], status["locales"]["de"]["missing"]) == ("admin", 1)
+
+
+def test_list_filters_and_limits(tmp_path, home):
+    project = _gettext_project(
+        tmp_path / "p", de={"Hello": "Hallo", "Open": "", "Close": ""}, fr={"Hello": "", "Open": "Ouvrir"},
+    )
+
+    def entries(*options):
+        data = _json(_run(home, project, "--format", "json", *options, command="list"))
+        return data["total"], {e["msgid"]: e["translations"] for e in data["entries"]}
+
+    assert entries("--state", "missing", "--locale", "de") == (2, {
+        "Open": {"de": {"text": "", "state": "missing"}},
+        "Close": {"de": {"text": "", "state": "missing"}},
+    })
+    assert entries("--search", "OUVR") == (1, {
+        "Open": {"de": {"text": "", "state": "missing"}, "fr": {"text": "Ouvrir", "state": "translated"}},
+    })
+    total, page = entries("--limit", "1", "--offset", "1")
+    assert (total, list(page)) == (3, ["Open"])
+    assert entries("--limit", "0") == (3, {})
+    assert entries("--search=--open") == (0, {})
+    assert _run(home, project, "--limit", "-1", command="list").returncode == 2
+    assert _run(home, project, "--locale", "xx", command="list").returncode == 2
+
+
+def test_rules_are_given_as_written(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    assert _json(_run(home, project, "--format", "json", command="rules"))["rules"] == {}
+    path = project / "locale" / "i18n-rules.toml"
+    path.write_text('protected = ["GitHub"]\n[[terms]]\nsource = "release"\nde = "Release"\n', encoding="utf-8")
+    data = _json(_run(home, project, "--format", "json", command="rules"))
+    assert data["rules_file"] == str(path)
+    assert data["rules"] == {"protected": ["GitHub"], "terms": [{"source": "release", "de": "Release"}]}
+    path.write_text("unknown = 1", encoding="utf-8")
+    result = _run(home, project, command="rules")
+    assert (result.returncode, result.stdout) == (2, "")
+
+
+def test_export_writes_a_correction_list(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello": "Grüße", "Two\nlines": ""}, fr={"Hello": "Bonjour"})
+    expected = (
+        "locale\tmsgctxt\tmsgid\tcurrent\tproposed\tseverity\tnote\n"
+        "de\t\tHello\tGrüße\t\t\t\n"
+        "de\t\tTwo\\nlines\t\t\t\t\n"
+    )
+    target = tmp_path / "list.tsv"
+    result = _run(home, project, "--locale", "de", "--output", target, command="export")
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    assert target.read_bytes() == expected.encode("utf-8")
+    assert _run(home, project, "--locale", "de", command="export").stdout == expected
+
+
+def test_app_settings_apply_only_on_request_and_stay_unchanged(tmp_path, home):
+    project = _two_pot_project(tmp_path / "p")
+    settings = home / ".i18n_manager" / "settings.json"
+    settings.parent.mkdir()
+    settings.write_text(json.dumps({
+        "project_settings": {str(project): {"pot_domain": "admin", "default_locale": "fr"}},
+    }), encoding="utf-8")
+    before = _files(home)
+
+    def status(*options):
+        data = _json(_run(home, project, "--format", "json", *options, command="status"))
+        return data["pot"], data["default_locale"]
+
+    assert status() == (None, "en")
+    assert status("--app-settings") == ("admin", "fr")
+    assert status("--app-settings", "--pot", "base", "--default-locale", "en") == ("base", "en")
+    assert _run(home, project, "--app-settings", command="check").returncode == 1
+    assert _files(home) == before
+    # The copy can contain an API key, so none may stay behind.
+    assert list((tmp_path / "temp").iterdir()) == []

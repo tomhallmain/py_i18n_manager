@@ -41,32 +41,43 @@ python app.py
 2. Select a project directory containing a locale directory and translation files (PO files)
 3. Use the interface to check status, update files, and manage translations
 
-## Checking translations from the command line
+## Command line
 
-From the repo root, for any supported project:
+`cli.py` works on any supported project without the app's window, and from any directory:
 
 ```bash
-python -m i18n.check <project> [--locale de] [--default-locale en] [--format text|json] [--strict] [--pot NAME]
+python cli.py <command> <project>
 ```
 
-It reports missing translations and errors in placeholders, brackets, spaces, newlines and
+| Command | Output |
+|---|---|
+| `status` | project type, POT files, and translated, missing and unconfirmed entries per locale |
+| `check` | errors in the translations |
+| `check-quality` | hints from the quality review's heuristics |
+| `list` | the entries with their translations; `--state missing`, `--search TEXT`, `--limit` and `--offset` narrow it down |
+| `rules` | the project's rules file |
+| `export` | a [correction list](#correction-lists), to standard output or `--output FILE` |
+
+None of them changes the translations. `--locale de` limits the output to a locale and can be
+repeated, `--default-locale` names the locale of the original texts (default: `en`), and
+`--format json` gives JSON; `python cli.py <command> --help` lists the options of a command.
+
+The app's settings are ignored, so the result is the same on every machine. With `--app-settings`
+the command uses a copy of them, including the project's default locale, POT file and exclusions.
+
+Exit code: 0 for success, 1 for findings, 2 if the project or its rules file cannot be read. With 2,
+nothing is written to standard output.
+
+`check` reports missing translations and errors in placeholders, brackets, spaces, newlines and
 character sets, letters from another script, escaped quotes, and changed protected text (options,
 commands, file names). Non-breaking hyphens and the punctuation style set in the project rules are
-hints. It writes nothing and ignores the app's
-settings, so the findings are the same on every machine. Exit code: 0 without errors, 1 with errors
-(with `--strict` also for hints), 2 if the project or its rules file cannot be read.
+hints. It exits with 1 for errors, with `--strict` also for hints.
 
-The quality review's heuristics have a command of their own with the same options:
+The findings of `check-quality` are all hints, so it exits with 1 only with `--strict`. Unlike
+`check` it includes stale entries, marked as such.
 
-```bash
-python -m i18n.check_quality <project>
-```
-
-It uses the built-in exclusions, not those saved in the app. Its findings are hints, so it exits
-with 1 only with `--strict`. Unlike the check it includes stale entries, marked as such.
-
-For a Python project with several POT files, `--pot admin` selects `admin.pot`; without it both
-commands exit with 2 and list the names.
+For a Python project with several POT files, `--pot admin` selects `admin.pot`. Without it, `status`
+lists the names and the other commands that read translations exit with 2.
 
 ## Project rules
 
@@ -79,7 +90,7 @@ Answers of the LLM and of Argos are checked before they are filled in. For an LL
 errors, one more request is made. Cells whose errors remain are marked, and saving them asks first.
 
 LLM requests contain the protected texts and terms that occur in the message, and the form of
-address. The quality review and `check_quality` report translations that do not follow the glossary
+address. The quality review and `check-quality` report translations that do not follow the glossary
 or `[[rules]]`, as hints.
 
 The quality review window opens the file with "Rules file...". Project settings in the app keep

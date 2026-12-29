@@ -1,31 +1,40 @@
-"""Command line quality review: ``python -m i18n.check_quality <project>``.
+"""``check-quality``: the heuristics of the app's quality review. Every finding is a hint."""
 
-Runs the heuristics of the app's quality review with their built-in defaults. Like
-``i18n.check`` it writes nothing. App modules are imported only after the user's paths
-point to a temporary directory.
-"""
-
-import json
 import os
 import re
 import sys
 
-from i18n.check import EXIT_FINDINGS, EXIT_OK, load_manager, parse_args, require_locales, run_command
+from cli_commands import EXIT_FINDINGS, EXIT_OK
+from cli_commands.project import add_format_option, add_locale_option, add_pot_option, as_json, load_project
+from i18n.translation_group import TranslationKey
+from i18n.translation_quality_review import collect_project_quality_findings
+from utils.translations import _
 
-JSON_FORMAT_VERSION = 1
+NAME = "check-quality"
 
 
-def _collect(manager, default_locale, only_locales):
+def get_description():
+    return _("Review the quality of a project's translations. Every finding is a hint. Nothing is written.")
+
+
+def add_options(parser):
+    add_locale_option(parser, _("Check only this locale; can be repeated"))
+    add_pot_option(parser)
+    add_format_option(parser)
+    parser.add_argument("--strict", action="store_true", help=_("Exit with 1 for hints too"))
+
+
+def _collect(project, only_locales):
     """Findings as ``(finding, group, affected locales)``."""
-    from i18n.translation_group import TranslationKey
-    from i18n.translation_quality_review import collect_project_quality_findings
-    from utils.settings_manager import SettingsManager
-
+    manager = project.manager
     result = collect_project_quality_findings(
         manager.translations,
         manager.locales,
-        default_locale,
-        latin_ignore_patterns=SettingsManager.get_default_quality_review_script_ignore_patterns(),
+        project.default_locale,
+        manager.get_quality_review_excluded_msgids(),
+        project.ignore_patterns,
+        use_builtin_exclusions=manager.get_quality_review_use_builtin_exclusions(),
+        quote_style_overrides=manager.get_quality_review_quote_style_overrides(),
         rules=manager.load_project_rules(),
     )
     found = []
@@ -40,8 +49,7 @@ def _collect(manager, default_locale, only_locales):
 
 
 def _as_json(found, default_locale):
-    return json.dumps({
-        "format_version": JSON_FORMAT_VERSION,
+    return as_json({
         "findings": [
             {
                 "signal": finding.signal.value,
@@ -56,12 +64,10 @@ def _as_json(found, default_locale):
             }
             for finding, group, locales in found
         ],
-    }, ensure_ascii=False, indent=2)
+    })
 
 
 def _as_text(found, default_locale):
-    from utils.translations import _
-
     lines = []
     for finding, group, locales in found:
         stale = "" if group.is_in_base else " " + _("(stale: not in the base file)")
@@ -79,35 +85,17 @@ def _as_text(found, default_locale):
     return "\n".join(lines)
 
 
-def _run(args):
-    from utils.translations import _
-
-    manager = load_manager(args.project, args.default_locale, args.pot)
-    require_locales(args.locale, manager.locales, args.default_locale)
+def run(args):
+    project = load_project(args)
+    project.require_locales(args.locale)
+    manager = project.manager
     groups = manager.translations.values()
     print(_("Reviewed {0} entries in {1} ({2}), {3} of them stale.").format(
         len(groups),
-        os.path.abspath(args.project),
+        os.path.abspath(project.path),
         ", ".join(manager.locales),
         sum(not group.is_in_base for group in groups),
     ), file=sys.stderr)
-    found = _collect(manager, args.default_locale, args.locale)
-    output = (_as_json if args.format == "json" else _as_text)(found, args.default_locale)
+    found = _collect(project, args.locale)
+    output = (_as_json if args.format == "json" else _as_text)(found, project.default_locale)
     return output, EXIT_FINDINGS if args.strict and found else EXIT_OK
-
-
-def main(argv=None):
-    def parse():
-        from utils.translations import _
-
-        return parse_args(
-            argv,
-            "python -m i18n.check_quality",
-            _("Review the quality of a project's translations. Every finding is a hint. Nothing is written."),
-        )
-
-    return run_command(parse, _run)
-
-
-if __name__ == "__main__":
-    sys.exit(main())

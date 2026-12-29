@@ -41,7 +41,6 @@ import operator
 import os
 import random
 import re
-import shutil
 import sys
 import tempfile
 import time
@@ -51,6 +50,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+from utils.app_paths import CONFIG_DIR_ENV, SETTINGS_PATH_ENV
+from utils.settings_copy import copy_user_files, find_user_files, stored_project_path
 
 VARIANTS = ("none", "facts", "source", "examples", "survey", "embeddings")
 # These are compared with "examples" too, which they extend or replace.
@@ -73,28 +75,10 @@ MAX_EMBEDDED_LENGTH = 500
 
 def use_settings_copy(folder: str) -> None:
     """Point the app at copies of its settings and config; to be called before app imports."""
-    from utils.app_paths import CONFIG_DIR_ENV, SETTINGS_PATH_ENV, app_data_dir, env_override
-
-    data_dir = Path(app_data_dir())
-    settings = Path(env_override(SETTINGS_PATH_ENV) or data_dir / "settings.json")
-    config = Path(env_override(CONFIG_DIR_ENV) or data_dir / "configs") / "user_config.json"
-    for path in (settings, config):
-        if path.is_file():
-            shutil.copy(path, Path(folder) / path.name)
-    os.environ[SETTINGS_PATH_ENV] = str(Path(folder) / settings.name)
+    user_files = find_user_files()
+    os.environ[SETTINGS_PATH_ENV] = str(Path(folder) / "settings.json")
     os.environ[CONFIG_DIR_ENV] = folder
-
-
-def stored_project_path(project: str) -> str:
-    """Spelling of the project path that the app's settings use, so that its overrides are found."""
-    path = os.path.abspath(project)
-    try:
-        stored = json.loads(Path(os.environ["PY_I18N_MANAGER_SETTINGS_PATH"]).read_text(encoding="utf-8"))
-        candidates = list(stored.get("project_settings", {}))
-    except (OSError, ValueError, AttributeError):
-        candidates = []
-    wanted = os.path.normcase(path)
-    return next((p for p in candidates if os.path.normcase(os.path.abspath(p)) == wanted), path)
+    copy_user_files(user_files)
 
 
 # --- Choice of texts ----------------------------------------------------------------------
