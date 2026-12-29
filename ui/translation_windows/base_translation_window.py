@@ -8,10 +8,13 @@ from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeade
 from i18n.project_rules import ProjectRules
 from i18n.prompt_context import build_prompt_context, build_rules_context, join_context
 from i18n.source_excerpts import SourceExcerpts, source_root
+from i18n.translation_checks import AnswerChecker
 from i18n.translation_examples import TranslationExamples
 from i18n.translation_group import TranslationGroup
+from lib.checked_translation import check_answers
 from lib.multi_display import SmartWindow
 from lib.translation_service import TranslationService
+from ui.app_style import AppStyle
 from ui.frozen_table_widget import FrozenTableWidget
 from utils.llm_config import source_excerpts_allowed
 from utils.logging_setup import get_logger
@@ -19,6 +22,9 @@ from utils.settings_manager import SettingsManager
 from utils.translations import _
 
 logger = get_logger("base_translation_window")
+
+# Item data of a machine translation with errors: its text, to tell if it has been edited since.
+_MARKED_TEXT_ROLE = Qt.ItemDataRole.UserRole + 20
 
 
 def create_frozen_translation_table() -> FrozenTableWidget:
@@ -106,14 +112,55 @@ class BaseTranslationWindow(SmartWindow):
         catalog = self._get_translations_catalog() or {}
         return next((group.project_rules for group in catalog.values()), ProjectRules())
 
+    def _script_ignore_patterns(self) -> tuple[str, ...]:
+        if not self.project_path:
+            return ()
+        return tuple(self.settings_manager.get_quality_review_script_ignore_patterns(self.project_path))
+
     def _create_translation_examples(self) -> TranslationExamples:
         """Search in a copy of the catalog for existing translations."""
-        ignore_patterns = ()
-        if self.project_path:
-            ignore_patterns = tuple(
-                self.settings_manager.get_quality_review_script_ignore_patterns(self.project_path)
-            )
-        return TranslationExamples(self._get_translations_catalog(), self.default_locale, ignore_patterns)
+        return TranslationExamples(
+            self._get_translations_catalog(), self.default_locale, self._script_ignore_patterns()
+        )
+
+    def _answer_checker(self) -> AnswerChecker:
+        return AnswerChecker(self.default_locale, self._project_rules(), self._script_ignore_patterns())
+
+    @staticmethod
+    def _create_answer_item(text: str, errors) -> QTableWidgetItem:
+        """Cell with a machine translation, marked if it has errors."""
+        item = QTableWidgetItem(text)
+        if errors:
+            colors = AppStyle.get_translation_highlight_colors()
+            critical = any(error.check_id in ("unicode", "placeholders") for error in errors)
+            item.setBackground(colors["critical" if critical else "style"])
+            item.setToolTip("\n".join(error.description for error in errors))
+            item.setData(_MARKED_TEXT_ROLE, text)
+        return item
+
+    def _confirm_saving_marked_answers(self) -> bool:
+        """Ask before saving machine translations with errors that nobody has edited."""
+        items = [
+            self.table.item(row, col)
+            for row in range(self.table.rowCount()) if not self.table.isRowHidden(row)
+            for col in range(1, self.table.columnCount())
+        ]
+        marked = [item for item in items if item and item.text() and item.data(_MARKED_TEXT_ROLE) == item.text()]
+        if not marked:
+            return True
+        reply = QMessageBox.question(
+            self,
+            _("Translations With Errors"),
+            _("{0} machine translation(s) are marked because of errors; the tooltip of a cell names them.\n\n"
+              "Save anyway?").format(len(marked)),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return False
+        for item in marked:
+            item.setData(_MARKED_TEXT_ROLE, None)
+        return True
 
     def _create_source_excerpts(self, llm) -> Optional[SourceExcerpts]:
         """Reader for source code sent to ``llm``, subject to the project's setting."""
@@ -225,22 +272,30 @@ class BaseTranslationWindow(SmartWindow):
             if excerpts:
                 excerpts.add(key, groups)
                 context = join_context(context, excerpts.text_for(key))
-        for attempt in range(2):
+
+        def ask(_locales, correction=None):
+            return {locale: self.translation_service.translate(
+                text=source_text,
+                target_locale=locale,
+                context=join_context(context, correction),
+                use_llm=use_llm,
+                source_locale=source_locale,
+            )}
+
+        # Argos gives the same answer to the same text, so only the LLM is asked again. The second
+        # attempt is for a missing answer; it is not repeated because of errors.
+        for attempt in range(2 if use_llm else 1):
             try:
-                translated = self.translation_service.translate(
-                    text=source_text,
-                    target_locale=locale,
-                    context=context,
-                    use_llm=use_llm,
-                    source_locale=source_locale,
+                checked, _stop = check_answers(
+                    self._answer_checker(), source_text, ask([locale]), source_locale,
+                    ask if use_llm and attempt == 0 else None,
                 )
-                if translated:
-                    new_item = QTableWidgetItem(translated)
-                    self.table.setItem(row, col, new_item)
+                if locale in checked:
+                    self.table.setItem(row, col, self._create_answer_item(*checked[locale]))
                     QTimer.singleShot(0, lambda: self.table.viewport().update())
                     return
             except Exception as e:
-                if attempt == 0:
+                if use_llm and attempt == 0:
                     continue
                 logger.error(_("Translation failed for {0} → {1}: {2}").format(key, locale, e))
 

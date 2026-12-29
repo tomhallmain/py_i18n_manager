@@ -18,6 +18,7 @@ from PyQt6.QtCore import QObject, QThread, Qt, pyqtSignal
 
 from i18n.project_rules import ProjectRules
 from i18n.prompt_context import build_rules_context, join_context
+from lib.checked_translation import CheckedAnswer, check_answers
 from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
@@ -55,7 +56,8 @@ class TranslationWorker(QObject):
     progress_updated = pyqtSignal(int, int, str)  # completed, total, current_key
     survey_started = pyqtSignal(str)  # locale whose existing translations are being checked
     survey_completed = pyqtSignal(str)  # report for the user, empty if nothing was found
-    translation_completed = pyqtSignal(object, int, str, str)  # key, col, locale, translated_text
+    # key, col, locale, translated_text, errors found in it (i18n.translation_checks.Finding)
+    translation_completed = pyqtSignal(object, int, str, str, list)
     finished = pyqtSignal()
     error = pyqtSignal(str)
     # message; emitted when the batch stops early due to a provider error that won't resolve by
@@ -65,7 +67,7 @@ class TranslationWorker(QObject):
     def __init__(self, translation_service, queue, use_llm=False,
                  mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
                  source_locales=None, contexts=None, source_excerpts=None, examples=None,
-                 survey=None, rules=None):
+                 survey=None, rules=None, checker=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -90,6 +92,8 @@ class TranslationWorker(QObject):
         # catalog while the GUI thread may be changing it.
         self.contexts = contexts or {}
         self.rules = rules or ProjectRules()
+        # i18n.translation_checks.AnswerChecker; without one, answers are not checked.
+        self.checker = checker
         # i18n.source_excerpts.SourceExcerpts; reads project files on this thread.
         self.source_excerpts = source_excerpts
         # i18n.translation_examples.TranslationExamples; searches its own copy of the catalog.
@@ -110,6 +114,14 @@ class TranslationWorker(QObject):
         if self.source_excerpts:
             context = join_context(context, self.source_excerpts.text_for(key))
         return context
+
+    def _checked(self, key, source_text, answers, ask_again):
+        """``check_answers`` for the answers to ``key``. Only LLM requests are repeated."""
+        if not self.checker:
+            return {locale: CheckedAnswer(text, []) for locale, text in answers.items() if text}, None
+        if not self.use_llm or self._cancelled:
+            ask_again = None
+        return check_answers(self.checker, source_text, answers, self.source_locales.get(key), ask_again)
 
     def _source_locale_kwargs(self, key):
         """``source_locale`` argument for ``key``; empty when the service's default applies."""
@@ -190,18 +202,21 @@ class TranslationWorker(QObject):
             return
 
         context = self._context_for(key, source_text, [locale])
+        stop = None
 
-        try:
-            translated = self.translation_service.translate(
+        def ask(_locales, correction=None):
+            return {locale: self.translation_service.translate(
                 text=source_text,
                 target_locale=locale,
-                context=context,
+                context=join_context(context, correction),
                 use_llm=self.use_llm,
                 **self._source_locale_kwargs(key),
-            )
+            )}
 
-            if translated and not self._cancelled:
-                self.translation_completed.emit(key, col, locale, translated)
+        try:
+            checked, stop = self._checked(key, source_text, ask([locale]), ask)
+            if locale in checked and not self._cancelled:
+                self.translation_completed.emit(key, col, locale, *checked[locale])
 
         except LLMBatchStoppingException:
             raise
@@ -213,6 +228,8 @@ class TranslationWorker(QObject):
             ))
 
         self.completed += 1
+        if stop:
+            raise stop
 
     def _run_multi_locale_item(self):
         """Translate every missing locale for one key with a single LLM request."""
@@ -236,19 +253,21 @@ class TranslationWorker(QObject):
             self.completed += len(locale_cols)
             return
 
-        context = self._context_for(key, source_text, locales)
+        stop = None
 
-        try:
-            translations = self.translation_service.translate_with_llm_multi_locale(
+        def ask(requested, correction=None):
+            return self.translation_service.translate_with_llm_multi_locale(
                 text=source_text,
-                target_locales=locales,
-                context=context,
+                target_locales=requested,
+                context=join_context(self._context_for(key, source_text, requested), correction),
                 **self._source_locale_kwargs(key),
             )
+
+        try:
+            checked, stop = self._checked(key, source_text, ask(locales), ask)
             for col, locale in locale_cols:
-                translated = translations.get(locale, "")
-                if translated and not self._cancelled:
-                    self.translation_completed.emit(key, col, locale, translated)
+                if locale in checked and not self._cancelled:
+                    self.translation_completed.emit(key, col, locale, *checked[locale])
 
         except LLMBatchStoppingException:
             raise
@@ -259,6 +278,8 @@ class TranslationWorker(QObject):
             ))
 
         self.completed += len(locale_cols)
+        if stop:
+            raise stop
 
 
 class BackgroundTranslationController(QObject):
@@ -285,7 +306,7 @@ class BackgroundTranslationController(QObject):
     """
 
     progress_updated = pyqtSignal(int, int, str)
-    translation_completed = pyqtSignal(int, int, str)  # resolved row, col, translated_text
+    translation_completed = pyqtSignal(int, int, str, list)  # resolved row, col, translated_text, errors
     finished = pyqtSignal()
     error = pyqtSignal(str)
     batch_stopped_error = pyqtSignal(str)
@@ -305,7 +326,7 @@ class BackgroundTranslationController(QObject):
 
     def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
               source_locales=None, contexts=None, source_excerpts=None, examples=None,
-              survey=None, rules=None):
+              survey=None, rules=None, checker=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -338,7 +359,9 @@ class BackgroundTranslationController(QObject):
         translation service's default locale. ``contexts`` maps a key to its prompt context;
         ``source_excerpts`` adds source code to it and ``examples`` similar translations, both
         just before each request. ``survey`` runs before the queue and adds what it found.
-        ``rules`` are the project's :class:`~i18n.project_rules.ProjectRules`.
+        ``rules`` are the project's :class:`~i18n.project_rules.ProjectRules`. ``checker``, an
+        :class:`~i18n.translation_checks.AnswerChecker`, checks each answer; an LLM request
+        whose answer has errors is repeated once.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -356,6 +379,7 @@ class BackgroundTranslationController(QObject):
             examples=examples,
             survey=survey,
             rules=rules,
+            checker=checker,
         )
         self.worker.moveToThread(self.thread)
 
@@ -414,7 +438,7 @@ class BackgroundTranslationController(QObject):
             return
         result_box.append(all(self._is_stale(row, col) for col, _locale in locale_cols))
 
-    def _on_worker_translation_completed(self, key, col, locale, translated_text):
+    def _on_worker_translation_completed(self, key, col, locale, translated_text, errors=()):
         row = self._row_for_key(key) if self._row_for_key else None
         if row is None:
             logger.debug(f"Dropping translation for {key} ({locale}): no longer an outstanding row")
@@ -422,7 +446,7 @@ class BackgroundTranslationController(QObject):
         if self._is_stale and self._is_stale(row, col):
             logger.debug(f"Dropping translation for {key} ({locale}): target already has text")
             return
-        self.translation_completed.emit(row, col, translated_text)
+        self.translation_completed.emit(row, col, translated_text, list(errors))
 
     def cancel(self):
         """Cancel the ongoing translation process."""

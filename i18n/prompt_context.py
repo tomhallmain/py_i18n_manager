@@ -4,7 +4,7 @@ The labels are part of the prompt, which is English throughout, so they are not 
 """
 
 import json
-from typing import Iterable, Optional, Sequence
+from typing import Iterable, Mapping, Optional, Sequence, Tuple
 
 from .project_rules import ProjectRules, for_locale
 from .protected_text import find_protected_spans
@@ -77,6 +77,31 @@ def build_rules_context(rules: ProjectRules, source_text: str, locales: Sequence
         return None
     return "\n".join([
         "Project rules, to be followed even where existing translations differ:", *lines
+    ])
+
+
+# What is wrong with an answer, by the check ids of i18n.translation_checks.
+_PROBLEMS = {
+    "unicode": "it has escape sequences or broken characters",
+    "placeholders": "its placeholders differ from the source text",
+    "protected_text": "it changes command line options, file names or other text that has to stay as it is",
+    "escaped_quotes": "it has a backslash before a quote",
+    "foreign_letters": "it has letters from a script that the language does not use",
+    "braces": "its brackets differ from the source text",
+    "outer_spaces": "it starts or ends with different spaces than the source text",
+    "newlines": "its line breaks differ from the source text",
+    "character_set": "it is not written in the script of the language",
+}
+
+
+def build_correction_context(answers: Mapping[str, Tuple[str, Sequence[str]]]) -> str:
+    """Why earlier answers were rejected. ``answers``: locale -> text and check ids of its errors."""
+    return "\n".join([
+        "Earlier answers were rejected. Translate again without these errors:",
+        *(
+            f"- {locale}: {_quoted([text])}: " + "; ".join(_PROBLEMS.get(check, check) for check in checks)
+            for locale, (text, checks) in answers.items()
+        ),
     ])
 
 

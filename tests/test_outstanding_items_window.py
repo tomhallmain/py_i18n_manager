@@ -1182,6 +1182,84 @@ class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase
         assert (lines[0], lines[-1]) == ("FACTS", "EXAMPLES")
         assert '"Sie"' in lines[-2]
 
+    def test_worker_repeats_only_llm_requests_with_errors(self):
+        from i18n.translation_checks import AnswerChecker
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+
+        for use_llm, expected in ((True, ("{0} neu", [])), (False, ("neu", ["placeholders", "braces"]))):
+            service, received = MagicMock(), []
+            service.translate.side_effect = ["neu", "{0} neu"]
+            worker = TranslationWorker(
+                service, [("k", 1, "de", "New {0}")], use_llm=use_llm, checker=AnswerChecker("en")
+            )
+            worker.translation_completed.connect(lambda *args: received.append(args))
+            worker.run()
+            (_key, _col, _locale, text, errors), = received
+            assert (text, [e.check_id for e in errors]) == expected
+            assert service.translate.call_count == (2 if use_llm else 1)
+
+    def test_worker_repeats_all_locales_request_for_the_failed_ones(self):
+        from i18n.translation_checks import AnswerChecker
+        from lib.llm import LLMBatchStoppingException
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+        from utils.globals import LLMTranslationMode
+
+        service, received = MagicMock(), []
+        service.translate_with_llm_multi_locale.side_effect = [
+            {"de": "neu", "fr": "{0} nouveau"}, LLMBatchStoppingException("limit"),
+        ]
+        worker = TranslationWorker(
+            service, [("k", "New {0}", [(1, "de"), (2, "fr")]), ("k2", "Next", [(1, "de")])], use_llm=True,
+            mode=LLMTranslationMode.PER_KEY_ALL_LOCALES, checker=AnswerChecker("en"),
+        )
+        stopped = []
+        worker.translation_completed.connect(lambda *args: received.append(args))
+        worker.batch_stopped_error.connect(stopped.append)
+        worker.run()
+
+        calls = service.translate_with_llm_multi_locale.call_args_list
+        assert [call.kwargs["target_locales"] for call in calls] == [["de", "fr"], ["de"]]
+        assert "neu" in calls[1].kwargs["context"]
+        # The answers are kept, then the batch stops.
+        assert [(args[3], bool(args[4])) for args in received] == [("neu", True), ("{0} nouveau", False)]
+        assert stopped == ["limit"]
+
+    def test_marked_answer_needs_confirmation_unless_edited(self):
+        from i18n.translation_checks import AnswerChecker
+
+        self._load_group()
+        col = self._col_for_locale("es")
+        errors = AnswerChecker("en").find_errors("at {0}", "es", "en")
+        self.window._on_translation_completed(0, col, "en", errors)
+        assert errors[0].description in self.window.table.item(0, col).toolTip()
+
+        received = []
+        self.window.translation_updated.connect(lambda locale, changes: received.append(locale))
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No) as question:
+            self.window.save_changes()
+            question.assert_called_once()
+            assert received == []
+            self.window.table.item(0, col).setText("en {0}")
+            assert self.window._confirm_saving_marked_answers()
+            question.assert_called_once()
+
+    def test_single_cell_never_asks_argos_twice(self):
+        group = self._load_group()
+        for answer in ({"return_value": ""}, {"return_value": "en"}, {"side_effect": ValueError("x")}):
+            self.window.translation_service = MagicMock()
+            self.window.translation_service.translate.configure_mock(**answer)
+            self.window.translate_table_cell(0, self._col_for_locale("es"), group.key, "es", use_llm=False)
+            assert self.window.translation_service.translate.call_count == 1
+
+    def test_single_cell_answer_with_errors_is_requested_once_more(self):
+        group = self._load_group()
+        self.window.translation_service = MagicMock()
+        self.window.translation_service.translate.return_value = "en"
+        self.window.translate_table_cell(0, self._col_for_locale("es"), group.key, "es", use_llm=True)
+        assert self.window.translation_service.translate.call_count == 2
+        item = self.window.table.item(0, self._col_for_locale("es"))
+        assert item.text() == "en" and item.toolTip()
+
     def test_worker_adds_source_code_for_llm_requests_only(self):
         from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
 

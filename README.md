@@ -72,6 +72,9 @@ review, the command line checks and the LLM what stays untranslated and which te
 [`i18n-rules.toml.example`](i18n-rules.toml.example) shows every setting; copy it there under
 the name `i18n-rules.toml` and adapt it.
 
+Answers of the LLM and of Argos are checked before they are filled in. For an LLM answer with
+errors, one more request is made. Cells whose errors remain are marked, and saving them asks first.
+
 LLM requests contain the protected texts and terms that occur in the message, and the form of
 address. The quality review and `check_quality` report translations that do not follow the glossary
 or `[[rules]]`, as hints.

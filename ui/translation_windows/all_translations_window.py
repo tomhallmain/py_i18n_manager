@@ -634,6 +634,9 @@ class AllTranslationsWindow(BaseTranslationWindow):
             QMessageBox.information(self, _("Info"), _("No changes to save."))
             return
         
+        if not self._confirm_saving_marked_answers():
+            return
+
         # Emit changes grouped by locale
         total_changes = sum(len(changes) for changes in changes_by_locale.values())
         for locale, changes in changes_by_locale.items():

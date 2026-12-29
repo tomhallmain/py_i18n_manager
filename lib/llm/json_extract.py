@@ -17,7 +17,8 @@ from utils.translations import _
 
 KEY_MATCH_CUTOFF = 0.8
 
-_decoder = json.JSONDecoder()
+# Not strict: models also write a newline inside a string as it is, without escaping it.
+_decoder = json.JSONDecoder(strict=False)
 
 
 def extract_json_object(text: str) -> Optional[dict]:

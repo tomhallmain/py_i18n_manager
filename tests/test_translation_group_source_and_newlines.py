@@ -60,3 +60,18 @@ class TestFixInvalidExplicitNewlines:
         g = _group("a\nb", {"fr": "c\\nd"})
         assert g.fix_invalid_explicit_newlines("en")
         assert g.values["fr"] == "c\nd"
+
+
+class TestFixOuterWhitespace:
+    def test_newlines_are_restored_as_newlines(self):
+        g = _group("k", {"en": "\n\nDone.\n", "de": "Fertig.", "fr": "  Fini. ", "it": "", "es": "Listo."})
+        assert g.fix_leading_and_trailing_spaces(["de", "fr", "it"])
+        assert g.values == {
+            "en": "\n\nDone.\n", "de": "\n\nFertig.\n", "fr": "\n\nFini.\n", "it": "", "es": "Listo.",
+        }
+        assert not g.fix_leading_and_trailing_spaces(["de", "fr", "it"])
+
+    def test_extra_whitespace_is_removed(self):
+        g = _group("k", {"en": "Done", "de": " Fertig\n"})
+        assert g.fix_leading_and_trailing_spaces(["de"])
+        assert g.values["de"] == "Fertig"

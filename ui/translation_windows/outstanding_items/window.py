@@ -647,6 +647,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 "terms and style of the existing translations."
             ).format(len(survey.locales))
 
+        if use_llm:
+            confirm_note += _("\n\nWhere an answer has errors, one more request is made.")
+
         # Show confirmation
         reply = QMessageBox.question(
             self,
@@ -730,6 +733,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             examples=examples,
             survey=survey,
             rules=self._project_rules(),
+            checker=self._answer_checker(),
         )
 
     def _create_batch_examples(self, row_entries):
@@ -805,10 +809,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             status_parts.append(eta_text)
         self._batch_status_label.setText("  •  ".join(status_parts))
 
-    def _on_translation_completed(self, row, col, translated_text):
+    def _on_translation_completed(self, row, col, translated_text, errors=()):
         """Handle a completed translation."""
-        item = QTableWidgetItem(translated_text)
-        self.table.setItem(row, col, item)
+        self.table.setItem(row, col, self._create_answer_item(translated_text, errors))
         # Force UI update
         QTimer.singleShot(0, lambda: self.table.viewport().update())
 
@@ -1188,6 +1191,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         """Save changes to the translations."""
         try:
             logger.debug("Starting save changes process...")
+            if not self._confirm_saving_marked_answers():
+                return
             pending_prefill_count = self._prefill.pending_prefill_update_count()
             if pending_prefill_count > 0:
                 reply = QMessageBox.question(

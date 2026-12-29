@@ -16,6 +16,9 @@ class TestExtractJsonObject:
     def test_strips_code_fences_and_json_tag(self):
         assert extract_json_object('```json\n{"es": "Hola"}\n```') == {"es": "Hola"}
 
+    def test_unescaped_newline_in_a_string(self):
+        assert extract_json_object('{"es": "\n\nHola\n"}') == {"es": "\n\nHola\n"}
+
     def test_ignores_reasoning_and_surrounding_prose(self):
         text = '<think>{"es": "draft"}</think>Sure: {"es": "Hola"} - done.'
         assert extract_json_object(text) == {"es": "Hola"}

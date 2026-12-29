@@ -357,14 +357,16 @@ class I18NManagerBase(ABC):
             self.translations[key].fix_ensure_encoded_unicode(invalid_locales)
             fixes_applied = True
 
-        # Fix invalid leading/trailing spaces
-        for key, invalid_locales in invalid_groups.invalid_leading_space_locale_groups:
-            self.translations[key].fix_leading_and_trailing_spaces(invalid_locales)
-            fixes_applied = True
-
-        # Fix invalid explicit newlines
+        # Before the outer whitespace, so that a literal "\n" at the start or end counts as such.
         for key, group in self.translations.items():
             if group.fix_invalid_explicit_newlines(self.default_locale):
+                fixes_applied = True
+
+        # Spaces in place of outer newlines are only found by the newline check.
+        for key, invalid_locales in (
+            *invalid_groups.invalid_leading_space_locale_groups, *invalid_groups.invalid_newline_locale_groups
+        ):
+            if self.translations[key].fix_leading_and_trailing_spaces(invalid_locales):
                 fixes_applied = True
 
         return fixes_applied

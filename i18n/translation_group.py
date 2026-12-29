@@ -147,6 +147,18 @@ def unescape_unicode(s):
         return s
 
 
+def with_outer_whitespace_of(original: str, text: str) -> str:
+    """*text* with the spaces and newlines that *original* starts and ends with.
+
+    Unchanged if either of them has nothing but whitespace.
+    """
+    core = original.strip()
+    if not core or not text.strip():
+        return text
+    start = original.index(core)
+    return original[:start] + text.strip() + original[start + len(core):]
+
+
 class TranslationKey:
     """Immutable key for a translation entry (context + msgid). Used so the same msgid
     with different context are distinct. Hashable for use as dict key.
@@ -769,41 +781,21 @@ class TranslationGroup():
             if locale in invalid_locales and isinstance(self.values[locale], str):
                 self.values[locale] = unescape_unicode(self.values[locale])
 
-    def fix_leading_and_trailing_spaces(self, invalid_locales):
-        """Fix leading and trailing spaces in translations to match the default locale.
-        
-        Args:
-            invalid_locales (list): List of locales to fix
+    def fix_leading_and_trailing_spaces(self, invalid_locales) -> bool:
+        """Give the translations of ``invalid_locales`` the outer whitespace of the original.
+
+        Returns whether anything changed.
         """
-        default_translation = self.get_translation(self.default_locale)
-        default_leading_spaces = len(default_translation) - len(default_translation.lstrip())
-        default_trailing_spaces = len(default_translation) - len(default_translation.rstrip())
-        
-        for locale in self.values:
-            if locale in invalid_locales and locale != self.default_locale:
-                translation = self.values[locale]
-                if not isinstance(translation, str):
-                    continue
-                # Get current space counts
-                current_leading_spaces = len(translation) - len(translation.lstrip())
-                current_trailing_spaces = len(translation) - len(translation.rstrip())
-                
-                # Calculate how many spaces to add/remove
-                leading_diff = default_leading_spaces - current_leading_spaces
-                trailing_diff = default_trailing_spaces - current_trailing_spaces
-                
-                # Apply the fixes
-                if leading_diff > 0:
-                    translation = " " * leading_diff + translation.lstrip()
-                elif leading_diff < 0:
-                    translation = translation[abs(leading_diff):]
-                    
-                if trailing_diff > 0:
-                    translation = translation.rstrip() + " " * trailing_diff
-                elif trailing_diff < 0:
-                    translation = translation[:len(translation) + trailing_diff]
-                    
-                self.values[locale] = translation
+        original = self.get_translation_as_text(self.default_locale)
+        fixed = False
+        for locale, translation in self.values.items():
+            if locale not in invalid_locales or locale == self.default_locale or not isinstance(translation, str):
+                continue
+            candidate = with_outer_whitespace_of(original, translation)
+            if candidate != translation:
+                self.values[locale] = candidate
+                fixed = True
+        return fixed
 
     def fix_invalid_explicit_newlines(self, default_locale=None):
         """Replace a literal ``\\n`` in translations with a newline where the original has newlines.

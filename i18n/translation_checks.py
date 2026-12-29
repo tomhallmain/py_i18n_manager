@@ -1,11 +1,11 @@
 """The checks of a translation group as one list of findings."""
 
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional, Tuple
 
 from .character_checks import adds_non_breaking_hyphen, breaks_punctuation_style
-from .project_rules import for_locale
-from .translation_group import TranslationGroup
+from .project_rules import ProjectRules, for_locale
+from .translation_group import TranslationGroup, with_outer_whitespace_of
 from utils.translations import _
 
 SEVERITY_ERROR = "error"
@@ -59,6 +59,41 @@ def find_problems(
         for locale in sorted(found_locales)
         if check_id == "missing" or locale not in invalid.missing_locales
     ] + _find_hints(group, locales, invalid.other_errors)
+
+
+@dataclass(frozen=True)
+class AnswerChecker:
+    """Checks single translations before they are in the catalog. Can be used by any thread."""
+
+    default_locale: str
+    rules: ProjectRules = ProjectRules()
+    ignore_patterns: Tuple[str, ...] = ()
+
+    def find_errors(
+        self, source_text: str, locale: str, text: str, source_locale: Optional[str] = None
+    ) -> List[Finding]:
+        group = TranslationGroup(source_text)
+        group.default_locale = source_locale or self.default_locale
+        group.project_rules = self.rules
+        group.add_translation(group.default_locale, source_text)
+        group.add_translation(locale, text)
+        return [
+            finding for finding in find_problems(group, [locale], ignore_patterns=self.ignore_patterns)
+            if finding.severity == SEVERITY_ERROR and finding.locale == locale
+        ]
+
+    @staticmethod
+    def repaired(source_text: str, text: str) -> str:
+        """*text* without the whitespace errors that need no new answer.
+
+        It gets the outer spaces and newlines of the source. A literal ``\\n`` becomes a newline
+        if the source has none and the number of newlines then agrees.
+        """
+        if "\\n" in text and "\\n" not in source_text:
+            candidate = with_outer_whitespace_of(source_text, text.replace("\\n", "\n"))
+            if candidate.count("\n") == source_text.count("\n"):
+                return candidate
+        return with_outer_whitespace_of(source_text, text)
 
 
 def _find_hints(group, locales, other_errors) -> List[Finding]:
