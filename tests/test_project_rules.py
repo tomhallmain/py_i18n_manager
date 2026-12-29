@@ -73,6 +73,7 @@ def test_every_section_is_read(load):
     ("[[terms]]\nsource = 'asset'\nremark = 'x'", "terms[1].remark"),
     ("[[terms]]\nsource = 'asset'\navoid.de = 'x'", "terms[1].avoid.de"),
     ("[style.de]\nadress = 'Sie'", "style.de.adress"),
+    ("[style.ja]\npunctuation_width = 'wide'", "style.ja.punctuation_width"),
     ("[[rules]]\nname = 'a'\nsource = 'b'", "rules[1].require"),
 ])
 def test_errors_name_their_place(load, text, place):

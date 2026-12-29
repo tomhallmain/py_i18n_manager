@@ -11,13 +11,14 @@ from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QAction
 
+from i18n.translation_checks import other_error_name
 from i18n.translation_group import TranslationGroup, TranslationKey
 from ui.app_style import AppStyle
 from ui.translation_windows.base_translation_window import BaseTranslationWindow
 from ui.translation_windows.replace_key_window import ReplaceKeyWindow
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.config import config_manager
-from utils.globals import QualityHeuristicKind, TranslationStatus, TranslationFilter
+from utils.globals import TranslationStatus, TranslationFilter
 from utils.translations import _
 
 # Minimum column widths: key column fits keys like "en.views.projects.created_at"; others slightly less
@@ -239,10 +240,11 @@ class AllTranslationsWindow(BaseTranslationWindow):
                 self.status_cache[(row, col)] = cell_statuses
 
                 # The tooltip names the error; "Other Errors" is only the filter's category.
-                item.setToolTip("\n".join(
-                    QualityHeuristicKind.PROTECTED_TEXT_CHANGED.get_display_name()
-                    if status == TranslationStatus.OTHER_ERRORS else status.get_translated_value()
-                    for status in cell_statuses))
+                item.setToolTip("\n".join([
+                    *(status.get_translated_value() for status in cell_statuses
+                      if status != TranslationStatus.OTHER_ERRORS),
+                    *map(other_error_name, invalid_locales.other_errors.get(locale, ())),
+                ]))
 
                 # Highlight problematic cells with custom colors based on severity
                 if TranslationStatus.MISSING in cell_statuses:

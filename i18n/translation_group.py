@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from typing import Any, List, Set
+from typing import Any, Dict, List, Set
 
 from polib import POEntry
 
@@ -46,8 +46,9 @@ class InvalidTranslationGroupLocales:
     invalid_leading_space_locales: List[str] = field(default_factory=list)
     invalid_newline_locales: List[str] = field(default_factory=list)
     invalid_character_set_locales: List[str] = field(default_factory=list)
-    # Errors without a category of their own: changed protected text
+    # Errors without a category of their own, see TranslationGroup.get_other_errors
     other_error_locales: List[str] = field(default_factory=list)
+    other_errors: Dict[str, List[str]] = field(default_factory=dict)
     
     @property
     def has_errors(self) -> bool:
@@ -673,20 +674,36 @@ class TranslationGroup():
         return InvalidCharacterSetAnalyzer.find_invalid_locales(
             values_as_text,
             threshold,
-            ignore_patterns=ignore_patterns,
+            ignore_patterns=(*ignore_patterns, *(p.pattern for p in self.project_rules.protected_patterns)),
             default_locale=self.default_locale,
         )
 
-    def get_other_error_locales(self) -> List[str]:
-        """Locales where an option, command, file name or other protected text was changed."""
+    def get_other_errors(self) -> Dict[str, List[str]]:
+        """Check ids of the errors without a category of their own, by locale.
+
+        ``protected_text``: an option, command, file name or other protected text was changed.
+        ``escaped_quotes``: a literal ``\\"`` that the original does not have.
+        ``foreign_letters``: see :meth:`InvalidCharacterSetAnalyzer.has_foreign_letters`.
+        """
         original = self.get_translation_as_text(self.default_locale)
-        texts = {locale: self.value_as_text(value) for locale, value in self.values.items()}
-        return [
-            locale for locale, text in texts.items()
-            if locale != self.default_locale
-            and text.strip()
-            and not keeps_protected_text(original, text, self.project_rules.protected_patterns)
-        ]
+        errors: Dict[str, List[str]] = {}
+        for locale, value in self.values.items():
+            text = self.value_as_text(value)
+            if locale == self.default_locale or not text.strip():
+                continue
+            found = []
+            if not keeps_protected_text(original, text, self.project_rules.protected_patterns):
+                found.append("protected_text")
+            if '\\"' in text and '\\"' not in (original or self.key.msgid):
+                found.append("escaped_quotes")
+            if InvalidCharacterSetAnalyzer.has_foreign_letters(locale, text, original or self.key.msgid):
+                found.append("foreign_letters")
+            if found:
+                errors[locale] = found
+        return errors
+
+    def get_other_error_locales(self) -> List[str]:
+        return list(self.get_other_errors())
 
     # Backward-compat alias for existing callers while naming migrates.
     def get_invalid_non_latin_locales_for_latin_locales(
@@ -835,5 +852,6 @@ class TranslationGroup():
         invalid_locales.invalid_character_set_locales = self.get_invalid_character_set_locales(
             ignore_patterns=ignore_patterns
         )
-        invalid_locales.other_error_locales = self.get_other_error_locales()
+        invalid_locales.other_errors = self.get_other_errors()
+        invalid_locales.other_error_locales = list(invalid_locales.other_errors)
         return invalid_locales

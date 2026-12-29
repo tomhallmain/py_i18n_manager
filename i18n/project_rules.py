@@ -14,6 +14,9 @@ from utils.translations import _
 
 RULES_FILE_NAME = "i18n-rules.toml"
 
+WIDTH_FULL = "full"
+WIDTH_HALF = "half"
+
 _LOCALE_CODE = re.compile(r"[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})*")
 
 
@@ -38,6 +41,7 @@ class Term:
 class Style:
     address: str = ""
     space_before_punctuation: str = ""
+    punctuation_width: str = ""
 
 
 @dataclass(frozen=True)
@@ -142,10 +146,15 @@ class _Reader:
             elif not isinstance(table, dict):
                 self.errors.append(_("{0}: table expected").format(place))
             else:
-                self._report_unknown(table, place, ("address", "space_before_punctuation"))
+                self._report_unknown(table, place, ("address", "space_before_punctuation", "punctuation_width"))
+                width = self._text(table, "punctuation_width", place)
+                if width not in ("", WIDTH_FULL, WIDTH_HALF):
+                    self.errors.append(_("{0}: \"full\" or \"half\" expected").format(f"{place}.punctuation_width"))
+                    width = ""
                 styles[locale] = Style(
                     address=self._text(table, "address", place),
                     space_before_punctuation=self._text(table, "space_before_punctuation", place),
+                    punctuation_width=width,
                 )
         return styles
 

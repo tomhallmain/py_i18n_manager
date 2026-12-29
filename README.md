@@ -50,7 +50,9 @@ python -m i18n.check <project> [--locale de] [--default-locale en] [--format tex
 ```
 
 It reports missing translations and errors in placeholders, brackets, spaces, newlines and
-character sets, and changed protected text (options, commands, file names). It writes nothing and ignores the app's
+character sets, letters from another script, escaped quotes, and changed protected text (options,
+commands, file names). Non-breaking hyphens and the punctuation style set in the project rules are
+hints. It writes nothing and ignores the app's
 settings, so the findings are the same on every machine. Exit code: 0 without errors, 1 with errors
 (with `--strict` also for hints), 2 if the project or its rules file cannot be read.
 
@@ -72,7 +74,7 @@ the name `i18n-rules.toml` and adapt it.
 
 LLM requests contain the protected texts and terms that occur in the message, and the form of
 address. The quality review and `check_quality` report translations that do not follow the glossary
-or `[[rules]]`, as hints. `space_before_punctuation` is read but not applied yet.
+or `[[rules]]`, as hints.
 
 The quality review window opens the file with "Rules file...". Project settings in the app keep
 applying alongside it.

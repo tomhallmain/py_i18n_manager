@@ -30,6 +30,7 @@ from utils.utils import Utils
 if TYPE_CHECKING:
     from utils.settings_manager import SettingsManager
 
+from .character_checks import adds_non_breaking_hyphen, breaks_punctuation_style
 from .invalid_translation_groups import QualityReviewFinding, TranslationQualityFindings
 from .project_rules import CustomRule, ProjectRules, for_locale, whole_text_pattern
 from .protected_text import keeps_protected_text, remove_protected_text
@@ -125,6 +126,8 @@ def collect_findings_for_group(
     latin_in_cjk_locales: List[str] = []
     latin_mixed_script_locales: List[str] = []
     stop_char_inconsistency_locales: List[str] = []
+    hyphen_locales: List[str] = []
+    punctuation_locales: List[str] = []
 
     for loc in locales:
         if loc == default_locale:
@@ -135,6 +138,11 @@ def collect_findings_for_group(
         tstrip = text.strip()
         if not keeps_protected_text(base, tstrip, rules.protected_patterns):
             protected_text_locales.append(loc)
+        elif adds_non_breaking_hyphen(base, tstrip):
+            hyphen_locales.append(loc)
+        style = for_locale(rules.styles, loc)
+        if style and breaks_punctuation_style(tstrip, style):
+            punctuation_locales.append(loc)
         # DEBUG PROBE DISABLED (keep helper method for quick future investigations):
         # if base_language(loc) == "ru":
         #     _debug_heuristic_probe(mid, loc, tstrip, latin_ignore_patterns)
@@ -155,6 +163,8 @@ def collect_findings_for_group(
         (QualityHeuristicKind.LATIN_IN_CJK_LOCALE, latin_in_cjk_locales),
         (QualityHeuristicKind.LATIN_MIXED_SCRIPT_IN_NON_LATIN_LOCALE, latin_mixed_script_locales),
         (QualityHeuristicKind.STOP_CHARACTER_INCONSISTENCY, stop_char_inconsistency_locales),
+        (QualityHeuristicKind.NON_BREAKING_HYPHEN, hyphen_locales),
+        (QualityHeuristicKind.PUNCTUATION_STYLE, punctuation_locales),
     ):
         grouped = _grouped_locale_finding(mid, ctx, signal, matching_locales)
         if grouped is not None:

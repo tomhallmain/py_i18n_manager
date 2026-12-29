@@ -284,6 +284,8 @@ class QualityHeuristicKind(str, Enum):
     PROTECTED_TEXT_CHANGED = "protected_text_changed"
     GLOSSARY_TERM = "glossary_term"
     CUSTOM_RULE = "custom_rule"
+    NON_BREAKING_HYPHEN = "non_breaking_hyphen"
+    PUNCTUATION_STYLE = "punctuation_style"
 
     @classmethod
     def from_signal(cls, signal: str) -> Optional["QualityHeuristicKind"]:
@@ -325,6 +327,10 @@ class QualityHeuristicKind(str, Enum):
             return _("A term is not translated as set in the project's rules file.")
         if self is QualityHeuristicKind.CUSTOM_RULE:
             return _("A rule from the project's rules file is not met.")
+        if self is QualityHeuristicKind.NON_BREAKING_HYPHEN:
+            return _("Contains a non-breaking hyphen (U+2011) that the default locale text does not have.")
+        if self is QualityHeuristicKind.PUNCTUATION_STYLE:
+            return _("The space before or the width of punctuation differs from the project's rules file.")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_name(self) -> str:
@@ -348,6 +354,10 @@ class QualityHeuristicKind(str, Enum):
             return _("Glossary term")
         if self is QualityHeuristicKind.CUSTOM_RULE:
             return _("Custom rule")
+        if self is QualityHeuristicKind.NON_BREAKING_HYPHEN:
+            return _("Non-breaking hyphen")
+        if self is QualityHeuristicKind.PUNCTUATION_STYLE:
+            return _("Punctuation style")
         raise AssertionError(f"unhandled heuristic: {self!r}")
 
     def get_display_details(self) -> str:

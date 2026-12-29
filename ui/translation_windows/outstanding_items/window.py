@@ -9,11 +9,12 @@ import string
 
 from i18n.catalog_survey import CatalogSurvey
 from i18n.prompt_context import build_prompt_context
+from i18n.translation_checks import other_error_name
 from lib.multi_display import SmartDialog
 from ui.app_style import AppStyle
 from utils.globals import config_manager
 from utils.globals import LLMTranslationMode
-from utils.globals import QualityHeuristicKind, TranslationStatus
+from utils.globals import TranslationStatus
 from utils.logging_setup import get_logger
 from utils.translations import _
 from ui.translation_windows.base_translation_window import BaseTranslationWindow
@@ -1163,8 +1164,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                         tooltip_parts.append(TranslationStatus.INVALID_NEWLINE.get_translated_value())
                     if locale in invalid_locales.invalid_character_set_locales:
                         tooltip_parts.append(TranslationStatus.INVALID_CHARACTER_SET.get_translated_value())
-                    if locale in invalid_locales.other_error_locales:
-                        tooltip_parts.append(QualityHeuristicKind.PROTECTED_TEXT_CHANGED.get_display_name())
+                    tooltip_parts.extend(map(other_error_name, invalid_locales.other_errors.get(locale, ())))
 
                 if tooltip_parts:
                     item.setToolTip("\n".join(tooltip_parts))

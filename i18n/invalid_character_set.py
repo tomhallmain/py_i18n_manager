@@ -36,8 +36,15 @@ class InvalidCharacterSetAnalyzer:
         "ps": "arabic",
         "ug": "arabic",
         "sd": "arabic",
-        "dv": "arabic",
-        "ku": "arabic",
+        "dv": "thaana",
+        # Written in Latin (Kurmanji) or Arabic script (Sorani)
+        "ku": "kurdish",
+        # Ethiopic
+        "am": "ethiopic",
+        "ti": "ethiopic",
+        # Tibetan
+        "bo": "tibetan",
+        "dz": "tibetan",
         # Devanagari
         "hi": "devanagari",
         "mr": "devanagari",
@@ -80,6 +87,47 @@ class InvalidCharacterSetAnalyzer:
         "ko": "korean",
     }
 
+    # Script subtags of locales such as sr_Latn; they go before the language.
+    _SCRIPT_BY_SUBTAG = {
+        "latn": "latin",
+        "cyrl": "cyrillic",
+        "arab": "arabic",
+        "grek": "greek",
+        "hebr": "hebrew",
+        "thai": "thai",
+        "geor": "georgian",
+        "armn": "armenian",
+        "deva": "devanagari",
+        "beng": "bengali",
+        "guru": "gurmukhi",
+        "gujr": "gujarati",
+        "orya": "odia",
+        "taml": "tamil",
+        "telu": "telugu",
+        "knda": "kannada",
+        "mlym": "malayalam",
+        "sinh": "sinhala",
+        "thaa": "thaana",
+        "tibt": "tibetan",
+        "mong": "mongolian",
+        "ethi": "ethiopic",
+        "khmr": "khmer",
+        "laoo": "lao",
+        "mymr": "myanmar",
+        "hani": "chinese_cjk",
+        "hans": "chinese_cjk",
+        "hant": "chinese_cjk",
+        "jpan": "japanese_cjk",
+        "hira": "japanese_cjk",
+        "kana": "japanese_cjk",
+        "kore": "korean",
+        "hang": "korean",
+    }
+
+    # Letters used as signs in every script: micro sign, ordinal indicators.
+    _NEUTRAL_LETTERS = frozenset("\u00b5\u00aa\u00ba")
+    _GREEK_MU = "\u03bc"
+
     @classmethod
     def _non_latin_letter_ratio(cls, text: str) -> float:
         if not text:
@@ -87,7 +135,7 @@ class InvalidCharacterSetAnalyzer:
         latin = 0
         non_latin = 0
         for ch in text:
-            if not ch.isalpha():
+            if not ch.isalpha() or ch in cls._NEUTRAL_LETTERS:
                 continue
             if is_latin_char(ch):
                 latin += 1
@@ -102,12 +150,15 @@ class InvalidCharacterSetAnalyzer:
     def _locale_expected_script(locale: str) -> str:
         if not locale:
             return "latin"
-        language = locale.replace("-", "_").split("_")[0].lower()
+        language, *subtags = locale.replace("-", "_").lower().split("_")
+        for subtag in subtags:
+            if subtag in InvalidCharacterSetAnalyzer._SCRIPT_BY_SUBTAG:
+                return InvalidCharacterSetAnalyzer._SCRIPT_BY_SUBTAG[subtag]
         return InvalidCharacterSetAnalyzer._LANGUAGE_EXPECTED_SCRIPT.get(language, "latin")
 
     @classmethod
     def _character_script_family(cls, ch: str) -> str | None:
-        if not ch or not ch.isalpha():
+        if not ch or not ch.isalpha() or ch in cls._NEUTRAL_LETTERS:
             return None
         if is_latin_char(ch):
             return "latin"
@@ -123,6 +174,23 @@ class InvalidCharacterSetAnalyzer:
             name = unicodedata.name(ch)
         except ValueError:
             return "other_non_latin"
+        # Outside the ranges above: rare characters, iteration marks and half-width forms.
+        if name.startswith("CJK ") or ch in "\u3005\u3006":
+            return "han"
+        if "KATAKANA" in name:
+            return "katakana"
+        if "HIRAGANA" in name:
+            return "hiragana"
+        if "HANGUL" in name:
+            return "korean"
+        if "THAANA" in name:
+            return "thaana"
+        if "ETHIOPIC" in name:
+            return "ethiopic"
+        if "TIBETAN" in name:
+            return "tibetan"
+        if "MONGOLIAN" in name:
+            return "mongolian"
         if "CYRILLIC" in name:
             return "cyrillic"
         if "GREEK" in name:
@@ -201,6 +269,8 @@ class InvalidCharacterSetAnalyzer:
             return {"han"}
         if expected_script == "korean":
             return {"korean"}
+        if expected_script == "kurdish":
+            return {"latin", "arabic"}
         if expected_script == "latin":
             return {"latin"}
         return {expected_script}
@@ -335,11 +405,9 @@ class InvalidCharacterSetAnalyzer:
         threshold_ratio = max(0.0, min(1.0, float(threshold_ratio)))
 
         non_latin_ratio = cls._non_latin_letter_ratio(scrubbed)
+        expected_script = cls._locale_expected_script(locale)
 
-        if (
-            not Utils.is_non_latin_script_locale(locale)
-            and non_latin_ratio > threshold_ratio
-        ):
+        if expected_script == "latin" and non_latin_ratio > threshold_ratio:
             return True
 
         cjk_ratio = Utils.get_cjk_character_ratio(scrubbed)
@@ -347,7 +415,6 @@ class InvalidCharacterSetAnalyzer:
         if not Utils.is_cjk_locale(locale) and cjk_ratio > threshold_ratio:
             return True
 
-        expected_script = cls._locale_expected_script(locale)
         ratios = cls._script_family_ratios(scrubbed)
 
         # Locale-specific script expectation check (Cyrillic, Greek, Hebrew, Arabic, Thai, etc.).
@@ -359,6 +426,20 @@ class InvalidCharacterSetAnalyzer:
             if unexpected_ratio > threshold_ratio:
                 return True
         return False
+
+    @classmethod
+    def has_foreign_letters(cls, locale: str, text: str, original: str) -> bool:
+        """Whether *text* has any letter of a script that neither the locale nor *original* uses.
+
+        Latin letters are left out, since names and terms can stay in Latin in every language,
+        as are letters whose script is not known here. A Greek mu can stand for the micro sign.
+        """
+        accepted = cls._allowed_script_families(cls._locale_expected_script(locale))
+        accepted |= {"latin", "other_non_latin", None}
+        foreign = {
+            cls._character_script_family(ch) for ch in set(scrub_dynamic_segments(text)) if ch != cls._GREEK_MU
+        } - accepted
+        return bool(foreign) and not foreign <= {cls._character_script_family(ch) for ch in set(original)}
 
     @classmethod
     def find_invalid_locales(
@@ -432,8 +513,11 @@ class InvalidCharacterSetAnalyzer:
                 allowed = cls._allowed_script_families(cls._locale_expected_script(locale))
                 if uniform_non_latin_script in allowed:
                     continue
-            merged_ignore_patterns = base_ignore_patterns
-            if default_tokens and locale != default_locale and has_own_script_by_locale.get(locale):
+            # In a locale that is written in Latin script, the shared words are its own script.
+            # Without them, a single foreign letter could make up most of the text.
+            uses_latin = "latin" in cls._allowed_script_families(cls._locale_expected_script(locale))
+            merged_ignore_patterns = tuple(ignore_patterns) if uses_latin else base_ignore_patterns
+            if not uses_latin and default_tokens and locale != default_locale and has_own_script_by_locale.get(locale):
                 local_tokens = cls._extract_ascii_word_tokens(scrubbed_by_locale[locale])
                 locale_shared_with_default = local_tokens & default_tokens
                 if locale_shared_with_default:

@@ -11,7 +11,8 @@ _PRINTF_PLACEHOLDER_SEGMENT = re.compile(
 
 def scrub_dynamic_segments(text: str) -> str:
     """Remove placeholder/markup segments that should not count as language script content."""
-    scrubbed = text or ""
+    # Before the braces, so that the "%" of "%{name}" goes too.
+    scrubbed = _RUBY_PLACEHOLDER_SEGMENT.sub("", text or "")
 
     # Peel nested braces iteratively.
     prev = None
@@ -20,6 +21,5 @@ def scrub_dynamic_segments(text: str) -> str:
         scrubbed = _CURLY_BRACE_SEGMENT.sub("", scrubbed)
 
     scrubbed = _MARKUP_TAG_SEGMENT.sub("", scrubbed)
-    scrubbed = _RUBY_PLACEHOLDER_SEGMENT.sub("", scrubbed)
     scrubbed = _PRINTF_PLACEHOLDER_SEGMENT.sub("", scrubbed)
     return scrubbed

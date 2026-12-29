@@ -17,8 +17,12 @@ address = "Sie"
 
 [style.fr]
 address = "vous"
-# Not applied yet: the character before : ; ! and ?, here a no-break space.
+# The character before : ; ! and ?, here a no-break space. Reported as a hint where it differs.
 space_before_punctuation = "\u00a0"
+
+[style.ja]
+# Width of punctuation: "full" (：！（）) or "half" (:!()). Reported as a hint where it differs.
+punctuation_width = "full"
 
 # Glossary, one [[terms]] section per term. "source" is the term in the original; its plural
 # with -s or -es counts too. "note" tells the LLM what is meant. The quality review reports
