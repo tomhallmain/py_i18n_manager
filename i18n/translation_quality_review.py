@@ -1,4 +1,4 @@
-"""Advisory translation quality review: built-in heuristics, project rules, LLM batching.
+"""Advisory translation quality review: built-in heuristics, project rules, LLM token estimate.
 
 Built-in signals are collected per :class:`~i18n.translation_group.TranslationGroup` and aggregated
 into :class:`~i18n.invalid_translation_groups.TranslationQualityFindings` when
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 import re
-from typing import AbstractSet, Dict, List, Optional, Sequence, TYPE_CHECKING
+from typing import AbstractSet, Dict, List, Optional, Sequence
 
 from i18n.quote_styles import (
     QuoteStyle,
@@ -26,9 +26,6 @@ from utils.globals import QualityHeuristicKind
 from utils.logging_setup import get_logger
 from utils.translations import _
 from utils.utils import Utils
-
-if TYPE_CHECKING:
-    from utils.settings_manager import SettingsManager
 
 from .character_checks import adds_non_breaking_hyphen, breaks_punctuation_style
 from .invalid_translation_groups import QualityReviewFinding, TranslationQualityFindings
@@ -689,7 +686,7 @@ def run_custom_rules(
 
 # --- LLM catalog prompts & batching -------------------------------------------
 
-# Default token budget for the catalog TSV slice only (per batch). The per-key/all-locales LLM
+# Default token budget for the catalog entries only (per batch). The per-key/all-locales LLM
 # model (see SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE) is the one used for catalog review,
 # and defaults to a large-context cloud model rather than a small local one, so this can afford to
 # be generous -- a small budget here just means many more batches (and LLM round trips) than
@@ -723,139 +720,3 @@ def estimate_llm_tokens(text: str) -> int:
         else:
             acc += 0.5
     return max(1, int(math.ceil(acc)))
-
-
-LLM_CATALOG_REVIEW_SYSTEM_PROMPT = (
-    "You are an expert software localization reviewer. Translation data is grouped into blocks "
-    "separated by a blank line: every line in a block, including the first, is "
-    "LOCALE<TAB>TEXT; the first line's locale is the default (source) locale, which also "
-    "identifies the entry -- there is no separate key/id column. "
-    "A header line may show default_locale=...\n"
-    "Flag suspicious items only when justified: copy of default in non-default locales, "
-    "glaring untranslated English in clearly localized contexts, broken placeholders, "
-    "or inconsistent terminology. Be concise; reference the source text (or a short excerpt of "
-    "it) and locale. Do not invent entries that are not in the batch."
-)
-
-
-def build_llm_catalog_user_prompt(batch_text: str, batch_index: int, batch_total: int) -> str:
-    return (
-        f"Review batch {batch_index + 1} of {batch_total}.\n"
-        "Blocks are separated by a blank line. Every line in a block is LOCALE\\tTEXT, "
-        "including the first (the default locale).\n\n"
-        f"{batch_text}"
-    )
-
-
-def _clean_catalog_text(text: str, max_text_len: int = 480) -> str:
-    escaped = (text or "").replace("\n", " ").replace("\t", " ")
-    if len(escaped) > max_text_len:
-        escaped = escaped[: max_text_len - 3] + "..."
-    return escaped
-
-
-def format_catalog_group_block(
-    default_locale: str,
-    default_text: str,
-    locale_texts: Sequence[tuple[str, str]],
-    max_text_len: int = 480,
-) -> str:
-    """Format one translation group as a block: the default locale on the first line, followed
-    by one ``LOCALE<TAB>TEXT`` line per other locale -- every line, including the first, uses
-    the same ``LOCALE<TAB>TEXT`` shape, so there is nothing special-cased for the LLM to parse.
-
-    Gettext keys are typically the default-locale text itself, so this deliberately omits a
-    separate key/msgid column -- repeating a (sometimes long) key on every single locale line
-    wastes tokens for no benefit once the default text is already present once per group.
-    """
-    lines = [f"{default_locale}\t{_clean_catalog_text(default_text, max_text_len)}"]
-    for locale, text in locale_texts:
-        lines.append(f"{locale}\t{_clean_catalog_text(text, max_text_len)}")
-    return "\n".join(lines)
-
-
-def iter_llm_catalog_batches(
-    translations: Dict[TranslationKey, TranslationGroup],
-    locales: Sequence[str],
-    default_locale: str,
-    max_catalog_tokens: Optional[int] = None,
-) -> List[str]:
-    """Split the catalog into chunks for sequential LLM calls.
-
-    Each translation group becomes one block via :func:`format_catalog_group_block` (default
-    text once, then one line per other locale), with blocks separated by a blank line. Blocks
-    are kept atomic within a batch -- never split across batches -- so a locale line is never
-    separated from the default text it belongs to.
-
-    Batching uses :func:`estimate_llm_tokens` on each block (plus the ``default_locale=`` header
-    repeated per batch) so long/CJK-heavy groups consume more of the budget than short ones.
-    ``max_catalog_tokens`` caps the estimated tokens for the header + blocks in each batch only;
-    keep room in the real prompt for system text, instructions, and output.
-
-    Args:
-        max_catalog_tokens: Token budget per batch for catalog content. If ``None``, uses
-            :data:`DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS`. Per-project overrides live in
-            :meth:`SettingsManager.get_quality_review_llm_max_catalog_tokens`.
-    """
-    budget = max_catalog_tokens
-    if budget is None:
-        budget = DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS
-    budget = max(32, int(budget))
-
-    header = f"default_locale={default_locale}\n"
-    header_tokens = estimate_llm_tokens(header)
-
-    batches: List[str] = []
-    blocks: List[str] = []
-    current_tokens = 0
-
-    for group in translations.values():
-        default_text = group.get_translation(default_locale) or ""
-        locale_texts = [
-            (loc, group.get_translation(loc) or "") for loc in locales if loc != default_locale
-        ]
-        block = format_catalog_group_block(default_locale, default_text, locale_texts) + "\n\n"
-        block_tokens = estimate_llm_tokens(block)
-
-        # Oversized block: flush pending blocks, then emit this one alone (individual lines are
-        # still truncated by format_catalog_group_block).
-        if block_tokens >= budget:
-            if blocks:
-                batches.append(header + "".join(blocks))
-                blocks = []
-            batches.append(header + block)
-            current_tokens = 0
-            continue
-
-        if not blocks:
-            blocks = [block]
-            current_tokens = header_tokens + block_tokens
-            continue
-
-        if current_tokens + block_tokens > budget:
-            batches.append(header + "".join(blocks))
-            blocks = [block]
-            current_tokens = header_tokens + block_tokens
-        else:
-            blocks.append(block)
-            current_tokens += block_tokens
-
-    if blocks:
-        batches.append(header + "".join(blocks))
-    return batches
-
-
-def iter_llm_catalog_batches_for_project(
-    translations: Dict[TranslationKey, TranslationGroup],
-    locales: Sequence[str],
-    default_locale: str,
-    settings_manager: Optional["SettingsManager"],
-    project_path: str,
-) -> List[str]:
-    """Build LLM catalog batches using per-project token budget from settings (if available)."""
-    max_t = DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS
-    if settings_manager and project_path:
-        max_t = settings_manager.get_quality_review_llm_max_catalog_tokens(project_path)
-    return iter_llm_catalog_batches(
-        translations, locales, default_locale, max_catalog_tokens=max_t
-    )

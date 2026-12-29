@@ -104,6 +104,10 @@ class SourceExcerpts:
             tuple(dict.fromkeys(g.key.msgid for g in groups)),
         )
 
+    def is_allowed(self) -> bool:
+        """Whether source code may be sent to the server that is configured now."""
+        return self._is_allowed()
+
     def text_for(self, key) -> str:
         """Labelled excerpts for the message; empty if there are none or they are not allowed."""
         if key not in self._messages or not self._is_allowed():

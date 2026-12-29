@@ -50,7 +50,7 @@ def _dialog():
 
 def test_only_applicable_and_failed_rows_can_be_checked():
     dialog = _dialog()
-    model = dialog.model
+    model = dialog.table.model
     role = Qt.ItemDataRole.CheckStateRole
     assert [model.data(model.index(row, 0), role) for row in range(3)] == [
         Qt.CheckState.Checked, Qt.CheckState.Unchecked, None
@@ -66,9 +66,10 @@ def test_only_applicable_and_failed_rows_can_be_checked():
 
 def test_status_filter_keeps_the_selection():
     dialog = _dialog()
-    assert dialog.proxy.rowCount() == 3
-    dialog.status_filter.setCurrentIndex(dialog.status_filter.findData("differs"))
-    assert dialog.proxy.rowCount() == 1
+    status_filter, proxy = dialog.table.filters["status"], dialog.table.proxy
+    assert proxy.rowCount() == 3
+    status_filter.setCurrentIndex(status_filter.findData("differs"))
+    assert proxy.rowCount() == 1
     assert len(dialog.selected()) == 1
     assert "5" in dialog.line_errors.toPlainText()
 
@@ -134,3 +135,13 @@ class TestWindow:
         preview, _critical = self._import(path)
         preview.assert_not_called()
         assert self.window.table.item(2, 1).text() == "Sichern"
+
+    def test_texts_applied_elsewhere_do_not_count_as_edits(self):
+        keys = list(self.translations)
+        self.window.table.item(1, 1).setText("edited")
+        changes = [(keys[0], "neu {0}"), (keys[1], "anders {0}")]
+        self.window.show_updated_texts("de", changes)
+        for key, text in changes:
+            self.translations[key].add_translation("de", text)
+        assert [self.window.table.item(row, 1).text() for row in range(3)] == ["neu {0}", "edited", "Speichern"]
+        self.window.show_updated_texts("xx", changes)

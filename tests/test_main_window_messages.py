@@ -107,6 +107,24 @@ class TestMainWindowMessages:
         self.window.i18n_manager.find_plural_entries.return_value = {}
         self.window.locales = ["en", "fr"]
 
+    def test_updates_during_a_running_task_are_written_afterwards(self):
+        self._with_loaded_project()
+        self.window._task_running = True
+        self.window.handle_translation_update("fr", [("key2", "x")])
+        self.window.update_timer.stop()
+        with patch.object(self.window, "run_translation_task") as run:
+            self.window.process_batched_updates()
+            run.assert_not_called()
+            assert self.window.update_timer.isActive()
+
+            with patch.object(self.window, "needs_project_setup", return_value=False), \
+                    patch.object(self.window, "handle_translation_results"):
+                self.window.handle_task_finished(MagicMock(project_rule_errors=[]))
+            assert "fr" in self.window.pending_updates
+            self.window.update_timer.stop()
+            self.window.process_batched_updates()
+            run.assert_called_once_with(TranslationAction.WRITE_PO_FILES)
+
     def test_asserted_msgids_are_translated_in_test_locale(self):
         untranslated = [m for m in ASSERTED_MSGIDS if _(m) == m]
         assert not untranslated, (

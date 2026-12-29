@@ -1,29 +1,36 @@
 """
-Batched LLM catalog review with rolling state and a final synthesis pass.
+Batched LLM catalog review.
 
-Uses delimiter blocks and separate merge/final prompts to limit drift. Responses are requested in
-the application's UI language where possible. Catalog text is multilingual, so responses are not
-filtered by CJK ratio; optional CJK ratio logging uses :mod:`utils.utils`.
+Each batch is answered with JSON findings (see :mod:`i18n.catalog_review_findings`). The accepted
+ones are saved as a correction list after every batch. The report counts them, followed by a
+summary that the model writes at the end. The summary has no influence on the findings.
 """
 
 from __future__ import annotations
 
 import datetime
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, TYPE_CHECKING
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple, TYPE_CHECKING
 
+from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
 from utils.app_paths import user_data_path
 from utils.logging_setup import get_logger
 from utils.translations import I18N, _
-from utils.utils import Utils
 
-from .translation_group import TranslationGroup, TranslationKey
-from .translation_quality_review import (
-    build_llm_catalog_user_prompt,
-    iter_llm_catalog_batches_for_project,
+from .catalog_review_findings import (
+    KINDS, RETRY_PROMPT, REVIEW_SYSTEM_PROMPT, SEVERITIES, SUMMARY_SYSTEM_PROMPT, CatalogFinding, build_batches,
+    build_review_prompt, build_summary_prompt, check_finding, kind_name, parse_findings, rejection_name,
+    severity_name,
 )
+from .correction_list import format_rows
+from .project_rules import ProjectRules
+from .source_excerpts import SourceExcerpts
+from .translation_checks import AnswerChecker
+from .translation_group import TranslationGroup, TranslationKey
+from .translation_quality_review import DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS
 
 if TYPE_CHECKING:
     from utils.llm_config import ConfiguredLLM
@@ -31,14 +38,13 @@ if TYPE_CHECKING:
 
 logger = get_logger("llm_catalog_review")
 
-# Keep rolling state bounded so prompts stay within context windows.
-MAX_ROLLING_SUMMARY_CHARS = 8000
 # The LLM client never logs a response's content (its optional prompt/response history is off by
-# default), so a run's intermediate batch findings and rolling merges exist only in memory unless saved here
-# -- if the process dies before the final report is produced (a crash, or the user closing the
+# default), so a run's answers exist only in memory unless saved here
+# -- if the process dies before the run ends (a crash, or the user closing the
 # app), that in-memory history is gone. Each response is written to disk immediately as it comes
 # in, one markdown file per call, so nothing is lost even if a later call in the same run fails.
 REVIEW_LOG_ROOT = Path(user_data_path("llm_review_output"))
+CORRECTIONS_FILE = "corrections.tsv"
 
 
 class ReviewResponseLog:
@@ -94,24 +100,73 @@ def response_language_name_for_prompts() -> str:
     return names.get(loc, loc)
 
 
-def _delimiter_block(tag: str, body: str) -> str:
-    return f"<<<BEGIN_{tag}>>>\n{body.rstrip()}\n<<<END_{tag}>>>\n"
-
-
 @dataclass
 class CatalogLlmReviewResult:
     """Outcome of a full batched catalog LLM review."""
 
-    final_report: str
-    rolling_summary: str
-    batch_findings: List[str] = field(default_factory=list)
-    merge_transcripts: List[str] = field(default_factory=list)
+    final_report: str = ""
     error_message: Optional[str] = None
     cancelled: bool = False
+    findings: List[CatalogFinding] = field(default_factory=list)
+    # Number of findings that were not accepted, by reason (see rejection_name).
+    rejected: Counter = field(default_factory=Counter)
+    batch_count: int = 0
+    reviewed_batches: int = 0
+    # Number and reason for each batch without a usable answer.
+    failed_batches: List[Tuple[int, str]] = field(default_factory=list)
+    # The findings as a correction list, if they were saved.
+    corrections_path: Optional[Path] = None
 
     @property
     def ok(self) -> bool:
         return not self.error_message
+
+
+def describe_findings(result: CatalogLlmReviewResult) -> str:
+    """What was reviewed and found, in numbers. Has no local paths, since it is sent to the LLM."""
+    def counts(values, name, order=None):
+        found = Counter(values)
+        return ", ".join(f"{name(value)}: {found[value]}" for value in order or sorted(found) if found[value])
+
+    lines = [_("Batches reviewed: {0} of {1}").format(result.reviewed_batches, result.batch_count)]
+    lines.extend(
+        _("Batch {0} was not reviewed: {1}").format(number, reason) for number, reason in result.failed_batches
+    )
+    lines.append(_("Proposals: {0}").format(len(result.findings)))
+    if result.findings:
+        lines.append("  " + counts((f.severity for f in result.findings), severity_name, SEVERITIES))
+        lines.append("  " + counts((f.kind for f in result.findings), kind_name, tuple(KINDS)))
+        lines.append("  " + counts((f.locale for f in result.findings), str))
+    if result.rejected:
+        lines.append(_("Discarded: {0}").format(sum(result.rejected.values())))
+        lines.append("  " + counts(result.rejected.elements(), rejection_name))
+    return "\n".join(lines)
+
+
+def _summarize(
+    llm: "ConfiguredLLM", result: CatalogLlmReviewResult, response_language: str, max_tokens: int,
+    review_log: Optional[ReviewResponseLog],
+) -> str:
+    """The model's summary, or a note that there is none. Raises only LLMGenerationCancelled."""
+    prompt, included = build_summary_prompt(
+        result.findings, describe_findings(result), response_language, max_tokens
+    )
+    try:
+        summary = _llm_generate(llm, prompt, system_prompt=SUMMARY_SYSTEM_PROMPT)
+    except LLMGenerationCancelled:
+        raise
+    except Exception as e:
+        logger.warning(_("Final summary LLM failed: {0}").format(e), exc_info=True)
+        return _("The summary failed; the proposals are not affected. {0}").format(e)
+    if review_log:
+        review_log.write("summary", prompt, summary)
+    if not summary:
+        return _("The model returned an empty summary; the proposals are not affected.")
+    if included < len(result.findings):
+        summary += "\n\n" + _("The summary is based on the {0} most severe of {1} proposals.").format(
+            included, len(result.findings)
+        )
+    return summary
 
 
 def _llm_generate(
@@ -125,139 +180,51 @@ def _llm_generate(
     return (llm.generate_text(user_prompt, system_prompt=system_prompt, timeout=timeout) or "").strip()
 
 
-def _maybe_log_script_mismatch(
-    text: str,
-    response_lang: str,
-    on_progress: Optional[Callable[[str], None]],
-) -> None:
-    """If output is unexpectedly CJK-heavy while instructions asked for Latin script, log once."""
-    if not text or not on_progress:
-        return
-    if response_lang.lower() in ("japanese", "chinese", "korean"):
-        return
-    ratio = Utils.get_cjk_character_ratio(text)
-    if ratio > 0.55 and len(text) > 40:
-        on_progress(
-            _("(Note: last model output was {0:.0f}% CJK by character count; verify readability.)").format(
-                ratio * 100,
-            )
-        )
-
-
-def _truncate(s: str, max_chars: int) -> str:
-    s = s.strip()
-    if len(s) <= max_chars:
-        return s
-    return s[: max_chars - 20] + "\n… [truncated]"
-
-
-def _fallback_merge_rolling(previous: str, batch_findings: str) -> str:
-    combined = f"{previous}\n\n---\n\n{batch_findings}".strip()
-    return _truncate(combined, MAX_ROLLING_SUMMARY_CHARS)
-
-
-def merge_rolling_summary_with_llm(
-    llm: "ConfiguredLLM",
-    previous_summary: str,
-    batch_findings: str,
-    *,
-    batch_index: int,
-    batch_total: int,
-    response_language: str,
-    on_progress: Optional[Callable[[str], None]] = None,
-    review_log: Optional[ReviewResponseLog] = None,
-) -> str:
-    """Compress previous rolling notes + new batch findings into the next rolling state."""
-    system = _(
-        "You consolidate localization review notes. You receive PRIOR_STATE (notes carried from "
-        "earlier batches) and NEW_FINDINGS (observations for the current batch only). "
-        "Produce UPDATED_STATE: a concise bullet list (max ~800 words) that (1) keeps recurring "
-        "issues, terminology gaps, and locale patterns from PRIOR_STATE if still relevant, "
-        "(2) adds important new points from NEW_FINDINGS, (3) drops noise. "
-        "Stay within the facts given; do not invent entries. "
-        "Use the same language as specified in the user message."
-    )
-    user = "\n".join(
-        [
-            _("Response language for UPDATED_STATE: {0}").format(response_language),
-            _("Batch progress: {0} / {1}.").format(batch_index + 1, batch_total),
-            _delimiter_block("PRIOR_STATE", previous_summary or _("(none — first batch)")),
-            _delimiter_block("NEW_FINDINGS", batch_findings or _("(no findings)")),
-            _(
-                "Output ONLY the bullet list for UPDATED_STATE, with a short "
-                "\"CarryForward:\" line at the end listing source-text/locale pairs to watch in "
-                "later batches (or \"none\")."
-            ),
-        ]
-    )
+def _save_corrections(
+    review_log: ReviewResponseLog, findings: Sequence[CatalogFinding], on_progress: Callable[[str], None]
+) -> Optional[Path]:
+    """Write all findings so far; a failure is reported and does not end the review."""
+    if review_log.dir is None:
+        return None
+    path = review_log.dir / CORRECTIONS_FILE
     try:
-        out = _llm_generate(llm, user, system_prompt=system, timeout=2000)
+        path.write_bytes(format_rows(finding.to_row() for finding in findings).encode("utf-8"))
+    except (OSError, UnicodeEncodeError) as e:
+        logger.error(_("Could not save the proposals to {0}: {1}").format(path, e))
+        on_progress(_("Could not save the proposals to {0}: {1}").format(path, e))
+        return None
+    return path
+
+
+def _ask_for_findings(
+    llm: "ConfiguredLLM", prompt: str, label: str, review_log: Optional[ReviewResponseLog],
+    should_cancel: Callable[[], bool],
+) -> Optional[list]:
+    """The unchecked findings; None if a second answer has no valid JSON either."""
+    for attempt in range(2):
+        if attempt:
+            if should_cancel():
+                raise LLMGenerationCancelled()
+            prompt, label = f"{prompt}\n\n{RETRY_PROMPT}", f"{label}-retry"
+        answer = _llm_generate(llm, prompt, system_prompt=REVIEW_SYSTEM_PROMPT)
         if review_log:
-            review_log.write(f"batch-{batch_index + 1:02d}-merge", user, out)
-        if not out:
-            if on_progress:
-                on_progress(_("Rolling merge returned empty; using local merge fallback."))
-            return _fallback_merge_rolling(previous_summary, batch_findings)
-        _maybe_log_script_mismatch(out, response_language, on_progress)
-        return _truncate(out, MAX_ROLLING_SUMMARY_CHARS)
-    except Exception as e:
-        logger.warning(_("Rolling merge LLM failed: {0}").format(e), exc_info=True)
-        if on_progress:
-            on_progress(_("Rolling merge failed ({0}); using local merge fallback.").format(e))
-        return _fallback_merge_rolling(previous_summary, batch_findings)
+            review_log.write(label, prompt, answer)
+        records = parse_findings(answer)
+        if records is not None:
+            return records
+    return None
 
 
-def build_batch_review_user_prompt(
-    rolling_summary: str,
-    batch_catalog_text: str,
-    batch_index: int,
-    batch_total: int,
-    response_language: str,
-) -> str:
-    """User message for one catalog batch: rolling context + TSV batch + strict instructions."""
-    base = build_llm_catalog_user_prompt(batch_catalog_text, batch_index, batch_total)
-    return "\n".join(
-        [
-            _("You are reviewing a slice of a translation catalog. Reply in {0}.").format(
-                response_language,
-            ),
-            _delimiter_block(
-                "ROLLING_NOTES",
-                rolling_summary or _("(No prior notes — this is the first batch.)"),
-            ),
-            _("New data for this batch only:"),
-            base,
-            _(
-                "Rules: (1) Comment only on entries in this batch. (2) Reference the source "
-                "text (or a short excerpt of it) and locale. "
-                "(3) Flag likely copy-paste of default locale, broken placeholders, or obvious "
-                "untranslated fragments when the locale suggests translation. "
-                "(4) Note cross-batch themes only if they match ROLLING_NOTES or clearly repeat here."
-            ),
-        ]
-    )
-
-
-def build_final_summary_user_prompt(
-    rolling_summary: str,
-    response_language: str,
-    batch_count: int,
-) -> str:
-    """Single closing call to turn rolling state into an executive summary."""
-    return "\n".join(
-        [
-            _("Write the final localization review report in {0}.").format(
-                response_language,
-            ),
-            _("Number of catalog batches reviewed: {0}.").format(batch_count),
-            _delimiter_block("ACCUMULATED_NOTES", rolling_summary),
-            _(
-                "Produce: (1) Executive summary, (2) Top issues by severity, "
-                "(3) Locale-specific gaps if any, (4) Suggested next checks. "
-                "Be concise; do not invent entries not implied by the notes."
-            ),
-        ]
-    )
+def create_checker(
+    translations: Dict[TranslationKey, TranslationGroup], default_locale: str,
+    settings_manager: Optional["SettingsManager"], project_path: str,
+) -> AnswerChecker:
+    """The checks for proposals, with the project's rules and exceptions."""
+    rules = next((group.project_rules for group in list(translations.values())), ProjectRules())
+    ignore_patterns = ()
+    if settings_manager and project_path:
+        ignore_patterns = tuple(settings_manager.get_quality_review_script_ignore_patterns(project_path))
+    return AnswerChecker(default_locale, rules, ignore_patterns)
 
 
 def run_catalog_llm_review(
@@ -271,136 +238,102 @@ def run_catalog_llm_review(
     on_progress: Optional[Callable[[str], None]] = None,
     should_cancel: Optional[Callable[[], bool]] = None,
     log_responses: bool = True,
+    excerpts: Optional[SourceExcerpts] = None,
 ) -> CatalogLlmReviewResult:
-    """
-    Run batch review, updating rolling summary after each batch, then a final synthesis call.
+    """Review the catalog in batches.
 
-    ``on_progress`` receives human-readable status lines (also translated when called from UI thread).
-    ``log_responses`` saves each raw prompt/response pair to markdown files as they arrive (see
-    :class:`ReviewResponseLog`); disable for non-real runs (e.g. a fake/instant LLM) where there's
-    nothing worth keeping.
+    A batch without a usable answer is skipped and named in the report. The run ends early when
+    it is cancelled or an error would repeat (``LLMBatchStoppingException``); the result then has
+    the findings up to there and no summary.
+
+    ``log_responses`` saves each raw prompt/response pair as it arrives (see
+    :class:`ReviewResponseLog`) and the findings as a correction list; disable for a fake LLM.
+    ``excerpts`` adds source code to the prompts.
     """
+    report = on_progress or (lambda _line: None)
+    is_cancelled = should_cancel or (lambda: False)
     response_lang = response_language_name_for_prompts()
-    batches = iter_llm_catalog_batches_for_project(
-        translations, locales, default_locale, settings_manager, project_path
-    )
+    checker = create_checker(translations, default_locale, settings_manager, project_path)
+    max_tokens = DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS
+    if settings_manager and project_path:
+        max_tokens = settings_manager.get_quality_review_llm_max_catalog_tokens(project_path)
+
+    batches = build_batches(translations, locales, default_locale, max_tokens, checker.rules, excerpts)
     if not batches:
-        msg = _("No catalog data to send (empty project or batches).")
-        return CatalogLlmReviewResult(
-            final_report=msg,
-            rolling_summary="",
-            error_message=None,
-        )
+        return CatalogLlmReviewResult(_("No catalog data to send (empty project or batches)."))
 
     review_log = ReviewResponseLog(on_progress) if log_responses else None
-    if review_log and review_log.dir and on_progress:
-        on_progress(_("Saving LLM responses to {0}").format(review_log.dir))
-
-    system_batch = _(
-        "You are an expert software localization reviewer. Translation data is grouped into "
-        "blocks separated by a blank line: every line in a block, including the first, is "
-        "LOCALE, TEXT (tab-separated); the first line's locale is the default (source) locale, "
-        "which also identifies the entry -- there is no separate key/id column. "
-        "A header line may show default_locale=. "
-        "You are given ROLLING_NOTES from earlier batches to track trends—do not contradict them "
-        "without evidence in the current batch."
-    )
-    system_final = _(
-        "You write clear localization audit reports for developers. Only use information in "
-        "ACCUMULATED_NOTES; do not fabricate entries."
-    )
-
-    rolling = ""
-    batch_findings_list: List[str] = []
-    merge_tx: List[str] = []
+    if review_log and review_log.dir:
+        report(_("Saving LLM responses to {0}").format(review_log.dir))
 
     n = len(batches)
-    for i, batch_text in enumerate(batches):
-        if should_cancel and should_cancel():
-            return CatalogLlmReviewResult(
-                final_report="",
-                rolling_summary=rolling,
-                batch_findings=batch_findings_list,
-                merge_transcripts=merge_tx,
-                error_message=_("Cancelled."),
-                cancelled=True,
-            )
-        if on_progress:
-            on_progress(_("Batch {0} / {1}: sending to model…").format(i + 1, n))
+    result = CatalogLlmReviewResult(batch_count=n)
+    seen: Set[Tuple[str, str]] = set()
 
-        user = build_batch_review_user_prompt(rolling, batch_text, i, n, response_lang)
+    def finished(error_message=None, cancelled=False, summary=""):
+        result.error_message, result.cancelled = error_message, cancelled
+        parts = [describe_findings(result)]
+        if result.corrections_path:
+            parts.append(_(
+                "The proposals are also saved as a correction list, which the All Translations window can import:\n{0}"
+            ).format(result.corrections_path))
+        if summary:
+            parts.append(_("Summary by the model:") + "\n" + summary)
+        result.final_report = "\n\n".join(parts)
+        return result
+
+    for i, batch in enumerate(batches):
+        if is_cancelled():
+            return finished(_("Cancelled."), cancelled=True)
+        report(_("Batch {0} / {1}: sending to model…").format(i + 1, n))
+        # Asked again for each batch, since the server can be changed during the run.
+        with_source_code = excerpts is not None and excerpts.is_allowed()
+        prompt = build_review_prompt(batch, response_lang, checker.rules, with_source_code)
         try:
-            findings = _llm_generate(llm, user, system_prompt=system_batch, timeout=2000)
+            records = _ask_for_findings(
+                llm, prompt, f"batch-{i + 1:02d}-findings", review_log, is_cancelled
+            )
+        except LLMGenerationCancelled:
+            return finished(_("Cancelled."), cancelled=True)
+        except LLMBatchStoppingException as e:
+            logger.error(_("Batch LLM failed: {0}").format(e), exc_info=True)
+            return finished(_("Batch {0} failed: {1}").format(i + 1, e))
         except Exception as e:
             logger.error(_("Batch LLM failed: {0}").format(e), exc_info=True)
-            return CatalogLlmReviewResult(
-                final_report="",
-                rolling_summary=rolling,
-                batch_findings=batch_findings_list,
-                merge_transcripts=merge_tx,
-                error_message=_("Batch {0} failed: {1}").format(i + 1, e),
+            result.failed_batches.append((i + 1, str(e)))
+            report(_("Batch {0} failed: {1}").format(i + 1, e))
+            continue
+        if records is None:
+            reason = _("no valid JSON in two answers")
+            logger.warning(_("Batch {0} was not reviewed: {1}").format(i + 1, reason))
+            result.failed_batches.append((i + 1, reason))
+            report(_("Batch {0} was not reviewed: {1}").format(i + 1, reason))
+            continue
+
+        result.reviewed_batches += 1
+        entries = {entry.id: entry for entry in batch}
+        found_before = len(result.findings)
+        for record in records:
+            finding, rejection = check_finding(record, entries, checker, seen)
+            if finding:
+                result.findings.append(finding)
+            else:
+                result.rejected[rejection] += 1
+                logger.debug(f"Rejected finding ({rejection}): {record}")
+        if review_log and len(result.findings) > found_before:
+            result.corrections_path = (
+                _save_corrections(review_log, result.findings, report) or result.corrections_path
             )
 
-        batch_findings_list.append(findings)
-        if review_log:
-            review_log.write(f"batch-{i + 1:02d}-findings", user, findings)
-        _maybe_log_script_mismatch(findings, response_lang, on_progress)
-
-        if on_progress:
-            on_progress(_("Batch {0} / {1}: merging rolling summary…").format(i + 1, n))
-
-        rolling = merge_rolling_summary_with_llm(
-            llm,
-            rolling,
-            findings,
-            batch_index=i,
-            batch_total=n,
-            response_language=response_lang,
-            on_progress=on_progress,
-            review_log=review_log,
-        )
-        merge_tx.append(rolling)
-
-    if should_cancel and should_cancel():
-        return CatalogLlmReviewResult(
-            final_report="",
-            rolling_summary=rolling,
-            batch_findings=batch_findings_list,
-            merge_transcripts=merge_tx,
-            error_message=_("Cancelled before final summary."),
-            cancelled=True,
-        )
-
-    if on_progress:
-        on_progress(_("Generating final summary…"))
-
-    final_user = build_final_summary_user_prompt(rolling, response_lang, n)
+    if not result.reviewed_batches:
+        return finished(_("No batch could be reviewed. {0}").format(result.failed_batches[0][1]))
+    if not result.findings:
+        return finished()
+    if is_cancelled():
+        return finished(_("Cancelled before final summary."), cancelled=True)
+    report(_("Generating final summary…"))
     try:
-        final_report = _llm_generate(llm, final_user, system_prompt=system_final, timeout=2000)
-        if review_log:
-            review_log.write("final-report", final_user, final_report)
-    except Exception as e:
-        logger.error(_("Final summary LLM failed: {0}").format(e), exc_info=True)
-        return CatalogLlmReviewResult(
-            final_report=_("Final summary failed: {0}\n\nLast rolling notes:\n\n{1}").format(
-                e,
-                rolling,
-            ),
-            rolling_summary=rolling,
-            batch_findings=batch_findings_list,
-            merge_transcripts=merge_tx,
-            error_message=str(e),
-        )
-
-    if not final_report.strip():
-        final_report = _("(Empty final response; see rolling notes below.)\n\n") + rolling
-
-    _maybe_log_script_mismatch(final_report, response_lang, on_progress)
-
-    return CatalogLlmReviewResult(
-        final_report=final_report.strip(),
-        rolling_summary=rolling,
-        batch_findings=batch_findings_list,
-        merge_transcripts=merge_tx,
-        error_message=None,
-    )
+        summary = _summarize(llm, result, response_lang, max_tokens, review_log)
+    except LLMGenerationCancelled:
+        return finished(_("Cancelled before final summary."), cancelled=True)
+    return finished(summary=summary)

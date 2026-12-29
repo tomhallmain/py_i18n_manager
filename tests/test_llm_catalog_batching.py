@@ -1,128 +1,141 @@
-"""Tests for the LLM catalog review batch format (i18n.translation_quality_review).
+"""Tests for what a catalog review sends to the LLM and for the check of its findings."""
 
-Every line in a block -- including the default locale's own line -- uses the same
-LOCALE<TAB>TEXT shape, so there's nothing special-cased for the LLM to parse. What's *not*
-repeated is the key/msgid: the default-locale text serves as the group's implicit identifier
-(the gettext key is typically the default text itself), so it's only sent once per group
-instead of once per locale line, avoiding wasted tokens repeating a (sometimes long) key.
-"""
+import json
 
-from i18n.translation_group import TranslationGroup
-from i18n.translation_quality_review import (
-    format_catalog_group_block,
-    iter_llm_catalog_batches,
+import pytest
+
+from i18n.catalog_review_findings import (
+    REVIEW_SYSTEM_PROMPT, build_batches, build_review_prompt, check_finding, format_entry, parse_findings,
 )
+from i18n.project_rules import ProjectRules, Style, Term
+from i18n.source_excerpts import SourceExcerpts
+from i18n.translation_checks import AnswerChecker
+from i18n.translation_group import TranslationGroup
 
 
-class TestFormatCatalogGroupBlock:
-    def test_default_locale_tagged_line_then_other_locale_lines(self):
-        block = format_catalog_group_block("en", "Hello", [("de", "Hallo"), ("fr", "Bonjour")])
-        lines = block.split("\n")
-        assert lines == ["en\tHello", "de\tHallo", "fr\tBonjour"]
-
-    def test_no_locale_texts_emits_default_line_only(self):
-        assert format_catalog_group_block("en", "Hello", []) == "en\tHello"
-
-    def test_newlines_in_text_replaced_with_spaces(self):
-        block = format_catalog_group_block("en", "Line1\nLine2", [("de", "Zeile1\nZeile2")])
-        lines = block.split("\n")
-        assert lines[0] == "en\tLine1 Line2"
-        assert lines[1] == "de\tZeile1 Zeile2"
-
-    def test_tabs_in_text_replaced_with_spaces(self):
-        block = format_catalog_group_block("en", "A\tB", [("de", "C\tD")])
-        lines = block.split("\n")
-        assert lines[0] == "en\tA B"
-        assert lines[1] == "de\tC D"
-
-    def test_long_text_truncated(self):
-        block = format_catalog_group_block("en", "x" * 600, [])
-        assert len(block) == len("en\t") + 480
-        assert block.endswith("...")
+def _group(msgid, values, **kwargs):
+    group = TranslationGroup(msgid, **{"is_in_base": True, **kwargs})
+    group.default_locale = "en"
+    for locale, text in values.items():
+        group.add_translation(locale, text)
+    return group
 
 
-class TestIterLlmCatalogBatches:
-    def _group(self, msgid: str, values: dict) -> TranslationGroup:
-        g = TranslationGroup(msgid, is_in_base=True)
-        g.default_locale = "en"
-        for locale, text in values.items():
-            g.add_translation(locale, text)
-        return g
+def _batches(*groups, max_tokens=10000, locales=("en", "de", "fr"), **kwargs):
+    return build_batches({group.key: group for group in groups}, locales, "en", max_tokens, **kwargs)
 
-    def test_empty_translations_returns_no_batches(self):
-        assert iter_llm_catalog_batches({}, ["en", "de"], "en") == []
 
-    def test_default_text_appears_exactly_once_per_group(self):
-        g = self._group(
-            "greeting",
-            {
-                "en": "Hello there, unique marker XYZ123",
-                "de": "Hallo",
-                "fr": "Bonjour",
-                "es": "Hola",
-            },
+class TestBatches:
+    def test_texts_are_sent_whole_and_escaped(self):
+        source, text = "Line 1\n\t" + "x" * 600, "Zeile \"1\"\nC:\\new"
+        (entry,), = _batches(_group("k", {"en": source, "de": text}))
+        lines = format_entry(entry).split("\n")
+        assert lines == [
+            "[e1]", "Translation key: k", f"Source text (en): {json.dumps(source)}", f"de: {json.dumps(text)}"
+        ]
+
+    def test_only_what_can_be_corrected_is_sent(self):
+        batches = _batches(
+            _group("Untranslated", {"de": ""}),
+            _group("Stale", {"de": "Alt"}, is_in_base=False),
+            _group("days", {"en": ["Mon"], "de": ["Mo"], "fr": "lun."}),
+            _group("Open", {"de": "Offen", "fr": " "}),
         )
-        batches = iter_llm_catalog_batches(
-            {g.key: g}, ["en", "de", "fr", "es"], "en", max_catalog_tokens=10000
+        assert [(e.key.msgid, dict(e.texts)) for batch in batches for e in batch] == [
+            ("days", {"fr": "lun."}), ("Open", {"de": "Offen"}),
+        ]
+        assert _batches() == []
+
+    def test_entries_are_split_by_budget_with_unique_ids(self):
+        groups = [_group(f"Source text number {i}", {"de": f"Zieltext Nummer {i}"}) for i in range(5)]
+        big = _group("x" * 2000, {"de": "y" * 2000})
+        batches = _batches(*groups[:3], big, *groups[3:], max_tokens=40)
+        assert len(batches) > 3
+        assert [e.id for batch in batches for e in batch] == [f"e{i}" for i in range(1, 7)]
+        assert [len(batch) for batch in batches if batch[0].key == big.key] == [1]
+
+    def test_context_counts_towards_the_budget(self):
+        groups = [_group(f"Text {i}", {"de": f"Wort {i}"}) for i in range(2)]
+        assert len(_batches(*groups, max_tokens=60)) == 1
+        for group in groups:
+            group.usage_comment = "comment " * 30
+        batches = _batches(*groups, max_tokens=60)
+        assert len(batches) == 2
+        assert "Translator comment: comment" in format_entry(batches[0][0])
+
+
+class TestPrompt:
+    def test_rules_and_language(self):
+        rules = ProjectRules(
+            terms=(Term("build", translations={"de": "Build"}),), styles={"de": Style(address="formal")}
         )
-        combined = "\n".join(batches)
-        assert combined.count("Hello there, unique marker XYZ123") == 1
-
-    def test_default_locale_line_is_tagged_with_its_own_locale_code(self):
-        # The default locale's own line is still tagged LOCALE<TAB>TEXT like every other line
-        # (just emitted once, not once per other locale) rather than left bare/unlabeled.
-        g = self._group("greeting", {"en": "Hello", "de": "Hallo"})
-        batches = iter_llm_catalog_batches({g.key: g}, ["en", "de"], "en", max_catalog_tokens=10000)
-        combined = "\n".join(batches)
-        assert "en\tHello" in combined
-        assert "de\tHallo" in combined
-        assert combined.count("en\tHello") == 1
-
-    def test_blocks_within_a_batch_separated_by_blank_line(self):
-        g1 = self._group("a", {"en": "Hello", "de": "Hallo"})
-        g2 = self._group("b", {"en": "Goodbye", "de": "Auf Wiedersehen"})
-        batches = iter_llm_catalog_batches(
-            {g1.key: g1, g2.key: g2}, ["en", "de"], "en", max_catalog_tokens=10000
+        batch, = _batches(
+            _group("Building: the build", {"de": "Gebäude"}), _group("Open", {"de": "Offen"}), rules=rules
         )
-        assert len(batches) == 1
-        assert "\n\n" in batches[0]
+        prompt = build_review_prompt(batch, "German", rules)
+        assert "German" in prompt
+        assert prompt.count("formal") == 1
+        assert prompt.count('Term "build"') == 1
+        assert '"findings"' in REVIEW_SYSTEM_PROMPT and "wrong_meaning" in REVIEW_SYSTEM_PROMPT
 
-    def test_batch_starts_with_default_locale_header(self):
-        g = self._group("a", {"en": "Hello", "de": "Hallo"})
-        batches = iter_llm_catalog_batches({g.key: g}, ["en", "de"], "en", max_catalog_tokens=10000)
-        assert batches[0].startswith("default_locale=en\n")
+    def test_source_code_can_be_left_out(self, tmp_path):
+        (tmp_path / "app.py").write_text("label = _('Building')\n", encoding="utf-8")
+        group = _group("Building", {"de": "Gebäude"})
+        group.occurrences = [("app.py", "1")]
+        batch, = _batches(group, excerpts=SourceExcerpts(str(tmp_path), lambda: True))
+        assert "label =" in build_review_prompt(batch, "English")
+        assert "label =" not in build_review_prompt(batch, "English", with_source_code=False)
 
-    def test_group_is_kept_atomic_across_a_small_budget(self):
-        # A small budget forces multiple batches; a group's default text and its locale lines
-        # must always land together in the same batch, never split across a boundary.
-        groups = {}
-        for i in range(5):
-            g = self._group(
-                f"key{i}",
-                {
-                    "en": f"Source text number {i}",
-                    "de": f"Zieltext Nummer {i}",
-                    "fr": f"Texte cible {i}",
-                },
-            )
-            groups[g.key] = g
 
-        batches = iter_llm_catalog_batches(groups, ["en", "de", "fr"], "en", max_catalog_tokens=40)
-        assert len(batches) > 1
+class TestFindings:
+    def _check(self, seen=None, **changes):
+        batch, = _batches(_group("Building: {0}", {"de": "Gebäude\u00a0: {0}"}))
+        record = {
+            "id": "e1", "locale": "de", "kind": "wrong_meaning", "severity": "high",
+            "current": "Gebäude : {0}", "proposed": "Wird gebaut: {0}", "reason": "Not a\nhouse.", **changes,
+        }
+        return check_finding(record, {e.id: e for e in batch}, AnswerChecker("en"), set() if seen is None else seen)
 
-        for i in range(5):
-            source_marker = f"Source text number {i}"
-            de_marker = f"de\tZieltext Nummer {i}"
-            fr_marker = f"fr\tTexte cible {i}"
-            with_source = [idx for idx, b in enumerate(batches) if source_marker in b]
-            with_de = [idx for idx, b in enumerate(batches) if de_marker in b]
-            with_fr = [idx for idx, b in enumerate(batches) if fr_marker in b]
-            assert with_source == with_de == with_fr
-            assert len(with_source) == 1
+    def test_accepted_finding_has_the_text_of_the_catalog(self):
+        finding, _rejection = self._check()
+        row = finding.to_row()
+        assert (row["msgid"], row["current"], row["proposed"]) == (
+            "Building: {0}", "Gebäude\u00a0: {0}", "Wird gebaut: {0}"
+        )
+        assert row["severity"] == "high" and row["note"].endswith("Not a house.")
 
-    def test_oversized_single_group_still_gets_its_own_batch(self):
-        g = self._group("big", {"en": "x" * 2000, "de": "y" * 2000})
-        batches = iter_llm_catalog_batches({g.key: g}, ["en", "de"], "en", max_catalog_tokens=32)
-        assert len(batches) == 1
-        assert "..." in batches[0]
-        assert "x" * 600 not in batches[0]
+    @pytest.mark.parametrize("changes, rejection", [
+        ({"id": "e2"}, "unknown_entry"),
+        ({"locale": "fr"}, "unknown_locale"),
+        ({"locale": "en"}, "unknown_locale"),
+        ({"current": "Haus: {0}"}, "current_differs"),
+        ({"proposed": "Gebäude : {0}"}, "unchanged"),
+        ({"proposed": "Wird gebaut"}, "check_failed"),
+        ({"proposed": " "}, "check_failed"),
+        ({"proposed": None}, "malformed"),
+        ({"kind": "placeholder"}, "malformed"),
+        ({"severity": "5"}, "malformed"),
+    ])
+    def test_rejected(self, changes, rejection):
+        assert self._check(**changes) == (None, rejection)
+
+    def test_small_deviations_in_form_are_accepted(self):
+        finding, _rejection = self._check(id="[e1]", kind="Wrong meaning", severity="HIGH", reason=None)
+        assert (finding.kind, finding.severity, finding.reason) == ("wrong_meaning", "high", "")
+
+    def test_second_proposal_for_a_translation_is_rejected(self):
+        seen = set()
+        assert self._check(seen)[0]
+        assert self._check(seen, proposed="Bauen: {0}") == (None, "repeated")
+
+    @pytest.mark.parametrize("answer, expected", [
+        ('```json\n{"findings": []}\n```', []),
+        ('{"findings": [{"id": "e1"}, 5]}', [{"id": "e1"}, 5]),
+        ('[{"id": "e1"}]', None),
+        ('{"findings": [{"id": "e1"}, {"id"', None),
+        ('{"findings": "none"}', None),
+        ("No problems.", None),
+        ("", None),
+    ])
+    def test_parse(self, answer, expected):
+        assert parse_findings(answer) == expected

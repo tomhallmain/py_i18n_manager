@@ -264,7 +264,7 @@ class TestCatalogLlmWorkerModelSelection:
             from i18n.llm_catalog_review import CatalogLlmReviewResult
 
             mock_run.return_value = CatalogLlmReviewResult(
-                final_report="ok", rolling_summary="", error_message=None
+                final_report="ok"
             )
             worker.run()
 
@@ -282,7 +282,7 @@ class TestCatalogLlmWorkerModelSelection:
             from i18n.llm_catalog_review import CatalogLlmReviewResult
 
             mock_run.return_value = CatalogLlmReviewResult(
-                final_report="ok", rolling_summary="", error_message=None
+                final_report="ok"
             )
             worker.run()
 
@@ -456,7 +456,7 @@ class TestLlmCatalogReviewThreading:
         self.window._llm_thread = sentinel_thread
         self.window._llm_worker = sentinel_worker
 
-        result = CatalogLlmReviewResult(final_report="ok", rolling_summary="", error_message=None)
+        result = CatalogLlmReviewResult(final_report="ok")
         self.window._on_llm_finished(result)
 
         # Simulates the moment worker.finished fires: references must survive this call.

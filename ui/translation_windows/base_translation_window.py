@@ -39,6 +39,18 @@ def create_frozen_translation_table() -> FrozenTableWidget:
     return table
 
 
+def create_source_excerpts(settings_manager, project_path: Optional[str], llm) -> Optional[SourceExcerpts]:
+    """Reader for source code sent to ``llm``, subject to the project's setting."""
+    if not project_path or not settings_manager:
+        return None
+
+    def is_allowed():
+        mode = settings_manager.get_llm_source_excerpt_mode(project_path)
+        return source_excerpts_allowed(mode, llm.model_name)
+
+    return SourceExcerpts(source_root(project_path), is_allowed)
+
+
 def configure_translation_table_column_widths(table: QTableWidget, num_locales: int) -> None:
     """Apply dynamic column max width rules (msgid column + locale columns)."""
     base_width = 160
@@ -163,16 +175,7 @@ class BaseTranslationWindow(SmartWindow):
         return True
 
     def _create_source_excerpts(self, llm) -> Optional[SourceExcerpts]:
-        """Reader for source code sent to ``llm``, subject to the project's setting."""
-        if not self.project_path:
-            return None
-        settings_manager, project_path = self.settings_manager, self.project_path
-
-        def is_allowed():
-            mode = settings_manager.get_llm_source_excerpt_mode(project_path)
-            return source_excerpts_allowed(mode, llm.model_name)
-
-        return SourceExcerpts(source_root(project_path), is_allowed)
+        return create_source_excerpts(self.settings_manager, self.project_path, llm)
 
     def setup_translation_service(self, project_path: Optional[str] = None) -> None:
         """Create :class:`~lib.translation_service.TranslationService` for Argos/LLM cell translation."""

@@ -45,7 +45,9 @@ def import_correction_list(
 
     remaining = rows_not_applied(corrections, applied)
     if ask_to_save_remaining(parent, summary(corrections, applied, len(line_errors)), len(remaining)):
-        _save_remaining(parent, remaining, file_path)
+        save_rows(
+            parent, remaining, _("Save Rows Not Applied"), os.path.splitext(file_path)[0] + "_remaining.tsv"
+        )
 
 
 def summary(corrections: Sequence[Correction], applied: Sequence[Correction], unreadable: int) -> str:
@@ -77,12 +79,10 @@ def ask_to_save_remaining(parent, text: str, count: int) -> bool:
     return reply == QMessageBox.StandardButton.Yes
 
 
-def _save_remaining(parent, rows, imported_path: str) -> None:
+def save_rows(parent, rows, title: str, suggested_path: str) -> None:
+    """Ask for a file and save ``rows`` as a correction list."""
     file_path, _filter = QFileDialog.getSaveFileName(
-        parent,
-        _("Save Rows Not Applied"),
-        os.path.splitext(imported_path)[0] + "_remaining.tsv",
-        _("TSV Files (*.tsv);;All Files (*)"),
+        parent, title, suggested_path, _("TSV Files (*.tsv);;All Files (*)")
     )
     if not file_path:
         return

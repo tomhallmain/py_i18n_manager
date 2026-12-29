@@ -289,6 +289,9 @@ class MainWindow(SmartMainWindow):
     def handle_project_selection(self, directory):
         """Handle project selection from either recent projects or directory picker."""
         self.current_project = directory
+        if self.quality_review_window:
+            # Its proposals belong to the former project.
+            self.quality_review_window.set_project_path(directory)
         project_name = os.path.basename(directory)
         self.project_label.setText(project_name)
         self.update_window_title(project_name)
@@ -501,8 +504,9 @@ class MainWindow(SmartMainWindow):
         """Handle completion of a translation task."""
         logger.debug(f"Translation task finished - action: {results.action.name}, success: {results.action_successful}")
         try:
-            # Clear modified locales after task is complete
-            self.pending_updates.clear()
+            # Clear modified locales after task is complete, except those that wait for the timer
+            if not self.update_timer.isActive():
+                self.pending_updates.clear()
 
             if not results.action_successful:
                 logger.warning(_("Translation task completed with errors: {0}").format(
@@ -639,6 +643,7 @@ class MainWindow(SmartMainWindow):
             self.quality_review_window.navigate_to_all_translations_requested.connect(
                 self.navigate_to_all_translations_key
             )
+            self.quality_review_window.translation_updated.connect(self.handle_translation_update)
         self.quality_review_window.set_project_path(self.current_project)
         self.quality_review_window.set_i18n_manager(self.i18n_manager)
         self.quality_review_window.refresh_placeholder_lists()
@@ -683,6 +688,10 @@ class MainWindow(SmartMainWindow):
         """
         logger.debug(f"Handling translation updates for locale {locale} - {len(changes)} changes")
         
+        # Before the catalog is changed, so that unsaved edits in that window can be told apart.
+        if self.all_translations_window:
+            self.all_translations_window.show_updated_texts(locale, changes)
+
         # Update the translations in memory
         missing_keys = []
         for key, new_value in changes:
@@ -705,6 +714,11 @@ class MainWindow(SmartMainWindow):
     def process_batched_updates(self):
         """Process all pending translation updates in a single batch."""
         if not self.pending_updates and not self.pending_deletions:
+            return
+
+        if self._task_running:
+            # Only one task runs at a time; a request made now would be ignored.
+            self.update_timer.start(1000)
             return
 
         # Avoid callback churn/deadlock-like behavior while Outstanding window is visible.
@@ -818,6 +832,9 @@ class MainWindow(SmartMainWindow):
             # Clear stats and translations
             self.locales = None
             self.i18n_manager = None
+            if self.quality_review_window:
+                self.quality_review_window.set_project_path(None)
+                self.quality_review_window.set_i18n_manager(None)
             self.stats_widget.clear_stats()
             # Clear status text
             self.status_text.clear()

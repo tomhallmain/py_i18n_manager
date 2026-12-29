@@ -1,12 +1,11 @@
-"""Tests for i18n.llm_catalog_review.ReviewResponseLog and its wiring into
-run_catalog_llm_review -- saving each raw LLM prompt/response to its own markdown file under
-llm_review_output/<run timestamp>/ (see REVIEW_LOG_ROOT), since the LLM client itself never
-logs a response's content.
+"""Tests for i18n.llm_catalog_review: the saved prompts, responses and proposals of a run, and how
+a run deals with invalid answers, errors and cancellation.
 
 See also tests/test_quality_review_window.py, which patches REVIEW_LOG_ROOT for the UI-thread
 tests that start a real _CatalogLlmWorker.
 """
 
+import json
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -14,8 +13,13 @@ from unittest.mock import patch
 import pytest
 
 from i18n import llm_catalog_review
+from i18n.catalog_review_findings import RETRY_PROMPT, REVIEW_SYSTEM_PROMPT, SUMMARY_SYSTEM_PROMPT
+from i18n.correction_list import read_rows
 from i18n.llm_catalog_review import ReviewResponseLog, run_catalog_llm_review
+from i18n.source_excerpts import SourceExcerpts
 from i18n.translation_group import TranslationGroup
+from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
+from utils.translations import _
 
 
 @pytest.fixture
@@ -31,31 +35,12 @@ def review_log_root():
             yield root
 
 
-class _FakeLlm:
-    """Stand-in for utils.llm_config.ConfiguredLLM: returns a fixed response for every call,
-    no network I/O."""
-
-    def __init__(self, response: str = "fake response"):
-        self.response = response
-        self.calls: list[str] = []
-
-    def generate_text(self, prompt, *, system_prompt=None, timeout=None, priority=None):
-        self.calls.append(prompt)
-        return self.response
-
-
 def _make_group(msgid: str, values: dict, default_locale: str = "en") -> TranslationGroup:
     g = TranslationGroup(msgid, is_in_base=True)
     g.default_locale = default_locale
     for locale, text in values.items():
         g.add_translation(locale, text)
     return g
-
-
-def _one_batch_catalog():
-    """A catalog small enough to always fit in a single batch."""
-    group = _make_group("hello", {"en": "Hello", "de": "Hallo"})
-    return {group.key: group}, ["en", "de"], "en"
 
 
 class TestReviewResponseLog:
@@ -89,47 +74,153 @@ class TestReviewResponseLog:
         assert names == ["01_batch-1-findings.md"]
 
 
-class TestRunCatalogLlmReviewResponseLogging:
-    def test_real_run_writes_findings_merge_and_final_report_files(self, review_log_root):
-        translations, locales, default_locale = _one_batch_catalog()
-        llm = _FakeLlm(response="distinctive marker xyz123")
+def _finding(number, proposed="Guten Tag", **changes):
+    return {
+        "id": f"e{number}", "locale": "de", "kind": "style", "severity": "low", "current": f"Hallo {number}",
+        "proposed": f"{proposed} {number}", "reason": "Because.", **changes,
+    }
 
-        result = run_catalog_llm_review(
-            llm, translations, locales, default_locale,
-            settings_manager=None, project_path="",
+
+def _answer(*findings):
+    return json.dumps({"findings": findings})
+
+
+class _ReviewLlm:
+    """Answers the review requests in turn, then the one for the summary; an exception is raised."""
+
+    def __init__(self, *answers, summary="the summary"):
+        self.answers = list(answers)
+        self.summary = summary
+        self.prompts = []
+        self.summary_prompts = []
+
+    def generate_text(self, prompt, *, system_prompt=None, timeout=None, priority=None):
+        if system_prompt == SUMMARY_SYSTEM_PROMPT:
+            self.summary_prompts.append(prompt)
+            answer = self.summary
+        else:
+            assert system_prompt == REVIEW_SYSTEM_PROMPT
+            self.prompts.append(prompt)
+            answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def _review(llm, batch_count=1, **kwargs):
+    """Review a catalog with one entry per batch."""
+    groups = [_make_group(f"Hello {i}", {"de": f"Hallo {i}"}) for i in range(1, batch_count + 1)]
+    with patch.object(llm_catalog_review, "DEFAULT_QUALITY_REVIEW_LLM_MAX_CATALOG_TOKENS", 1):
+        return run_catalog_llm_review(
+            llm, {g.key: g for g in groups}, ["en", "de"], "en", settings_manager=None, project_path="", **kwargs
         )
+
+
+class TestRunCatalogLlmReview:
+    def test_findings_are_saved_as_a_correction_list(self, review_log_root):
+        result = _review(_ReviewLlm(_answer(_finding(1), _finding(9))))
 
         assert result.ok
-        run_dirs = list(review_log_root.iterdir())
-        assert len(run_dirs) == 1
-        files = sorted(p.name for p in run_dirs[0].iterdir())
-        # One batch -> findings call, one rolling-merge call, then the final-report call.
-        assert files == ["01_batch-01-findings.md", "02_batch-01-merge.md", "03_final-report.md"]
+        assert result.rejected == {"unknown_entry": 1}
+        rows, errors = read_rows(result.corrections_path.read_bytes())
+        assert errors == []
+        assert [(r["locale"], r["msgid"], r["current"], r["proposed"], r["severity"]) for r in rows] == [
+            ("de", "Hello 1", "Hallo 1", "Guten Tag 1", "low")
+        ]
+        assert str(result.corrections_path) in result.final_report
+        assert _("Proposals: {0}").format(1) in result.final_report
+        run_dir, = review_log_root.iterdir()
+        assert sorted(p.name for p in run_dir.iterdir()) == [
+            "01_batch-01-findings.md", "02_summary.md", "corrections.tsv",
+        ]
 
-        final_report_file = run_dirs[0] / "03_final-report.md"
-        assert "distinctive marker xyz123" in final_report_file.read_text(encoding="utf-8")
+    def test_invalid_answer_is_requested_once_more(self, review_log_root):
+        llm = _ReviewLlm("no JSON", _answer(_finding(1)))
+        result = _review(llm)
+        assert len(result.findings) == 1 and result.failed_batches == []
+        assert len(llm.prompts) == 2 and RETRY_PROMPT in llm.prompts[1]
+
+    def test_batch_without_usable_answer_is_named_and_the_others_reviewed(self, review_log_root):
+        llm = _ReviewLlm(_answer(_finding(1)), "no", "no", ValueError("timeout"), _answer(_finding(4)))
+        result = _review(llm, 4)
+        assert result.ok
+        assert [f.key.msgid for f in result.findings] == ["Hello 1", "Hello 4"]
+        assert [number for number, _reason in result.failed_batches] == [2, 3]
+        assert _("Batches reviewed: {0} of {1}").format(2, 4) in result.final_report
+        assert _("Batch {0} was not reviewed: {1}").format(3, "timeout") in result.final_report
+
+    def test_batch_stopping_error_keeps_the_findings(self, review_log_root):
+        llm = _ReviewLlm(_answer(_finding(1)), LLMBatchStoppingException("limit"))
+        result = _review(llm, 3)
+        assert not result.ok and "limit" in result.error_message
+        assert len(result.findings) == 1 and result.corrections_path.exists()
+        assert len(llm.prompts) == 2
+
+    def test_cancelling_keeps_the_findings(self, review_log_root):
+        llm = _ReviewLlm(*(_answer(_finding(i)) for i in range(1, 11)))
+        result = _review(llm, 10, should_cancel=lambda: len(llm.prompts) == 3)
+        assert result.cancelled
+        assert len(result.findings) == 3
+        rows, _errors = read_rows(result.corrections_path.read_bytes())
+        assert len(rows) == 3
+
+    def test_no_batch_reviewed_is_an_error(self, review_log_root):
+        result = _review(_ReviewLlm("no", "no"))
+        assert not result.ok and result.corrections_path is None
+
+    def test_one_request_per_batch(self, review_log_root):
+        llm = _ReviewLlm(_answer(), _answer(_finding(2)), _answer())
+        assert _review(llm, 3).ok
+        assert len(llm.prompts) == 3 and len(llm.summary_prompts) == 1
+
+    def test_summary_gets_the_most_severe_findings_and_no_local_path(self, review_log_root):
+        llm = _ReviewLlm(_answer(_finding(1)), _answer(_finding(2, severity="high")))
+        result = _review(llm, 2)
+        prompt, = llm.summary_prompts
+        # The budget of the test has room for one finding.
+        assert "Hallo 2" in prompt and "Hallo 1" not in prompt
+        assert str(review_log_root) not in prompt and str(result.corrections_path) in result.final_report
+        assert "the summary" in result.final_report
+        assert _("The summary is based on the {0} most severe of {1} proposals.").format(1, 2) in result.final_report
+
+    @pytest.mark.parametrize("summary", [ValueError("timeout"), LLMBatchStoppingException("limit"), ""])
+    def test_failed_summary_does_not_affect_the_findings(self, review_log_root, summary):
+        result = _review(_ReviewLlm(_answer(_finding(1)), summary=summary))
+        assert result.ok and len(result.findings) == 1
+        rows, errors = read_rows(result.corrections_path.read_bytes())
+        assert len(rows) == 1 and errors == []
+        assert _("Proposals: {0}").format(1) in result.final_report
+
+    def test_no_summary_without_findings_or_after_cancelling(self, review_log_root):
+        llm = _ReviewLlm(_answer())
+        assert _review(llm).ok and llm.summary_prompts == []
+
+        llm = _ReviewLlm(_answer(_finding(1)))
+        result = _review(llm, should_cancel=lambda: bool(llm.prompts))
+        assert result.cancelled and len(result.findings) == 1 and llm.summary_prompts == []
+
+        result = _review(_ReviewLlm(_answer(_finding(1)), summary=LLMGenerationCancelled()))
+        assert result.cancelled and len(result.findings) == 1
+
+    def test_source_code_is_left_out_once_it_is_not_allowed(self, review_log_root, tmp_path):
+        (tmp_path / "app.py").write_text("label = _('Hello 1')\n", encoding="utf-8")
+        group = _make_group("Hello 1", {"de": "Hallo 1"})
+        group.occurrences = [("app.py", "1")]
+        for allowed, sent in (([True, True], True), ([True, False], False)):
+            llm = _ReviewLlm(_answer())
+            excerpts = SourceExcerpts(str(tmp_path), lambda allowed=allowed: allowed.pop(0))
+            run_catalog_llm_review(
+                llm, {group.key: group}, ["de"], "en", settings_manager=None, project_path="", excerpts=excerpts
+            )
+            assert ("label =" in llm.prompts[0]) is sent
 
     def test_log_responses_false_creates_no_directory(self, review_log_root):
-        translations, locales, default_locale = _one_batch_catalog()
-        llm = _FakeLlm()
-
-        run_catalog_llm_review(
-            llm, translations, locales, default_locale,
-            settings_manager=None, project_path="",
-            log_responses=False,
-        )
-
+        result = _review(_ReviewLlm(_answer(_finding(1))), log_responses=False)
+        assert len(result.findings) == 1 and result.corrections_path is None
         assert not review_log_root.exists()
 
     def test_no_batches_creates_no_directory(self, review_log_root):
-        # Empty catalog short-circuits before any LLM call or log directory is created.
-        llm = _FakeLlm()
-
-        result = run_catalog_llm_review(
-            llm, {}, ["en"], "en",
-            settings_manager=None, project_path="",
-        )
-
-        assert result.ok
-        assert not llm.calls
+        llm = _ReviewLlm()
+        assert _review(llm, 0).ok
+        assert not llm.prompts
         assert not review_log_root.exists()

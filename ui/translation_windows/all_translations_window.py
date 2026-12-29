@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QAction
 
 from i18n.translation_checks import other_error_name
-from i18n.translation_group import TranslationGroup, TranslationKey
+from i18n.translation_group import TranslationGroup, TranslationKey, escape_unicode, unescape_unicode
 from ui.app_style import AppStyle
 from ui.translation_windows.base_translation_window import BaseTranslationWindow
 from ui.translation_windows.correction_list_export import export_correction_list
@@ -684,6 +684,24 @@ class AllTranslationsWindow(BaseTranslationWindow):
                         else group.get_translation_unescaped_as_text(locale)
                     )
                     item.setText(txt)
+
+    def show_updated_texts(self, locale: str, changes) -> None:
+        """Show texts that another window is about to put into the catalog.
+
+        Otherwise a later save would take the former texts in the table for edits. Cells with
+        unsaved edits stay as they are.
+        """
+        if not self.all_translations or locale not in (self.all_locales or ()):
+            return
+        convert = escape_unicode if self.show_escaped else unescape_unicode
+        texts = dict(changes)
+        col = 1 + self.all_locales.index(locale)
+        for row in range(self.table.rowCount()):
+            key = self.get_key_from_row(row)
+            group, item = self.all_translations.get(key), self.table.item(row, col)
+            if key in texts and group and item:
+                if item.text() == convert(group.get_translation_as_text(locale)):
+                    item.setText(convert(texts[key]))
 
     def clear_search(self):
         """Clear the search box and reset visibility (status filter still applies)."""

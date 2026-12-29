@@ -98,6 +98,12 @@ offers to save the remaining rows with the reason in `note`. Lists of values (Ra
 corrected this way. Spreadsheets can put quotes around texts with commas or quotes when saving, so
 that entries no longer match; an editor that saves plain TSV avoids that.
 
+The LLM review of the whole catalog ("LLM review" in the quality review window) lists its proposals
+in a table, where they can be applied or rejected; the review itself changes no translation. The report above
+the table has the numbers and a summary written by the model. The review also saves the proposals
+as a correction list, which can be imported later. Depending
+on the project's setting for source code, its requests include code around the messages.
+
 ## Running Tests
 
 From the repo root (its `pytest.ini` and `conftest.py` keep the tests out of your real

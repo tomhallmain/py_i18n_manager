@@ -7,7 +7,8 @@ Translation quality review (single entry point for two related feature areas):
 2. **Business rules** — runs only the ``[[rules]]`` of the rules file, and keeps notes about rules
    that no pattern can check in the settings.
 
-3. **LLM-assisted review** — batched catalog review with rolling state in :mod:`i18n.llm_catalog_review`.
+3. **LLM-assisted review** — batched catalog review in :mod:`i18n.llm_catalog_review`; its proposals
+   are shown in a table, to be applied or rejected.
 
 The heuristic tab reuses
 :func:`ui.translation_windows.base_translation_window.create_frozen_translation_table`.
@@ -15,7 +16,9 @@ The heuristic tab reuses
 
 from __future__ import annotations
 
+import json
 import os
+import re
 from typing import TYPE_CHECKING, Any, Optional, Set
 
 from PyQt6.QtCore import QObject, Qt, QThread, pyqtSignal
@@ -45,13 +48,19 @@ from PyQt6.QtWidgets import (
 )
 
 from i18n.invalid_translation_groups import TranslationQualityFindings
-from i18n.llm_catalog_review import CatalogLlmReviewResult
+from i18n.catalog_review_findings import KINDS, SEVERITIES, SUMMARY_SYSTEM_PROMPT
+from i18n.correction_list import CorrectionStatus, compare_rows
+from i18n.llm_catalog_review import CatalogLlmReviewResult, create_checker
 from i18n.translation_group import TranslationKey
 from i18n.translation_manager_results import TranslationAction, TranslationManagerResults
 from ui.translation_windows.base_translation_window import (
     BaseTranslationWindow,
     create_frozen_translation_table,
+    create_source_excerpts,
 )
+from ui.app_style import AppStyle
+from ui.translation_windows.correction_list_import import save_rows
+from ui.translation_windows.correction_preview import CorrectionTable
 from ui.llm_settings_dialog import LLMSettingsDialog
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.logging_setup import get_logger
@@ -69,21 +78,39 @@ class _FakeInstantLlm:
     """Stand-in for :class:`utils.llm_config.ConfiguredLLM` used by the "Simulate" button (see
     :meth:`TranslationQualityReviewWindow._on_run_simulated_llm_analysis`).
 
-    Answers every ``generate_text`` call immediately with canned text, so a simulated run
-    drives the exact same worker/QThread lifecycle as a real one -- the same sequence of
-    ``finished``/``progress`` signals, the same number of round trips through
+    Answers every ``generate_text`` call immediately with sample findings for the first entries
+    of the batch: their translation with a check mark added. So a
+    simulated run drives the same worker/QThread lifecycle as a real one -- the same
+    ``finished``/``progress`` signals and one round trip per batch through
     :func:`i18n.llm_catalog_review.run_catalog_llm_review` -- with no network I/O and no LLM
     credits spent. Exists to let that lifecycle (see ``_launch_llm_worker`` /
     ``_cleanup_llm_thread``) be re-verified quickly and repeatedly after touching it, instead of
     paying for a real multi-minute catalog review just to reach the same code path.
     """
 
-    def __init__(self) -> None:
-        self._call_count = 0
+    _FINDINGS_PER_BATCH = 5
 
     def generate_text(self, prompt, *, system_prompt=None, timeout=None, priority=None):
-        self._call_count += 1
-        return f"[simulated response #{self._call_count}]"
+        if system_prompt == SUMMARY_SYSTEM_PROMPT:
+            return "[simulated summary]"
+        findings, entry_id = [], None
+        for line in prompt.split("\n"):
+            entry = re.fullmatch(r"\[(e[0-9]+)\]", line)
+            text = re.fullmatch(r'(\S+): (".*")', line)
+            if entry:
+                entry_id = entry[1]
+            elif text and entry_id and len(findings) < self._FINDINGS_PER_BATCH:
+                current = json.loads(text[2])
+                findings.append({
+                    "id": entry_id,
+                    "locale": text[1],
+                    "kind": list(KINDS)[len(findings) % len(KINDS)],
+                    "severity": SEVERITIES[len(findings) % len(SEVERITIES)],
+                    "current": current,
+                    "proposed": current.strip() + " \u2713",
+                    "reason": "Simulated.",
+                })
+        return json.dumps({"findings": findings})
 
 
 class _CatalogLlmWorker(QObject):
@@ -116,6 +143,7 @@ class _CatalogLlmWorker(QObject):
     def run(self) -> None:
         from i18n.llm_catalog_review import run_catalog_llm_review
 
+        excerpts = None
         if self._llm_override is not None:
             llm = self._llm_override
         else:
@@ -127,6 +155,7 @@ class _CatalogLlmWorker(QObject):
             else:
                 model_name = SettingsManager.DEFAULT_LLM_MODEL_MULTI_LOCALE
             llm = ConfiguredLLM(model_name, STATE_CATALOG_REVIEW)
+            excerpts = create_source_excerpts(self._settings_manager, self._project_path, llm)
         try:
             result = run_catalog_llm_review(
                 llm,
@@ -138,13 +167,10 @@ class _CatalogLlmWorker(QObject):
                 on_progress=lambda m: self.progress.emit(m),
                 should_cancel=lambda: self._cancel,
                 log_responses=self._llm_override is None,
+                excerpts=excerpts,
             )
         except Exception as e:
-            result = CatalogLlmReviewResult(
-                final_report="",
-                rolling_summary="",
-                error_message=str(e),
-            )
+            result = CatalogLlmReviewResult(error_message=str(e))
         self.finished.emit(result)
 
 
@@ -155,6 +181,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
     #: :class:`~ui.translation_windows.all_translations_window.AllTranslationsWindow`
     #: and scroll to this key; second argument is locale code or ``None``.
     navigate_to_all_translations_requested = pyqtSignal(object, object)
+    translation_updated = pyqtSignal(str, list)  # locale, [(key, new_value), ...]
 
     def __init__(
         self,
@@ -180,6 +207,12 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._heuristic_worker: Optional[TranslationWorker] = None
         self._llm_thread: Optional[QThread] = None
         self._llm_worker: Optional[_CatalogLlmWorker] = None
+        # Rows of a correction list for the proposals of the last review, without the rejected ones.
+        self._proposals: list[dict[str, str]] = []
+        # The catalog of a simulated review, whose proposals cannot be applied; else None.
+        self._simulated: Optional[tuple] = None
+        # Whether the running review belongs to the project that is still shown.
+        self._llm_result_wanted = False
 
         app = QApplication.instance()
         if app is not None:
@@ -428,10 +461,10 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
 
         llm_intro = QLabel(
             _(
-                "Optional catalog-wide LLM review sends token-batched TSV slices to your "
-                "configured LLM server (with the per-key/all-locales model set in LLM Settings), "
-                "updates a rolling summary between batches, then requests a final report. Requires loaded translations "
-                "(e.g. Check Status). Cancel stops between batches; the current request may still finish."
+                "Optional catalog-wide LLM review sends the translations in batches to your "
+                "configured LLM server (with the per-key/all-locales model set in LLM Settings) and lists "
+                "its proposals below, with a summary in the report. Requires loaded translations (e.g. Check Status). "
+                "Cancel stops between batches; the current request may still finish."
             )
         )
         llm_intro.setWordWrap(True)
@@ -441,7 +474,39 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._llm_output.setPlaceholderText(
             _("Progress lines and the final report appear here after you run the analysis.")
         )
-        layout.addWidget(self._llm_output, stretch=1)
+        splitter = QSplitter(Qt.Orientation.Vertical)
+        splitter.addWidget(self._llm_output)
+        self._proposal_table = CorrectionTable()
+        self._proposal_table.view.doubleClicked.connect(self._on_proposal_double_clicked)
+        self._proposal_table.view.selectionModel().selectionChanged.connect(self._update_proposal_buttons)
+        splitter.addWidget(self._proposal_table)
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 2)
+        layout.addWidget(splitter, stretch=1)
+
+        proposal_row = QHBoxLayout()
+        self._apply_proposals_btn = QPushButton(_("Apply highlighted"))
+        self._apply_proposals_btn.setStyleSheet(AppStyle.get_write_action_button_css())
+        self._apply_proposals_btn.setToolTip(
+            _("Apply the highlighted proposals and write the translation files")
+        )
+        self._apply_proposals_btn.clicked.connect(self._on_apply_proposals)
+        self._reject_proposals_btn = QPushButton(_("Reject highlighted"))
+        self._reject_proposals_btn.setToolTip(_("Remove the highlighted proposals from the list"))
+        self._reject_proposals_btn.clicked.connect(self._on_reject_proposals)
+        self._show_proposal_btn = QPushButton(_("Go to translation"))
+        self._show_proposal_btn.clicked.connect(self._on_show_proposal)
+        self._save_proposals_btn = QPushButton(_("Save as correction list"))
+        self._save_proposals_btn.setToolTip(_("Save the open proposals of the list as a TSV file"))
+        self._save_proposals_btn.clicked.connect(self._on_save_proposals)
+        for button in (
+            self._apply_proposals_btn, self._reject_proposals_btn, self._show_proposal_btn,
+            self._save_proposals_btn,
+        ):
+            proposal_row.addWidget(button)
+        proposal_row.addStretch()
+        layout.addLayout(proposal_row)
+        self._update_proposal_buttons()
 
         llm_row = QHBoxLayout()
         self._run_llm_btn = QPushButton(_("Run LLM analysis"))
@@ -520,6 +585,10 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._remove_rule_btn.setEnabled(sel)
 
     def set_project_path(self, project_path: Optional[str]) -> None:
+        if project_path != self.project_path:
+            self._simulated = None
+            self._llm_result_wanted = False
+            self._set_proposals([])
         self.project_path = project_path
         self._refresh_lists_from_settings()
         self._update_settings_dependent_controls()
@@ -752,6 +821,9 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._simulate_llm_btn.setText(_("Simulate (no network)"))
         if isinstance(result, CatalogLlmReviewResult):
             cr = result
+            if self._llm_result_wanted:
+                findings = sorted(cr.findings, key=lambda finding: SEVERITIES.index(finding.severity))
+                self._set_proposals([finding.to_row() for finding in findings])
             if cr.final_report.strip():
                 self._llm_output.append("")
                 self._llm_output.append(_("--- Final report ---"))
@@ -771,6 +843,83 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
                     )
         # Reference cleanup happens in _cleanup_llm_thread(), via thread.finished (see there) --
         # not here, since worker.finished fires too early to safely drop the QThread reference.
+
+    def _set_proposals(self, rows: list[dict[str, str]]) -> None:
+        self._proposals = rows
+        self._proposal_table.set_corrections(self._compare_proposals(rows))
+        self._update_proposal_buttons()
+
+    def _compare_proposals(self, rows: list[dict[str, str]]) -> list:
+        """The proposals compared with the texts that the catalog has now."""
+        manager = self._i18n_manager
+        if self._simulated:
+            translations, locales, default_locale = self._simulated
+        elif rows and manager:
+            translations, locales, default_locale = manager.translations, manager.locales, manager.default_locale
+        else:
+            return []
+        checker = create_checker(translations, default_locale, self.settings_manager, self.project_path or "")
+        return compare_rows(rows, translations, locales, checker)
+
+    def _update_proposal_buttons(self, *_args) -> None:
+        highlighted = bool(self._proposal_table.highlighted())
+        self._apply_proposals_btn.setEnabled(highlighted and not self._simulated)
+        self._reject_proposals_btn.setEnabled(highlighted)
+        self._show_proposal_btn.setEnabled(highlighted)
+        self._save_proposals_btn.setEnabled(bool(self._proposals))
+
+    def _on_apply_proposals(self) -> None:
+        """Apply the highlighted proposals whose text is still the one that was reviewed."""
+        if self._simulated:
+            return
+        # Compared again: the text can have been edited since the table was filled.
+        corrections = self._compare_proposals([c.row for c in self._proposal_table.highlighted()])
+        applied = [correction for correction in corrections if correction.is_selectable]
+        changes_by_locale: dict[str, list] = {}
+        for correction in applied:
+            changes_by_locale.setdefault(correction.row["locale"], []).append(
+                (correction.key, correction.row["proposed"])
+            )
+        for locale, changes in changes_by_locale.items():
+            self.translation_updated.emit(locale, changes)
+            for key, text in changes:
+                self._i18n_manager.translations[key].add_translation(locale, text)
+        self._set_proposals(self._proposals)
+        if len(applied) < len(corrections):
+            QMessageBox.information(
+                self,
+                _("LLM review"),
+                _("Applied: {0}\nNot applied: {1}. The status in the table names the reason.").format(
+                    len(applied), len(corrections) - len(applied)
+                ),
+            )
+
+    def _on_reject_proposals(self) -> None:
+        corrections = self._proposal_table.highlighted()
+        rejected = {id(correction.row) for correction in corrections}
+        self._proposals = [row for row in self._proposals if id(row) not in rejected]
+        self._proposal_table.remove(corrections)
+        self._update_proposal_buttons()
+
+    def _on_show_proposal(self) -> None:
+        highlighted = self._proposal_table.highlighted()
+        if highlighted:
+            self._show_translation(highlighted[0])
+
+    def _on_proposal_double_clicked(self, index) -> None:
+        self._show_translation(self._proposal_table.correction_at(index))
+
+    def _show_translation(self, correction) -> None:
+        self.navigate_to_all_translations_requested.emit(correction.key, correction.row["locale"])
+
+    def _on_save_proposals(self) -> None:
+        rows = [
+            correction.row for correction in self._compare_proposals(self._proposals)
+            if correction.status != CorrectionStatus.DONE
+        ]
+        save_rows(
+            self, rows, _("Export Correction List"), os.path.join(self.project_path or "", "corrections.tsv")
+        )
 
     def _on_cancel_llm_analysis(self) -> None:
         if self._llm_worker:
@@ -823,6 +972,9 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._llm_output.clear()
         self._llm_output.append(_("Starting catalog LLM review…"))
 
+        self._simulated = None
+        self._set_proposals([])
+        self._llm_result_wanted = True
         project_path = self.project_path or ""
         worker = _CatalogLlmWorker(
             self._i18n_manager.translations,
@@ -868,6 +1020,9 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
 
         self._llm_output.clear()
         self._llm_output.append(_("Starting simulated LLM review (no network, no credits)…"))
+        self._simulated = (translations, locales, default_locale)
+        self._llm_result_wanted = True
+        self._set_proposals([])
 
         worker = _CatalogLlmWorker(
             translations,
