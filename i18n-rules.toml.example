@@ -1,0 +1,47 @@
+# Example rules for the translations of a project. Copy this file as "i18n-rules.toml" into the
+# project's locale folder, keep what applies and delete the rest. Every section is optional.
+#
+# Locales are written as in the project, e.g. de or pt_BR. A rule for de applies to de_AT too.
+
+# Texts that stay as they are in every translation. Command line options, commands and file
+# names are recognized without being listed.
+protected = ["app-release", "GitHub"]
+
+# The same as regular expressions. Single quotes keep backslashes as they are.
+# This one matches names in brackets, such as [tool.app_release].
+protected_patterns = ['\[[a-z_.]+\]']
+
+# Form of address, passed to the LLM as written.
+[style.de]
+address = "Sie"
+
+[style.fr]
+address = "vous"
+# Not applied yet: the character before : ; ! and ?, here a no-break space.
+space_before_punctuation = "\u00a0"
+
+# Glossary, one [[terms]] section per term. "source" is the term in the original; its plural
+# with -s or -es counts too. "note" tells the LLM what is meant.
+[[terms]]
+source = "asset"
+note = "A file attached to a release"
+de = "Asset"
+# A term in Latin letters is not reported as untranslated in other scripts.
+ja = "Asset"
+# Translations that must not be used. So far this is only passed to the LLM, not checked.
+avoid.de = ["Vermögenswert"]
+
+[[terms]]
+source = "release"
+note = "A published version of the software"
+de = "Release"
+fr = "version"
+
+# Not applied yet: own rules. Where "source" matches the original, the translation has to match
+# "require" and must not match "forbid"; one of the two is enough. Both are regular expressions.
+# Without "locales" the rule is for every locale.
+[[rules]]
+name = "Arrow in menu paths"
+source = '\w > \w'
+require = '→'
+locales = ["de", "fr"]

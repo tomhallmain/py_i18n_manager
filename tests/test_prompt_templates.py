@@ -42,6 +42,15 @@ def test_defaults_can_be_filled_in(kind):
     assert "Hello" in text and "CTX" in text and "{0}" in text
 
 
+@pytest.mark.parametrize("kind", [SINGLE_LOCALE_TEMPLATE, MULTI_LOCALE_TEMPLATE])
+def test_every_former_default_stands_for_the_current_one(kind):
+    assert kind.former_defaults
+    for former in kind.former_defaults:
+        assert "translate them appropriately" in former
+        assert kind.resolve(former) == kind.default
+    assert "translate them appropriately" not in kind.default
+
+
 def test_former_default_with_other_whitespace_is_recognized():
     changed = FORMER_DEFAULT.replace("\n", "  \r\n") + "\r\n\r\n"
     assert SINGLE_LOCALE_TEMPLATE.resolve(changed) == SINGLE_LOCALE_TEMPLATE.default

@@ -16,7 +16,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject, QThread, Qt, pyqtSignal
 
-from i18n.prompt_context import join_context
+from i18n.project_rules import ProjectRules
+from i18n.prompt_context import build_rules_context, join_context
 from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
 from utils.globals import LLMTranslationMode
 from utils.logging_setup import get_logger
@@ -64,7 +65,7 @@ class TranslationWorker(QObject):
     def __init__(self, translation_service, queue, use_llm=False,
                  mode=LLMTranslationMode.PER_LOCALE, total=None, row_precheck=None,
                  source_locales=None, contexts=None, source_excerpts=None, examples=None,
-                 survey=None):
+                 survey=None, rules=None):
         super().__init__()
         self.translation_service = translation_service
         self.queue = queue
@@ -88,6 +89,7 @@ class TranslationWorker(QObject):
         # key -> prompt context, built with the queue so that this thread never reads the
         # catalog while the GUI thread may be changing it.
         self.contexts = contexts or {}
+        self.rules = rules or ProjectRules()
         # i18n.source_excerpts.SourceExcerpts; reads project files on this thread.
         self.source_excerpts = source_excerpts
         # i18n.translation_examples.TranslationExamples; searches its own copy of the catalog.
@@ -100,6 +102,7 @@ class TranslationWorker(QObject):
         context = self.contexts.get(key)
         if not self.use_llm:
             return context
+        context = join_context(context, build_rules_context(self.rules, source_text, locales))
         if self.survey:
             context = join_context(context, self.survey.text_for(source_text, locales))
         if self.examples:
@@ -302,7 +305,7 @@ class BackgroundTranslationController(QObject):
 
     def start(self, translation_service, queue, use_llm, mode, total, row_for_key, is_stale,
               source_locales=None, contexts=None, source_excerpts=None, examples=None,
-              survey=None):
+              survey=None, rules=None):
         """Start the batch.
 
         ``row_for_key`` is a callable (typically a dict's ``.get``) resolving a translation key
@@ -335,6 +338,7 @@ class BackgroundTranslationController(QObject):
         translation service's default locale. ``contexts`` maps a key to its prompt context;
         ``source_excerpts`` adds source code to it and ``examples`` similar translations, both
         just before each request. ``survey`` runs before the queue and adds what it found.
+        ``rules`` are the project's :class:`~i18n.project_rules.ProjectRules`.
         """
         self._row_for_key = row_for_key
         self._is_stale = is_stale
@@ -351,6 +355,7 @@ class BackgroundTranslationController(QObject):
             source_excerpts=source_excerpts,
             examples=examples,
             survey=survey,
+            rules=rules,
         )
         self.worker.moveToThread(self.thread)
 

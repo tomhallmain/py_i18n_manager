@@ -66,16 +66,12 @@ with 1 only with `--strict`. Unlike the check it includes stale entries, marked 
 ## Project rules
 
 `i18n-rules.toml` in the project's locale folder, versioned with the project, tells the quality
-review and the command line check what stays untranslated:
+review, the command line checks and the LLM what stays untranslated and which terms to use.
+[`i18n-rules.toml.example`](i18n-rules.toml.example) shows every setting; copy it there under
+the name `i18n-rules.toml` and adapt it.
 
-```toml
-protected = ["app-release", "GitHub"]      # in addition to options, commands and file names
-protected_patterns = ['\[[a-z_.]+\]']      # regular expressions
-
-[[terms]]
-source = "asset"
-ja = "Asset"                               # terms in Latin letters are fine in other scripts
-```
+LLM requests contain the protected texts and terms that occur in the message, and the form of
+address. `[[rules]]` with patterns and `space_before_punctuation` are read but not applied yet.
 
 The quality review window opens the file with "Rules file...". Project settings in the app keep
 applying alongside it.

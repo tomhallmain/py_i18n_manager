@@ -25,6 +25,13 @@ class Term:
     translations: Mapping[str, str] = field(default_factory=dict)
     avoid: Mapping[str, Tuple[str, ...]] = field(default_factory=dict)
 
+    def occurs_in(self, original: str) -> bool:
+        """Whether *original* has the term as a word, in any case or as an English plural."""
+        return any(
+            whole_text_pattern(form, re.IGNORECASE).search(original)
+            for form in (self.source, self.source + "s", self.source + "es")
+        )
+
 
 @dataclass(frozen=True)
 class Style:

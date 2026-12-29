@@ -132,7 +132,7 @@ class I18NManagerBase(ABC):
         rules = self.load_project_rules()
         results.project_rule_errors = list(rules.errors)
         for group in self.translations.values():
-            group.protected_patterns = rules.protected_patterns
+            group.project_rules = rules
         if action == TranslationAction.QUALITY_REVIEW:
             from i18n.translation_quality_review import collect_project_quality_findings
 

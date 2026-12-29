@@ -1167,6 +1167,21 @@ class TestPromptContextReachesTranslationService(_OutstandingItemsWindowTestBase
         examples.text_for.assert_called_once_with("k", "Hello", ["es", "fr"])
         assert service.translate_with_llm_multi_locale.call_args.kwargs["context"] == "FACTS\nEXAMPLES"
 
+    def test_worker_puts_project_rules_before_the_examples(self):
+        from i18n.project_rules import ProjectRules, Style
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+
+        examples, service = MagicMock(), MagicMock()
+        examples.text_for.return_value = "EXAMPLES"
+        service.translate.return_value = ""
+        TranslationWorker(
+            service, [("k", 1, "de", "Hello")], use_llm=True, contexts={"k": "FACTS"}, examples=examples,
+            rules=ProjectRules(styles={"de": Style(address="Sie")}),
+        ).run()
+        lines = service.translate.call_args.kwargs["context"].split("\n")
+        assert (lines[0], lines[-1]) == ("FACTS", "EXAMPLES")
+        assert '"Sie"' in lines[-2]
+
     def test_worker_adds_source_code_for_llm_requests_only(self):
         from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
 

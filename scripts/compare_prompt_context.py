@@ -510,9 +510,11 @@ def vectors_from(answer, count):
 
 def build_contexts(variants, key, group, source, locales, excerpts, examples, survey, close_examples=None):
     """Context per variant, in the app's order."""
-    from i18n.prompt_context import build_prompt_context, join_context
+    from i18n.prompt_context import build_prompt_context, build_rules_context, join_context
 
-    facts = build_prompt_context([group], source)
+    facts = join_context(
+        build_prompt_context([group], source), build_rules_context(group.project_rules, source, locales)
+    )
     code = excerpts.text_for(key) if excerpts else None
     similar = examples.text_for(key, source, locales)
     conventions = survey.text_for(source, locales) if survey else None

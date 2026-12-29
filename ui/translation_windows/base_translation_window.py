@@ -5,7 +5,8 @@ from typing import Any, Dict, Optional
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox
 
-from i18n.prompt_context import build_prompt_context, join_context
+from i18n.project_rules import ProjectRules
+from i18n.prompt_context import build_prompt_context, build_rules_context, join_context
 from i18n.source_excerpts import SourceExcerpts, source_root
 from i18n.translation_examples import TranslationExamples
 from i18n.translation_group import TranslationGroup
@@ -99,6 +100,11 @@ class BaseTranslationWindow(SmartWindow):
     def _groups_for_key(self, key: Any) -> list[TranslationGroup]:
         """Groups that a translation of ``key`` is written to; ``key`` must be in the catalog."""
         return [self._get_translations_catalog()[key]]
+
+    def _project_rules(self) -> ProjectRules:
+        """The project's rules; every entry of a loaded catalog holds the same."""
+        catalog = self._get_translations_catalog() or {}
+        return next((group.project_rules for group in catalog.values()), ProjectRules())
 
     def _create_translation_examples(self) -> TranslationExamples:
         """Search in a copy of the catalog for existing translations."""
@@ -211,6 +217,7 @@ class BaseTranslationWindow(SmartWindow):
         groups = self._groups_for_key(key)
         context = build_prompt_context(groups, source_text)
         if use_llm:
+            context = join_context(context, build_rules_context(group.project_rules, source_text, [locale]))
             if self.settings_manager.get_llm_translation_examples_enabled(self.project_path):
                 examples = self._create_translation_examples()
                 context = join_context(context, examples.text_for(key, source_text, [locale]))

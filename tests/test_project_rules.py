@@ -1,10 +1,11 @@
 """Tests for the project rules file, :mod:`i18n.project_rules`."""
 
 import re
+from pathlib import Path
 
 import pytest
 
-from i18n.project_rules import for_locale, load_project_rules, whole_text_pattern
+from i18n.project_rules import Term, for_locale, load_project_rules, whole_text_pattern
 
 _FULL_FILE = r"""
 protected = ["app-release", "GitHub"]
@@ -37,6 +38,12 @@ def load(tmp_path):
         path.write_text(text, encoding="utf-8")
         return load_project_rules(str(path))
     return _load
+
+
+def test_example_file_is_valid():
+    rules = load_project_rules(str(Path(__file__).parent.parent / "i18n-rules.toml.example"))
+    assert rules.errors == ()
+    assert rules.protected_patterns and rules.terms and rules.styles and rules.custom_rules
 
 
 def test_without_a_file_there_are_no_rules(tmp_path):
@@ -89,6 +96,12 @@ def test_valid_parts_are_kept(load):
 def test_language_applies_to_its_regions():
     values = {"de": 1, "de-AT": 2, "zh_Hant": 3}
     assert [for_locale(values, name) for name in ("de", "de_CH", "de_AT", "zh_Hant_TW", "fr")] == [1, 1, 2, 3, None]
+
+
+def test_term_occurs_as_a_word_or_plural():
+    term = Term("asset")
+    assert term.occurs_in("Upload the Assets")
+    assert not term.occurs_in("The assetless release")
 
 
 def test_whole_text_pattern():

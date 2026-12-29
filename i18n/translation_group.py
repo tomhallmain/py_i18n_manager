@@ -334,8 +334,8 @@ class TranslationGroup():
         self.tcomment = tcomment
         self.occurrences = []  # Add occurrences field to store file references
         self.default_locale = config_manager.get('translation.default_locale', 'en')
-        # From the project's rules file, in addition to the built-in patterns
-        self.protected_patterns = ()
+        # From the project's rules file; set when the project is loaded
+        self.project_rules = ProjectRules()
 
     @classmethod
     def from_polib_entry(cls, entry: POEntry, is_in_base=False):
@@ -685,7 +685,7 @@ class TranslationGroup():
             locale for locale, text in texts.items()
             if locale != self.default_locale
             and text.strip()
-            and not keeps_protected_text(original, text, self.protected_patterns)
+            and not keeps_protected_text(original, text, self.project_rules.protected_patterns)
         ]
 
     # Backward-compat alias for existing callers while naming migrates.

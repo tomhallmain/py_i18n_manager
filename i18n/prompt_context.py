@@ -3,8 +3,11 @@
 The labels are part of the prompt, which is English throughout, so they are not translated.
 """
 
+import json
 from typing import Iterable, Optional, Sequence
 
+from .project_rules import ProjectRules, for_locale
+from .protected_text import find_protected_spans
 from .translation_group import TranslationGroup
 
 MAX_OCCURRENCES = 3
@@ -41,6 +44,42 @@ def build_prompt_context(groups: Sequence[TranslationGroup], source_text: str) -
         ("Used in", _format_occurrences([ref for g in groups for ref in g.occurrences or ()])),
     )
     return "\n".join(f"{label}: {value}" for label, value in facts if value) or None
+
+
+def _quoted(texts: Iterable[str]) -> str:
+    return ", ".join(json.dumps(text, ensure_ascii=False) for text in texts)
+
+
+def build_rules_context(rules: ProjectRules, source_text: str, locales: Sequence[str]) -> Optional[str]:
+    """The project's rules that apply to a message, one per line; None if there are none.
+
+    Texts to keep unchanged include the built-in kinds, such as command line options.
+    """
+    spans = find_protected_spans(source_text, rules.protected_patterns)
+    protected = dict.fromkeys(source_text[start:end] for start, end in spans)
+    lines = [f"- Keep unchanged: {_quoted(protected)}"] if protected else []
+    for locale in locales:
+        style = for_locale(rules.styles, locale)
+        if style and style.address:
+            lines.append(f"- Form of address in {locale}: {_quoted([style.address])}")
+    for term in rules.terms:
+        if not term.occurs_in(source_text):
+            continue
+        facts = [f"meaning: {term.note}"] if term.note else []
+        for locale in locales:
+            translation = for_locale(term.translations, locale)
+            avoid = for_locale(term.avoid, locale)
+            if translation:
+                facts.append(f"{locale}: {_quoted([translation])}")
+            if avoid:
+                facts.append(f"not in {locale}: {_quoted(avoid)}")
+        if facts:
+            lines.append(f"- Term {_quoted([term.source])}: " + "; ".join(facts))
+    if not lines:
+        return None
+    return "\n".join([
+        "Project rules, to be followed even where existing translations differ:", *lines
+    ])
 
 
 def join_context(*parts: Optional[str]) -> Optional[str]:

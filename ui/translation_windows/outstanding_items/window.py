@@ -728,6 +728,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             source_excerpts=excerpts,
             examples=examples,
             survey=survey,
+            rules=self._project_rules(),
         )
 
     def _create_batch_examples(self, row_entries):

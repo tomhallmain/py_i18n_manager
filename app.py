@@ -531,6 +531,11 @@ class MainWindow(SmartMainWindow):
             # Handle translation results
             self.handle_translation_results(results)
 
+            if results.project_rule_errors:
+                self.status_text.append("\n" + _(
+                    "The rules file has errors. Only its valid parts were used:\n{0}"
+                ).format("\n".join(results.project_rule_errors)))
+
             # If outstanding window is open, refresh it from the latest validation state.
             if (self.outstanding_window and self.outstanding_window.isVisible() and
                     self.i18n_manager and self.i18n_manager.translations and self.locales):

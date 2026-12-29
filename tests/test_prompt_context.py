@@ -1,6 +1,12 @@
 """Tests for the message context sent with LLM translation requests."""
 
-from i18n.prompt_context import MAX_OCCURRENCES, build_prompt_context, format_context_for_prompt
+from i18n.prompt_context import (
+    MAX_OCCURRENCES,
+    build_prompt_context,
+    build_rules_context,
+    format_context_for_prompt,
+)
+from i18n.project_rules import ProjectRules, Style, Term, whole_text_pattern
 from i18n.translation_group import TranslationGroup
 
 
@@ -13,6 +19,30 @@ def test_gettext_entry_with_all_facts():
         "Translator note: short\n"
         "Used in: app/release.py:214"
     )
+
+
+def test_rules_that_apply_to_the_message():
+    rules = ProjectRules(
+        protected_patterns=(whole_text_pattern("GitHub"),),
+        terms=(
+            Term("asset", "A file of a release", {"de": "Asset", "ja": "アセット"}, {"de": ("Vermögenswert",)}),
+            Term("branch", translations={"de": "Branch"}),
+        ),
+        styles={"de": Style(address="Sie")},
+    )
+    assert build_rules_context(rules, "Upload Assets to GitHub with --notes", ["de_AT", "fr"]) == (
+        "Project rules, to be followed even where existing translations differ:\n"
+        '- Keep unchanged: "GitHub", "--notes"\n'
+        '- Form of address in de_AT: "Sie"\n'
+        '- Term "asset": meaning: A file of a release; de_AT: "Asset"; not in de_AT: "Vermögenswert"'
+    )
+
+
+def test_without_a_matching_rule_there_is_no_rules_context():
+    rules = ProjectRules(terms=(Term("asset", translations={"de": "Asset"}),))
+    assert build_rules_context(rules, "Hello", ["de"]) is None
+    assert build_rules_context(rules, "An asset", ["fr"]) is None
+    assert build_rules_context(ProjectRules(), "Pass --notes", ["fr"]).endswith('- Keep unchanged: "--notes"')
 
 
 def test_entry_without_facts_has_no_context():
