@@ -134,7 +134,7 @@ class RecentProjectsDialog(SmartDialog):
         item.setSizeHint(ProjectListItem(project_path, project_type).sizeHint())
         widget = ProjectListItem(project_path, project_type)
         widget.remove_clicked.connect(self.remove_project)
-        widget.select_clicked.connect(self.handle_selection)
+        widget.select_clicked.connect(self.select_project)
         self.list_widget.addItem(item)
         self.list_widget.setItemWidget(item, widget)
         
@@ -152,8 +152,12 @@ class RecentProjectsDialog(SmartDialog):
         selected_items = self.list_widget.selectedItems()
         if selected_items:
             widget = self.list_widget.itemWidget(selected_items[0])
-            self.project_selected.emit(widget.project_path)
-            self.accept()
+            self.select_project(widget.project_path)
+
+    def select_project(self, project_path):
+        """Report the project as selected and close the dialog."""
+        self.project_selected.emit(project_path)
+        self.accept()
             
     def browse_project(self):
         directory = QFileDialog.getExistingDirectory(
