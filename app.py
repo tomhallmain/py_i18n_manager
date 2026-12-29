@@ -11,11 +11,13 @@ from typing import Optional
 
 from PyQt6.QtWidgets import (QApplication, QWidget, QVBoxLayout, 
                             QHBoxLayout, QPushButton, QLabel, QFileDialog, 
-                            QTextEdit, QTabWidget, QMessageBox, QFrame, QProgressDialog)
+                            QTextEdit, QTabWidget, QMessageBox, QFrame, QProgressDialog,
+                            QComboBox)
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon
 
 from i18n.i18n_manager import I18NManager
+from i18n.python.python_i18n_manager import POT_DOMAIN_SETTING
 from i18n.translation_group import TranslationKey
 from i18n.translation_manager_results import TranslationManagerResults, TranslationAction
 from lib.multi_display import SmartMainWindow
@@ -114,6 +116,16 @@ class MainWindow(SmartMainWindow):
             f"font-size: 12px; color: {muted_header}; padding-left: 10px;"
         )
         title_layout.addWidget(self.project_type_label)
+
+        # POT file selection, shown for projects with several
+        self.pot_domain_label = QLabel(_("POT file:"))
+        self.pot_domain_combo = QComboBox()
+        self.pot_domain_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.pot_domain_combo.activated.connect(self._on_pot_domain_activated)
+        self.pot_domain_label.hide()
+        self.pot_domain_combo.hide()
+        title_layout.addWidget(self.pot_domain_label)
+        title_layout.addWidget(self.pot_domain_combo)
         
         # Add locales label (right-aligned)
         self.locales_label = QLabel("")
@@ -331,6 +343,7 @@ class MainWindow(SmartMainWindow):
         # Update i18n_manager with new directory if it exists
         if self.i18n_manager:
             self.i18n_manager.set_directory(directory)
+        self.update_pot_domain_display()
 
         # Run status check
         self.run_translation_task()
@@ -359,6 +372,73 @@ class MainWindow(SmartMainWindow):
         else:
             self.project_type_label.setText("")
     
+    def update_pot_domain_display(self):
+        """Fill the POT file selection; it is hidden unless there is a choice."""
+        domains = list(self.i18n_manager.list_pot_domains()) if self.i18n_manager else []
+        self.pot_domain_combo.clear()
+        for domain in domains:
+            self.pot_domain_combo.addItem(f"{domain}.pot", domain)
+        if domains:
+            self.pot_domain_combo.setCurrentIndex(self.pot_domain_combo.findData(self.i18n_manager.get_pot_domain()))
+        self.pot_domain_label.setVisible(len(domains) > 1)
+        self.pot_domain_combo.setVisible(len(domains) > 1)
+
+    def _on_pot_domain_activated(self, index: int):
+        """Load the catalog of the POT file the user chose."""
+        domain = self.pot_domain_combo.itemData(index)
+        if not self.i18n_manager or self._task_running or domain == self.i18n_manager.get_pot_domain():
+            return
+        if not self._leave_current_catalog():
+            self.update_pot_domain_display()
+            return
+        try:
+            self.i18n_manager.set_pot_domain(domain)
+        except ValueError:
+            # The file was removed after the selection was filled.
+            QMessageBox.warning(self, _("Error"), _("POT file not found: {0}").format(f"{domain}.pot"))
+            self.update_pot_domain_display()
+            return
+        self.settings_manager.save_project_setting(self.current_project, POT_DOMAIN_SETTING, domain)
+        if self.quality_review_window:
+            # Its proposals belong to the former catalog; a change of project drops them.
+            self.quality_review_window.set_project_path(None)
+            self.quality_review_window.set_project_path(self.current_project)
+        self._last_latest_translation_file_mtime = None
+        self.update_project_time_display()
+        self.status_text.append("\n" + _("Loading POT file: {0}").format(f"{domain}.pot"))
+        self.run_translation_task()
+
+    def _leave_current_catalog(self) -> bool:
+        """Close the editor windows and drop unwritten changes; returns False if the user objects.
+
+        Changes are held by key, so they could otherwise reach the same text of the next catalog.
+        """
+        all_window = self.all_translations_window
+        unwritten = bool(self.pending_updates or self.pending_deletions) or bool(
+            all_window and all_window.isVisible() and all_window._has_unsaved_changes()
+        )
+        if unwritten:
+            reply = QMessageBox.question(
+                self,
+                _("Unsaved Changes"),
+                _("Changes that have not been written to the translation files yet will be lost. Continue?"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return False
+        if self.outstanding_window and self.outstanding_window.isVisible():
+            # It asks about its own unsaved edits, and stays open if they are to be saved first.
+            self.outstanding_window.close()
+            if self.outstanding_window.isVisible():
+                return False
+        if all_window and all_window.isVisible():
+            all_window.close()
+        self.update_timer.stop()
+        self.pending_updates.clear()
+        self.pending_deletions.clear()
+        return True
+
     def update_button_states(self):
         has_project = self.current_project is not None
         has_translations = self.i18n_manager is not None and self.i18n_manager.translations is not None
@@ -398,6 +478,7 @@ class MainWindow(SmartMainWindow):
         self.cross_project_btn.setEnabled(has_project and not is_running)
         self.bulk_pot_btn.setEnabled(not is_running)  # Cross-project actions can race with active loads
         self.modify_project_btn.setEnabled(has_project and not is_running)
+        self.pot_domain_combo.setEnabled(has_project and not is_running)
 
     def _set_task_running(self, running: bool):
         self._task_running = running
@@ -558,6 +639,7 @@ class MainWindow(SmartMainWindow):
         """Handle when translations are ready to be displayed."""
         logger.debug(f"Translations ready - count: {len(translations)}, locales: {locales}")
         self.locales = locales
+        self.update_pot_domain_display()
         self.update_button_states()
         
         # Update locales label
@@ -832,6 +914,7 @@ class MainWindow(SmartMainWindow):
             # Clear stats and translations
             self.locales = None
             self.i18n_manager = None
+            self.update_pot_domain_display()
             if self.quality_review_window:
                 self.quality_review_window.set_project_path(None)
                 self.quality_review_window.set_i18n_manager(None)

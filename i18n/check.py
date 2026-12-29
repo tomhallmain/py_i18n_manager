@@ -31,12 +31,29 @@ def parse_args(argv, prog, description):
     parser.add_argument("project", help=_("Project directory"))
     parser.add_argument("--locale", action="append", help=_("Check only this locale; can be repeated"))
     parser.add_argument("--default-locale", default="en", help=_("Locale of the original texts (default: en)"))
+    parser.add_argument("--pot", metavar="NAME", help=_("POT file to check, without extension, if there are several"))
     parser.add_argument("--format", choices=("text", "json"), default="text", help=_("Output format"))
     parser.add_argument("--strict", action="store_true", help=_("Exit with 1 for hints too"))
     return parser.parse_args(argv)
 
 
-def load_manager(project, default_locale):
+def _choose_pot(manager, pot):
+    from utils.translations import _
+
+    domains = manager.list_pot_domains()
+    if pot is None:
+        # Checking only one of them unasked would look like a check of the whole project.
+        if len(domains) > 1:
+            raise CheckError(_("The project has several POT files. Choose one with --pot: {0}").format(
+                ", ".join(domains)
+            ))
+    elif pot in domains:
+        manager.set_pot_domain(pot)
+    else:
+        raise CheckError(_("POT file not found: {0}").format(pot))
+
+
+def load_manager(project, default_locale, pot=None):
     """An I18NManager with the project's translations; raises CheckError if they cannot be read."""
     from i18n.i18n_manager import I18NManager
     from utils.translations import _
@@ -44,6 +61,7 @@ def load_manager(project, default_locale):
     if not os.path.isdir(project):
         raise CheckError(_("Project path does not exist: {0}").format(project))
     manager = I18NManager(project, intro_details={"translation.default_locale": default_locale})
+    _choose_pot(manager, pot)
     results = manager.manage_translations()
     if not results.action_successful:
         raise CheckError(results.error_message or _("The translations could not be read."))
@@ -136,7 +154,7 @@ def _as_text(found, errors, hints):
 def _run(args):
     from i18n.translation_checks import SEVERITY_ERROR
 
-    manager = load_manager(args.project, args.default_locale)
+    manager = load_manager(args.project, args.default_locale, args.pot)
     require_locales(args.locale, manager.locales, args.default_locale)
     groups = _groups_to_check(manager, args.project, args.default_locale)
     found = _collect(groups, manager.locales, args.default_locale, args.locale)

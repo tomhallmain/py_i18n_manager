@@ -9,6 +9,14 @@ class FakeSettingsManager:
         self._default_locale = default_locale
         self._excluded_msgids = excluded_msgids or []
         self._ignore_patterns = ignore_patterns or []
+        self._project_settings = {}
+
+    def get_project_setting(self, path, key, default=None):
+        return self._project_settings.get((path, key), default)
+
+    def save_project_setting(self, path, key, value):
+        self._project_settings[(path, key)] = value
+        return True
 
     def get_project_type(self, path):
         return self._saved_type

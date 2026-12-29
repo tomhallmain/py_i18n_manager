@@ -258,6 +258,49 @@ class TestMainWindowMessages:
             _("Failed to write default locale translation file: {0}").format("disk full"),
         )
 
+    def _with_two_pot_files(self):
+        self._with_loaded_project()
+        self.window.i18n_manager.list_pot_domains.return_value = ["admin", "base"]
+        self.window.i18n_manager.get_pot_domain.return_value = "base"
+        self.window.update_pot_domain_display()
+
+    def test_pot_file_selection_is_shown_only_if_there_are_several(self):
+        self._with_two_pot_files()
+        combo = self.window.pot_domain_combo
+        assert not combo.isHidden()
+        assert [combo.itemText(i) for i in range(combo.count())] == ["admin.pot", "base.pot"]
+        assert combo.currentText() == "base.pot"
+        self.window.i18n_manager.list_pot_domains.return_value = ["base"]
+        self.window.update_pot_domain_display()
+        assert combo.isHidden()
+
+    def test_choosing_a_pot_file_loads_and_saves_it(self):
+        self._with_two_pot_files()
+        with patch.object(self.window, "run_translation_task") as run:
+            self.window._on_pot_domain_activated(0)
+        self.window.i18n_manager.set_pot_domain.assert_called_once_with("admin")
+        run.assert_called_once_with()
+        saved = self.window.settings_manager.get_project_setting(
+            str(self.project_dir), self.app_module.POT_DOMAIN_SETTING
+        )
+        assert saved == "admin"
+
+    def test_choosing_a_pot_file_asks_before_dropping_unwritten_changes(self):
+        self._with_two_pot_files()
+        self.window.pending_updates = {"fr": [("key", "x")]}
+        buttons = QMessageBox.StandardButton
+        with patch.object(self.window, "run_translation_task") as run:
+            with patch.object(QMessageBox, "question", return_value=buttons.No):
+                self.window.pot_domain_combo.setCurrentIndex(0)
+                self.window._on_pot_domain_activated(0)
+            run.assert_not_called()
+            assert self.window.pending_updates
+            assert self.window.pot_domain_combo.currentText() == "base.pot"
+            with patch.object(QMessageBox, "question", return_value=buttons.Yes):
+                self.window._on_pot_domain_activated(0)
+            run.assert_called_once_with()
+            assert not self.window.pending_updates
+
     def test_write_default_locale_with_plural_forms_declined_writes_nothing(self):
         self._with_loaded_project()
         self.window.i18n_manager.find_plural_entries.return_value = {"base.po": 2}

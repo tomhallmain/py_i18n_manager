@@ -82,7 +82,7 @@ def _as_text(found, default_locale):
 def _run(args):
     from utils.translations import _
 
-    manager = load_manager(args.project, args.default_locale)
+    manager = load_manager(args.project, args.default_locale, args.pot)
     require_locales(args.locale, manager.locales, args.default_locale)
     groups = manager.translations.values()
     print(_("Reviewed {0} entries in {1} ({2}), {3} of them stale.").format(

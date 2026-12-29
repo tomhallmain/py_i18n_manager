@@ -33,6 +33,12 @@ GETTEXT_KEYWORDS = {
     'npgettext': ((1, 'c'), 2, 3),
 }
 
+# Gettext domain of a project that has no translation files yet.
+DEFAULT_POT_DOMAIN = "base"
+
+# Project setting with the domain to manage if the project has several POT files.
+POT_DOMAIN_SETTING = "pot_domain"
+
 class PythonI18NManager(I18NManagerBase):
     """Manages the Python internationalization (i18n) workflow for translation files.
     
@@ -43,7 +49,7 @@ class PythonI18NManager(I18NManagerBase):
     
     1. POT File Generation:
        - Scan Python source files for translatable strings using Babel
-       - Generate base.pot file containing all extracted strings
+       - Generate the POT file (base.pot by default) containing all extracted strings
        - Each string becomes a msgid in the POT file
     
     2. Base Translation Set:
@@ -71,6 +77,9 @@ class PythonI18NManager(I18NManagerBase):
        - Exclude stale translations not in current base
        - Maintain proper headers and metadata
     
+    A project can have several POT files, one per gettext domain, e.g. base.pot and admin.pot,
+    each with PO and MO files of the same name. One domain is managed at a time.
+    
     The class provides methods to handle each step of this workflow and maintains
     the state of translations in memory between file operations.
     """
@@ -82,6 +91,10 @@ class PythonI18NManager(I18NManagerBase):
         logger.info(f"Initializing PythonI18NManager with directory: {directory}, locales: {locales}")
         super().__init__(directory, locales, intro_details, settings_manager)
         self._pot_keys: set[TranslationKey] = set()  # keys in the POT file when it was last read
+        # Chosen once and then kept, so that a catalog in memory is never written to the files of
+        # another domain when POT files are added.
+        self._pot_domain: str | None = None
+        self._last_generate_base_error: str | None = None
         
     @property
     def default_locale(self) -> str:
@@ -131,11 +144,8 @@ class PythonI18NManager(I18NManagerBase):
         """
         logger.debug(f"Setting new project directory: {directory}")
         self._directory = directory
-        # Reset translation state
-        self.translations: dict[TranslationKey, TranslationGroup] = {}
-        self._pot_keys = set()
-        self.written_locales = set()
-        self.locales = []
+        self._reset_catalog()
+        self._pot_domain = None
         self.intro_details = {
             "first_author": "AUTHOR NAME <author@example.com>",
             "last_translator": "Translator Name <translator@example.com>",
@@ -145,6 +155,69 @@ class PythonI18NManager(I18NManagerBase):
         # Note: settings_manager is preserved when changing directory
         # Detect which directory structure is being used
         self._locale_dir = self._detect_locale_directory()
+
+    def _reset_catalog(self) -> None:
+        """Drop the translations in memory."""
+        self.translations: dict[TranslationKey, TranslationGroup] = {}
+        self._pot_keys = set()
+        self.written_locales = set()
+        self.locales = []
+        self.clear_queued_deleted_keys()
+
+    def _find_pot_files(self) -> dict[str, str]:
+        """POT files by domain: those in the locale directory, or in the project directory if it has none."""
+        for folder in (os.path.join(self._directory, self._locale_dir), self._directory):
+            files = sorted(glob.glob(os.path.join(glob.escape(folder), "*.pot")))
+            if files:
+                return {self._domain_of(path): path for path in files}
+        return {}
+
+    @staticmethod
+    def _domain_of(path: str) -> str:
+        return os.path.splitext(os.path.basename(path))[0]
+
+    def list_pot_domains(self) -> list[str]:
+        return list(self._find_pot_files())
+
+    def get_pot_domain(self) -> str:
+        if self._pot_domain is None:
+            self._pot_domain = self._choose_pot_domain()
+        return self._pot_domain
+
+    def _choose_pot_domain(self) -> str:
+        """The domain saved for the project, else the default one, else the first."""
+        domains = self.list_pot_domains()
+        if not domains:
+            # Without a POT file, PO files show the name if they agree on one.
+            po_files = glob.glob(os.path.join(
+                glob.escape(os.path.join(self._directory, self._locale_dir)), "*", "LC_MESSAGES", "*.po"
+            ))
+            names = {self._domain_of(path) for path in po_files}
+            return names.pop() if len(names) == 1 else DEFAULT_POT_DOMAIN
+        if self.settings_manager:
+            saved = self.settings_manager.get_project_setting(self._directory, POT_DOMAIN_SETTING)
+            if saved in domains:
+                return saved
+        return DEFAULT_POT_DOMAIN if DEFAULT_POT_DOMAIN in domains else domains[0]
+
+    def set_pot_domain(self, domain: str) -> None:
+        if domain not in self.list_pot_domains():
+            raise ValueError(f"Not a POT file of the project: {domain}")
+        if domain != self.get_pot_domain():
+            self._reset_catalog()
+            self._pot_domain = domain
+
+    def _update_pot_domain(self) -> None:
+        """Choose again if the POT file of the domain is gone and there are others."""
+        domains = self.list_pot_domains()
+        if domains and self.get_pot_domain() not in domains:
+            self._reset_catalog()
+            self._pot_domain = None
+
+    def create_results(self, action: TranslationAction) -> TranslationManagerResults:
+        return TranslationManagerResults.create(
+            self._directory, action, self._locale_dir, self.get_pot_domain(), self.get_pot_file_path()
+        )
 
     def create_mo_files(self, results: TranslationManagerResults):
         for locale in results.locale_statuses:
@@ -169,8 +242,8 @@ class PythonI18NManager(I18NManagerBase):
         """
         try:
             po_directory = os.path.join(self._directory, self._locale_dir, locale, "LC_MESSAGES")
-            po_file = os.path.join(po_directory, "base.po")
-            mo_file = os.path.join(po_directory, "base.mo")
+            po_file = os.path.join(po_directory, f"{self.get_pot_domain()}.po")
+            mo_file = os.path.join(po_directory, f"{self.get_pot_domain()}.mo")
             
             # Load PO file and save as MO
             po = polib.pofile(po_file, encoding='utf-8')
@@ -205,7 +278,9 @@ class PythonI18NManager(I18NManagerBase):
         Returns:
             TranslationManagerResults: Results of the translation management operation.
         """
-        results = TranslationManagerResults.create(self._directory, action)
+        if action in (TranslationAction.CHECK_STATUS, TranslationAction.QUALITY_REVIEW):
+            self._update_pot_domain()
+        results = self.create_results(action)
         results.default_locale = self.default_locale
         results.failed_locales = []
         results.action_successful = True
@@ -262,15 +337,20 @@ class PythonI18NManager(I18NManagerBase):
             return results
 
     def get_po_file_path(self, locale):
-        return os.path.join(self._directory, self._locale_dir, locale, "LC_MESSAGES", "base.po")
+        return os.path.join(
+            self._directory, self._locale_dir, locale, "LC_MESSAGES", f"{self.get_pot_domain()}.po"
+        )
     
     def get_pot_file_path(self):
-        """Get the path to the POT file for this project.
+        """Get the path to the POT file of the managed domain, which need not exist.
         
         Returns:
             str: Path to the POT file
         """
-        return os.path.join(self._directory, self._locale_dir, "base.pot")
+        domain = self.get_pot_domain()
+        return self._find_pot_files().get(domain) or os.path.join(
+            self._directory, self._locale_dir, f"{domain}.pot"
+        )
 
     def list_translation_file_paths(self) -> list[str]:
         """POT and all matching PO files (same domain as :meth:`gather_files`)."""
@@ -282,30 +362,27 @@ class PythonI18NManager(I18NManagerBase):
             return []
 
     def gather_files(self):
-        # TODO: gettext supports multiple domains (e.g. base.pot, admin.pot); each domain has its
-        # own POT/PO set. This code currently requires exactly one POT file and fails otherwise.
-        # Change behavior to support multiple POT files consistently (e.g. per-domain handling,
-        # domain selection in UI, or defaulting to first/primary domain).
-        POT_files = glob.glob(os.path.join(self._directory, "*.pot"))
-        if len(POT_files) != 1:
-            locale_dir = os.path.join(self._directory, self._locale_dir)
-            if os.path.isdir(locale_dir):
-                POT_files = glob.glob(os.path.join(locale_dir, "*.pot"))
-            if len(POT_files) != 1:
-                raise Exception(_("Invalid number of POT files found: ") + str(len(POT_files)))
-        base_name = os.path.splitext(os.path.basename(POT_files[0]))[0]
-        search_dir = os.path.dirname(POT_files[0])  # Use the directory where POT was found
-        PO_files = glob.glob(os.path.join(search_dir, "**/*.po"), recursive=True)
-        i = 0
-        while i < len(PO_files):
-            if os.path.splitext(os.path.basename(PO_files[i]))[0] != base_name:
+        """The POT file of the managed domain and its PO files."""
+        pot_files = self._find_pot_files()
+        if not pot_files:
+            raise Exception(_("Invalid number of POT files found: ") + "0")
+        domain = self.get_pot_domain()
+        if domain not in pot_files:
+            raise Exception(_("POT file not found: {0}").format(self.get_pot_file_path()))
+        pot_file = pot_files[domain]
+        search_dir = os.path.join(self._directory, self._locale_dir)
+        if not os.path.isdir(search_dir):
+            search_dir = os.path.dirname(pot_file)
+        po_files = []
+        for path in glob.glob(os.path.join(glob.escape(search_dir), "**", "*.po"), recursive=True):
+            name = self._domain_of(path)
+            if name == domain:
+                po_files.append(path)
+            elif name not in pot_files:
                 logger.warning(_("Invalid PO file found in directory: {0}").format(
-                    os.path.basename(PO_files[i]),
+                    os.path.basename(path),
                 ))
-                PO_files.remove(PO_files[i])
-            else:
-                i += 1
-        return POT_files[0], PO_files
+        return pot_file, po_files
 
     def _parse_pot(self, POT):
         """Parse a POT file using polib.
@@ -441,7 +518,8 @@ class PythonI18NManager(I18NManagerBase):
         """PO files with plural forms; :meth:`write_po_file` keeps them, but not texts entered for them."""
         if locales is None:
             po_files = glob.glob(os.path.join(
-                glob.escape(os.path.join(self._directory, self._locale_dir)), "*", "LC_MESSAGES", "base.po"
+                glob.escape(os.path.join(self._directory, self._locale_dir)), "*", "LC_MESSAGES",
+                glob.escape(f"{self.get_pot_domain()}.po"),
             ))
         else:
             po_files = [self.get_po_file_path(locale) for locale in locales]
@@ -677,12 +755,16 @@ msgstr ""
             return False
 
     def generate_pot_file(self):
-        """Generate the base.pot file using Babel.
+        """Generate the POT file of the managed domain using Babel.
         TODO double check that polib doesn't actually support this out of the box
         
         Returns:
             bool: True if successful, False otherwise
         """
+        self._last_generate_base_error = self.get_pot_generation_error()
+        if self._last_generate_base_error:
+            logger.error(self._last_generate_base_error)
+            return False
         try:
             # Check if we should use Babel configuration
             if self._get_babel_cfg_path() != "":
@@ -704,12 +786,34 @@ msgstr ""
             project_dir = os.path.dirname(project_dir)
         return project_dir
 
+    def _get_domain_babel_cfg_path(self) -> str:
+        """Where the Babel configuration of the managed domain alone is, or would be."""
+        return os.path.join(self._get_project_root(), f"babel-{self.get_pot_domain()}.cfg")
+
+    def get_pot_generation_error(self) -> str | None:
+        """With several POT files, each needs a Babel configuration that selects its sources."""
+        domain = self.get_pot_domain()
+        cfg_path = self._get_domain_babel_cfg_path()
+        if os.path.isfile(cfg_path) or not set(self.list_pot_domains()) - {domain}:
+            return None
+        return _(
+            "The project has several POT files. {0} can only be generated with a Babel configuration "
+            "of its own, {1}; without it, the file would receive the texts of the whole project."
+        ).format(f"{domain}.pot", cfg_path)
+
     def _get_babel_cfg_path(self) -> str:
         """Get the path to a valid babel.cfg file, or empty string if none found.
+
+        A configuration for the managed domain, such as babel-admin.cfg, takes precedence.
         
         Returns:
             str: Path to babel.cfg file or empty string if not found
         """
+        domain_path = self._get_domain_babel_cfg_path()
+        if os.path.isfile(domain_path):
+            logger.info(_("Found babel.cfg file: {0}").format(domain_path))
+            return domain_path
+
         project_dir = self._get_project_root()
         
         # Check for auto-detected babel.cfg in project root
@@ -777,7 +881,8 @@ msgstr ""
                     if not line.startswith('#, '):
                         f.write(line)
             
-            logger.info(_("Successfully generated base.pot file with {0}: {1} entries").format(
+            logger.info(_("Successfully generated {0} with {1}: {2} entries").format(
+                os.path.basename(pot_file),
                 method_name,
                 len(catalog),
             ))

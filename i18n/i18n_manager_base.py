@@ -74,6 +74,26 @@ class I18NManagerBase(ABC):
         """
         return {}
 
+    def list_pot_domains(self) -> List[str]:
+        """Names, without extension, of the project's POT files. Empty for formats without POT files."""
+        return []
+
+    def get_pot_domain(self) -> Optional[str]:
+        """Name of the POT file whose catalog is managed; None for formats without POT files."""
+        return None
+
+    def set_pot_domain(self, domain: str) -> None:
+        """Manage the catalog of another POT file. Changes in memory are dropped."""
+        raise ValueError(f"Not a POT file of the project: {domain}")
+
+    def get_pot_generation_error(self) -> Optional[str]:
+        """Why the base file cannot be generated with the project's configuration, if so."""
+        return None
+
+    def create_results(self, action: TranslationAction) -> TranslationManagerResults:
+        """Results for ``action`` with the state of the project's files."""
+        return TranslationManagerResults.create(self._directory, action)
+
     def set_plural_loss_allowed(self, allowed: bool) -> None:
         """Record whether the user agreed to write files with plural forms; writes refuse otherwise."""
         self._plural_loss_allowed = allowed

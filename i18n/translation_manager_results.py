@@ -25,11 +25,11 @@ class LocaleStatus:
     last_modified: Optional[datetime] = None
     
     @classmethod
-    def from_directory(cls, locale_dir: str, locale_code: str) -> 'LocaleStatus':
-        """Create a LocaleStatus instance by scanning a locale directory."""
+    def from_directory(cls, locale_dir: str, locale_code: str, domain: str = 'base') -> 'LocaleStatus':
+        """Create a LocaleStatus instance by scanning a locale directory for the files of a gettext domain."""
         has_dir = os.path.isdir(locale_dir)
-        po_path = os.path.join(locale_dir, 'LC_MESSAGES', 'base.po')
-        mo_path = os.path.join(locale_dir, 'LC_MESSAGES', 'base.mo')
+        po_path = os.path.join(locale_dir, 'LC_MESSAGES', f'{domain}.po')
+        mo_path = os.path.join(locale_dir, 'LC_MESSAGES', f'{domain}.mo')
         
         has_po = os.path.exists(po_path)
         has_mo = os.path.exists(mo_path)
@@ -85,10 +85,16 @@ class TranslationManagerResults:
     latest_translation_file_mtime: Optional[datetime] = None
     
     @classmethod
-    def create(cls, project_dir: str, action: TranslationAction) -> 'TranslationManagerResults':
-        """Create a new TranslationManagerResults instance by scanning a project directory."""
-        locale_dir = os.path.join(project_dir, 'locale')
-        pot_file = os.path.join(locale_dir, 'base.pot')
+    def create(cls, project_dir: str, action: TranslationAction, locale_dir_name: str = 'locale',
+               domain: str = 'base', pot_file: Optional[str] = None) -> 'TranslationManagerResults':
+        """Create a new TranslationManagerResults instance by scanning a project directory.
+
+        ``domain`` is the gettext domain, the name of its POT, PO and MO files without extension.
+        ``pot_file`` defaults to the domain's POT file in the locale directory.
+        """
+        locale_dir = os.path.join(project_dir, locale_dir_name)
+        if pot_file is None:
+            pot_file = os.path.join(locale_dir, f'{domain}.pot')
         
         has_locale = os.path.isdir(locale_dir)
         has_pot = os.path.exists(pot_file)
@@ -100,7 +106,7 @@ class TranslationManagerResults:
             for item in os.listdir(locale_dir):
                 full_path = os.path.join(locale_dir, item)
                 if os.path.isdir(full_path) and not item.startswith('__'):
-                    status = LocaleStatus.from_directory(full_path, item)
+                    status = LocaleStatus.from_directory(full_path, item, domain)
                     locale_statuses[item] = status
         
         return cls(

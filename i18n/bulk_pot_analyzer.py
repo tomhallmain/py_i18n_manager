@@ -253,6 +253,60 @@ class BulkPotAnalyzer:
             ))
             return GitStatus.ERROR
     
+    def _analyze_catalog(self, manager: I18NManager, domain: Optional[str], result: ProjectAnalysisResult) -> bool:
+        """Add the counts of one catalog of the project to the result.
+        
+        Args:
+            manager (I18NManager): Manager of the project
+            domain (Optional[str]): Name of the catalog's POT file, None if the project has none
+            result (ProjectAnalysisResult): Result to update
+            
+        Returns:
+            bool: False if the catalog could not be loaded; the error is in the result
+        """
+        if domain is not None and domain != manager.get_pot_domain():
+            manager.set_pot_domain(domain)
+            # The check for changes compares with the catalog in memory.
+            if not self._reload_translations(manager, result):
+                return False
+        
+        # Check if base translation files actually changed
+        generation_error = manager.get_pot_generation_error()
+        if generation_error:
+            logger.warning(generation_error)
+        elif manager.check_translations_changed():
+            result.base_was_modified = True
+        
+        # Reload translations after POT generation
+        manager.translations.clear()
+        if not self._reload_translations(manager, result):
+            return False
+        
+        # Analyze missing translations
+        result.total_translations += len(manager.translations)
+        for locale in manager.locales:
+            locale_missing_count = 0
+            for group in manager.translations.values():
+                if group.is_in_base:  # Only check base translations
+                    translation = group.get_translation(locale)
+                    if not translation or not translation.strip():
+                        locale_missing_count += 1
+            
+            if locale_missing_count > 0:
+                if locale not in result.locales_with_missing:
+                    result.locales_with_missing.append(locale)
+                result.missing_translations_count += locale_missing_count
+        return True
+    
+    @staticmethod
+    def _reload_translations(manager: I18NManager, result: ProjectAnalysisResult) -> bool:
+        results = manager.manage_translations()
+        if not results.action_successful:
+            result.error_message = _("Failed to reload translations: {0}").format(
+                results.error_message,
+            )
+        return results.action_successful
+    
     def analyze_project(self, project_path: str) -> ProjectAnalysisResult:
         """Analyze a single project for POT generation and missing translations.
         
@@ -288,34 +342,10 @@ class BulkPotAnalyzer:
             # For Python: returns POT file path, for Ruby: returns locales directory path
             result.base_file_path = manager.get_pot_file_path()
             
-            # Check if base translation files actually changed
-            result.base_was_modified = manager.check_translations_changed()
-            
-            # Reload translations after POT generation
-            manager.translations.clear()
-            results = manager.manage_translations()
-            if not results.action_successful:
-                result.error_message = _("Failed to reload translations: {0}").format(
-                    results.error_message,
-                )
-                return result
-            
-            # Analyze missing translations
-            result.total_translations = len(manager.translations)
-            result.missing_translations_count = 0
-            result.locales_with_missing = []
-            
-            for locale in manager.locales:
-                locale_missing_count = 0
-                for key, group in manager.translations.items():
-                    if group.is_in_base:  # Only check base translations
-                        translation = group.get_translation(locale)
-                        if not translation or not translation.strip():
-                            locale_missing_count += 1
-                
-                if locale_missing_count > 0:
-                    result.locales_with_missing.append(locale)
-                    result.missing_translations_count += locale_missing_count
+            # Projects without POT files, such as Ruby ones, have a single catalog.
+            for domain in manager.list_pot_domains() or [None]:
+                if not self._analyze_catalog(manager, domain, result):
+                    return result
             
             result.has_missing_translations = result.missing_translations_count > 0
             

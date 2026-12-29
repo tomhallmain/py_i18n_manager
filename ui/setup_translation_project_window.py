@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton,
 from PyQt6.QtCore import Qt, pyqtSignal
 import os
 
+from i18n.python.python_i18n_manager import PythonI18NManager
 from lib.multi_display import SmartDialog
 from ui.locale_selection_window import LocaleSelectionWindow, validate_locale_code
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
@@ -441,16 +442,13 @@ class SetupTranslationProjectWindow(SmartDialog):
                         logger.info(f"Created {locale_code}.json")
             else:
                 # Python projects: create locale/{locale}/LC_MESSAGES/ structure
-                locale_dir = os.path.join(self.project_dir, 'locale')
-                os.makedirs(locale_dir, exist_ok=True)
+                manager = PythonI18NManager(self.project_dir, settings_manager=self.settings_manager)
                 
                 for i in range(self.locales_list.count()):
                     locale_code = self.locales_list.item(i).text().strip()
-                    locale_path = os.path.join(locale_dir, locale_code, 'LC_MESSAGES')
-                    os.makedirs(locale_path, exist_ok=True)
-                    
                     # Create empty PO file if it doesn't exist
-                    po_file = os.path.join(locale_path, 'base.po')
+                    po_file = manager.get_po_file_path(locale_code)
+                    os.makedirs(os.path.dirname(po_file), exist_ok=True)
                     if not os.path.exists(po_file):
                         with open(po_file, 'w', encoding='utf-8') as f:
                             f.write(self.get_po_header(locale_code))

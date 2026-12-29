@@ -89,7 +89,10 @@ class TranslationWorker(QThread):
             self.output.emit(f"Error: {str(e)}")
 
             # Create error result
-            error_result = TranslationManagerResults.create(self.directory, self.action)
+            if self.manager:
+                error_result = self.manager.create_results(self.action)
+            else:
+                error_result = TranslationManagerResults.create(self.directory, self.action)
             error_result.action_successful = False
             error_result.error_message = str(e)
             self.finished.emit(error_result)

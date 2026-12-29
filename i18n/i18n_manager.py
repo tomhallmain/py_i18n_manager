@@ -6,7 +6,7 @@ from utils.project_detector import ProjectDetector
 from utils.logging_setup import get_logger
 
 from .i18n_manager_base import I18NManagerBase
-from .translation_manager_results import TranslationAction
+from .translation_manager_results import TranslationAction, TranslationManagerResults
 from .translation_group import TranslationGroup, TranslationKey
 from .python.python_i18n_manager import PythonI18NManager
 from .ruby.ruby_i18n_manager import RubyI18NManager
@@ -201,6 +201,26 @@ class I18NManager(I18NManagerBase):
     def get_pot_file_path(self) -> str:
         """Get the path to the POT file for this project."""
         return self._manager.get_pot_file_path()
+    
+    def list_pot_domains(self) -> list[str]:
+        """Names of the project's POT files; empty for formats without POT files."""
+        return self._manager.list_pot_domains()
+
+    def get_pot_domain(self) -> Optional[str]:
+        """Name of the POT file whose catalog is managed."""
+        return self._manager.get_pot_domain()
+
+    def set_pot_domain(self, domain: str) -> None:
+        """Manage the catalog of another POT file. Changes in memory are dropped."""
+        self._manager.set_pot_domain(domain)
+
+    def get_pot_generation_error(self) -> Optional[str]:
+        """Why the base file cannot be generated with the project's configuration, if so."""
+        return self._manager.get_pot_generation_error()
+
+    def create_results(self, action: TranslationAction) -> TranslationManagerResults:
+        """Results for ``action`` with the state of the project's files."""
+        return self._manager.create_results(action)
     
     def generate_pot_file(self) -> bool:
         """Generate the source translation file."""

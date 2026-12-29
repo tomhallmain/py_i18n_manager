@@ -6,6 +6,7 @@ modules other tests have imported would hide what it loads itself.
 
 import json
 import os
+import re
 import site
 import subprocess
 import sys
@@ -132,8 +133,9 @@ def test_stale_entries_are_skipped_and_counted(tmp_path, home):
         f.write(_entry("Use --notes", "--Notizen verwenden"))
     result = _run(home, project)
     assert result.returncode == 0, result.stdout
-    # One entry checked, one skipped.
-    assert result.stderr.splitlines()[-1].count(" 1 ") == 2
+    # One entry checked, one skipped. The path can contain digits too.
+    summary = result.stderr.splitlines()[-1].replace(str(project), "")
+    assert re.findall(r"\d+", summary) == ["1", "1"]
 
 
 def test_untranslated_default_locale_is_not_a_finding(tmp_path, home):
@@ -203,3 +205,18 @@ def test_imports_no_user_interface(tmp_path, home, module):
     project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
     result = _run(home, REPO_ROOT, module, project, command=("-c", _BLOCKED_IMPORTS_RUNNER))
     assert result.returncode == 0, result.stderr
+
+
+def test_several_pot_files_need_a_choice(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
+    locale = project / "locale"
+    (locale / "admin.pot").write_bytes((locale / "base.pot").read_bytes())
+    broken = (locale / "de" / "LC_MESSAGES" / "base.po").read_text(encoding="utf-8").replace("Hallo {0}", "Hallo")
+    (locale / "de" / "LC_MESSAGES" / "admin.po").write_text(broken, encoding="utf-8")
+
+    unchosen = _run(home, project)
+    assert unchosen.returncode == 2
+    assert "admin, base" in unchosen.stderr
+    assert _run(home, project, "--pot", "base").returncode == 0
+    assert _run(home, project, "--pot", "admin").returncode == 1
+    assert _run(home, project, "--pot", "other").returncode == 2

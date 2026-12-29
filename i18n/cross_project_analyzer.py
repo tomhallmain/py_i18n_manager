@@ -522,8 +522,11 @@ class CrossProjectAnalyzer:
             ))
             return []  # Return empty list if manager creation fails
             
-        # Generate POT file for the target project
-        if not target_manager.generate_pot_file():
+        # Generate POT file for the target project, or use it as it is if that is not possible
+        generation_error = target_manager.get_pot_generation_error()
+        if generation_error:
+            logger.warning(generation_error)
+        elif not target_manager.generate_pot_file():
             logger.warning(_("Failed to generate POT file for target project {0}").format(
                 target_project,
             ))

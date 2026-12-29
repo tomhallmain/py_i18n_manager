@@ -46,7 +46,7 @@ python app.py
 From the repo root, for any supported project:
 
 ```bash
-python -m i18n.check <project> [--locale de] [--default-locale en] [--format text|json] [--strict]
+python -m i18n.check <project> [--locale de] [--default-locale en] [--format text|json] [--strict] [--pot NAME]
 ```
 
 It reports missing translations and errors in placeholders, brackets, spaces, newlines and
@@ -64,6 +64,9 @@ python -m i18n.check_quality <project>
 
 It uses the built-in exclusions, not those saved in the app. Its findings are hints, so it exits
 with 1 only with `--strict`. Unlike the check it includes stale entries, marked as such.
+
+For a Python project with several POT files, `--pot admin` selects `admin.pot`; without it both
+commands exit with 2 and list the names.
 
 ## Project rules
 
@@ -208,6 +211,36 @@ The application supports both common directory structures for i18n projects:
 - `locales/` - An alternative structure used by some projects
 
 The application will automatically detect which directory structure is being used in your project and adapt accordingly. If both directories exist, it will default to using the `locale/` directory.
+
+## POT Files of Python Projects
+
+The POT file can have any name. Its PO and MO files have the same one: `admin.pot` belongs to
+`<locale>/LC_MESSAGES/admin.po` and `admin.mo`. The app looks for POT files in the locale directory,
+and in the project root if there are none. New projects get `base.pot`.
+
+If a project has several POT files, the main window shows a selection next to the project type.
+Status, editing, writing, compiling and cross-project analysis apply to the selected file; the
+choice is saved per project. Bulk project status covers all of them.
+
+To generate one of several POT files, the app needs to know which sources belong to it. Each needs
+its own Babel configuration in the project root, named after it: `babel-admin.cfg` for `admin.pot`,
+`babel-base.cfg` for `base.pot`. Without it the POT file is not generated, as it would receive the
+texts of the whole project. For example, with the sources of `admin.pot` in `admin/`:
+
+```ini
+# babel-admin.cfg
+[python: admin/**.py]
+```
+
+```ini
+# babel-base.cfg
+[ignore: admin/**]
+[python: **.py]
+```
+
+To add a POT file, create it empty in the locale directory together with its configuration, check the
+status and select it. The project setup opens, since PO files are missing; saving it creates them. Then
+use "Sync Base Translations".
 
 ## Babel Configuration Support
 

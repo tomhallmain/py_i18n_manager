@@ -16,6 +16,7 @@ from i18n.translation_quality_review import (
     _has_significant_latin_run,
 )
 from utils.globals import QualityHeuristicKind
+from utils.translations import _
 
 
 class TestLatinHeuristicsRegression:
@@ -1013,8 +1014,11 @@ class TestProjectRules:
         found = self._details(
             rules, {"en": "Upload assets", "de_AT": text, "fr": "Envoyer"}, QualityHeuristicKind.GLOSSARY_TERM
         )
-        assert [locale for locale, _detail in found] == (["de_AT"] if words else [])
-        assert all(f'"{word}"' in found[0][1] for word in words)
+        messages = {
+            "Asset": _("\"{0}\" is not translated as \"{1}\".").format("asset", "Asset"),
+            "Vermögenswert": _("\"{0}\" must not be used for \"{1}\".").format("Vermögenswert", "asset"),
+        }
+        assert found == ([("de_AT", " ".join(messages[word] for word in words))] if words else [])
 
     @pytest.mark.parametrize("text, avoided, expected, found", [
         ("nachdem", "nach", None, False),

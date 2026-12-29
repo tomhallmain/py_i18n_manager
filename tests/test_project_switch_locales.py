@@ -20,6 +20,9 @@ class _FakeSettingsManager:
     def get_project_default_locale(self, _project_path: str) -> str:
         return "en"
 
+    def get_project_setting(self, _project_path: str, _key: str, default=None):
+        return default
+
     def get_quality_review_excluded_msgids(self, _project_path: str):
         return []
 
