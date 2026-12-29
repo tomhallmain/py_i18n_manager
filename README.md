@@ -41,6 +41,19 @@ python app.py
 2. Select a project directory containing a locale directory and translation files (PO files)
 3. Use the interface to check status, update files, and manage translations
 
+## Checking translations from the command line
+
+From the repo root, for any supported project:
+
+```bash
+python -m i18n.check <project> [--locale de] [--default-locale en] [--format text|json] [--strict]
+```
+
+It reports missing translations and errors in placeholders, brackets, spaces, newlines, character
+sets and protected text (options, commands, file names). It writes nothing and ignores the app's
+settings, so the findings are the same on every machine. Exit code: 0 without errors, 1 with errors
+(with `--strict` also for hints), 2 if the project cannot be read.
+
 ## Running Tests
 
 From the repo root (its `pytest.ini` and `conftest.py` keep the tests out of your real

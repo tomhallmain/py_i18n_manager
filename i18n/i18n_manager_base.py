@@ -36,6 +36,8 @@ class I18NManagerBase(ABC):
         self.written_locales: Set[str] = set()
         self.pending_deleted_keys: Set[str] = set()
         self._plural_loss_allowed = False
+        # Translation files the last load skipped because they could not be parsed.
+        self.unreadable_files: List[str] = []
         self.intro_details = intro_details or {
             "first_author": "AUTHOR NAME <author@example.com>",
             "last_translator": "Translator Name <translator@example.com>",

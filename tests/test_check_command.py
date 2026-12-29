@@ -1,0 +1,140 @@
+"""Tests for ``python -m i18n.check``.
+
+Each runs in a subprocess: the command points the process's user paths elsewhere, and
+modules other tests have imported would hide what it loads itself.
+"""
+
+import json
+import os
+import site
+import subprocess
+import sys
+
+import pytest
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+_BLOCKED_IMPORTS_RUNNER = """
+import runpy, sys
+
+class _Block:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in ("PyQt6", "ui", "lib"):
+            raise AssertionError("i18n.check imported " + name)
+        return None
+
+sys.meta_path.insert(0, _Block())
+sys.path.insert(0, sys.argv.pop(1))
+runpy.run_module("i18n.check", run_name="__main__", alter_sys=True)
+"""
+
+
+@pytest.fixture
+def home(tmp_path):
+    path = tmp_path / "home"
+    path.mkdir()
+    return path
+
+
+def _run(home, *args, command=("-m", "i18n.check")):
+    env = {name: value for name, value in os.environ.items() if not name.startswith("PY_I18N_MANAGER")}
+    env.update(HOME=str(home), USERPROFILE=str(home), APPDATA=str(home), PYTHONDONTWRITEBYTECODE="1")
+    # Packages installed with ``pip install --user`` are found through the home directory.
+    env["PYTHONUSERBASE"] = site.getuserbase()
+    return subprocess.run(
+        [sys.executable, *command, *map(str, args)],
+        cwd=REPO_ROOT, env=env, capture_output=True, encoding="utf-8", timeout=120,
+    )
+
+
+def _entry(msgid, msgstr=""):
+    return f"msgid {json.dumps(msgid)}\nmsgstr {json.dumps(msgstr, ensure_ascii=False)}\n\n"
+
+
+def _gettext_project(root, **catalogs):
+    """A project whose POT has every msgid used in *catalogs* ({locale: {msgid: msgstr}})."""
+    header = 'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+    root.mkdir()
+    (root / "requirements.txt").write_text("", encoding="utf-8")
+    msgids = list(dict.fromkeys(msgid for entries in catalogs.values() for msgid in entries))
+    (root / "locale").mkdir()
+    (root / "locale" / "base.pot").write_text(header + "".join(map(_entry, msgids)), encoding="utf-8")
+    for locale, entries in catalogs.items():
+        folder = root / "locale" / locale / "LC_MESSAGES"
+        folder.mkdir(parents=True)
+        text = header + "".join(_entry(msgid, msgstr) for msgid, msgstr in entries.items())
+        (folder / "base.po").write_text(text, encoding="utf-8")
+    return root
+
+
+def _files(root):
+    return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_valid_project_exits_with_0_and_writes_nothing(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo {0}"})
+    before = _files(project)
+    result = _run(home, project)
+    assert result.returncode == 0, result.stderr
+    assert _files(project) == before
+    assert list(home.iterdir()) == []
+
+
+def test_findings_exit_with_1_and_json_is_the_whole_output(tmp_path, home):
+    project = _gettext_project(
+        tmp_path / "p",
+        de={"Hello {0}": "Grüße {1}", "Use --notes": "--Notizen verwenden", "Open": ""},
+    )
+    result = _run(home, project, "--format", "json")
+    assert result.returncode == 1, result.stderr
+    data = json.loads(result.stdout)
+    assert data["format_version"] == 1
+    assert data["errors"] == 3
+    found = {(f["check"], f["severity"], f["locale"], f["msgid"], f["text"]) for f in data["findings"]}
+    assert found == {
+        ("placeholders", "error", "de", "Hello {0}", "Grüße {1}"),
+        ("protected_text", "error", "de", "Use --notes", "--Notizen verwenden"),
+        ("missing", "error", "de", "Open", ""),
+    }
+
+
+def test_untranslated_default_locale_is_not_a_finding(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", en={"Hello {0}": ""}, de={"Hello {0}": "Hallo {0}"})
+    result = _run(home, project)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_locale_option_limits_the_check(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello {0}": "Hallo"}, fr={"Hello {0}": "Bonjour {0}"})
+    assert _run(home, project, "--locale", "fr").returncode == 0
+    assert _run(home, project, "--locale", "de").returncode == 1
+    assert _run(home, project, "--locale", "xx").returncode == 2
+
+
+def test_projects_that_cannot_be_read_exit_with_2(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    (project / "locale" / "base.pot").unlink()
+    for path in (project, tmp_path / "absent"):
+        result = _run(home, path, "--format", "json")
+        assert result.returncode == 2
+        assert result.stdout == ""
+        assert result.stderr.strip()
+
+
+def test_unreadable_ruby_file_exits_with_2(tmp_path, home):
+    locales = tmp_path / "r" / "config" / "locales"
+    locales.mkdir(parents=True)
+    (tmp_path / "r" / "Gemfile").write_text("", encoding="utf-8")
+    (locales / "en.yml").write_text('en:\n  hello: "Hello %{name}"\n', encoding="utf-8")
+    (locales / "de.yml").write_text('de:\n  hello: "Hallo %{name}"\n', encoding="utf-8")
+    assert _run(home, tmp_path / "r").returncode == 0
+    (locales / "de.yml").write_text('de:\n  hello: "Hallo\n', encoding="utf-8")
+    result = _run(home, tmp_path / "r")
+    assert result.returncode == 2
+    assert "de.yml" in result.stderr
+
+
+def test_imports_no_user_interface(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
+    result = _run(home, REPO_ROOT, project, command=("-c", _BLOCKED_IMPORTS_RUNNER))
+    assert result.returncode == 0, result.stderr

@@ -25,7 +25,10 @@ def find_problems(
     locales: List[str],
     ignore_patterns: tuple[str, ...] = tuple(),
 ) -> List[Finding]:
-    """List what :meth:`TranslationGroup.get_invalid_translations` and the protected text check find."""
+    """List what :meth:`TranslationGroup.get_invalid_translations` and the protected text check find.
+
+    A missing translation is reported as missing only.
+    """
     invalid = group.get_invalid_translations(locales, ignore_patterns=ignore_patterns)
     original = group.get_translation_as_text(group.default_locale)
     texts = {locale: group.get_translation_as_text(locale) for locale in locales}
@@ -47,4 +50,5 @@ def find_problems(
         Finding(check_id, SEVERITY_ERROR, locale, description)
         for check_id, description, found_locales in results
         for locale in sorted(found_locales)
+        if check_id == "missing" or locale not in invalid.missing_locales
     ]

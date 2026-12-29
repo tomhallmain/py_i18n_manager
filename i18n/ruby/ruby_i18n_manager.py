@@ -575,6 +575,7 @@ class RubyI18NManager(I18NManagerBase):
         # Track which translation keys exist in the default locale (base)
         default_locale = self.default_locale
         base_keys = set()
+        self.unreadable_files = []
         
         # First pass: parse default locale to establish base translations
         if default_locale in yaml_files_by_locale:
@@ -608,6 +609,7 @@ class RubyI18NManager(I18NManagerBase):
                             if value is not None and (isinstance(value, list) or value):
                                 self.translations[translation_key].add_translation(default_locale, value)
                 except Exception as e:
+                    self.unreadable_files.append(yaml_file)
                     logger.warning(_("Error parsing YAML file {0}: {1}").format(
                         yaml_file,
                         e,
@@ -647,6 +649,7 @@ class RubyI18NManager(I18NManagerBase):
                                 if value is not None and (isinstance(value, list) or value):
                                     self.translations[group.key].add_translation(locale, value)
                 except Exception as e:
+                    self.unreadable_files.append(yaml_file)
                     logger.warning(_("Error parsing YAML file {0}: {1}").format(
                         yaml_file,
                         e,

@@ -237,6 +237,11 @@ class JavaScriptI18NManager(I18NManagerBase):
         # TODO(js-i18n): Add AST-based parsing for JS/TS modules to support
         # richer syntax (imports, `as const`, spread, computed keys).
         parsed = self._parse_js_object_literal(content)
+        if parsed is None and content.strip():
+            # Modules without a locale in their path, such as index.ts, can be plain code.
+            rel_path = os.path.relpath(file_path, os.path.join(self._directory, self._locale_dir))
+            if self._extract_locale_from_relative_path(rel_path):
+                self.unreadable_files.append(file_path)
         return parsed or {}
 
     def _unwrap_locale_wrapper(self, data: dict, locale: str) -> dict:
@@ -265,6 +270,7 @@ class JavaScriptI18NManager(I18NManagerBase):
         return locales
 
     def _load_locale_state(self):
+        self.unreadable_files = []
         self._bundle_files_by_locale, self._default_bundle_templates = self._scan_locale_files()
         self.locales = self._discover_locales(self._bundle_files_by_locale)
         self._topology_manager.reset()
