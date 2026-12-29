@@ -74,6 +74,8 @@ class TranslationManagerResults:
 
     # Advisory quality review (only for TranslationAction.QUALITY_REVIEW)
     quality_findings: Optional[TranslationQualityFindings] = None
+    # Errors in the project's rules file; the review used its valid parts
+    project_rule_errors: List[str] = field(default_factory=list)
     
     # PO/MO file update tracking
     po_files_updated: bool = False

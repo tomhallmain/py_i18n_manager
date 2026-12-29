@@ -1,6 +1,7 @@
 import unicodedata as u
 
 from i18n.script_utils import is_latin_char
+from i18n.project_rules import ProjectRules, Term, whole_text_pattern
 from i18n.translation_group import TranslationGroup
 from i18n.translation_quality_review import (
     collect_findings_for_group,
@@ -1009,6 +1010,17 @@ class TestProtectedText:
         signals = self._signals(g, ["en", "de"])
         assert QualityHeuristicKind.QUOTE_STYLE_MISMATCH not in signals
         assert QualityHeuristicKind.PROTECTED_TEXT_CHANGED not in signals
+
+    def test_latin_check_skips_protected_text_and_latin_terms(self):
+        g = self._group({"en": "Asset on GitHub, see --notes", "ru": "Asset на GitHub, см. --notes"})
+        locales = ["en", "ru"]
+        assert QualityHeuristicKind.LATIN_IN_CJK_LOCALE in self._signals(g, locales)
+        rules = ProjectRules(
+            protected_patterns=(whole_text_pattern("GitHub"),),
+            terms=(Term(source="asset", translations={"ru": "Asset"}),),
+        )
+        qf = collect_project_quality_findings({g.key: g}, locales, "en", rules=rules)
+        assert QualityHeuristicKind.LATIN_IN_CJK_LOCALE not in {f.signal for f in qf.findings}
 
     def test_other_quotes_are_still_checked(self):
         g = self._group({"en": 'Set EDITOR="code" for "x"', "de": 'EDITOR="code" für "x" setzen'})

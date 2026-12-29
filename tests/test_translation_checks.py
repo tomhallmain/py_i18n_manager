@@ -1,6 +1,6 @@
 """Tests for :func:`i18n.translation_checks.find_problems`."""
 
-from i18n.translation_checks import SEVERITY_ERROR, find_problems
+from i18n.translation_checks import SEVERITY_ERROR, SEVERITY_HINT, find_problems
 from i18n.translation_group import TranslationGroup
 from utils.translations import _
 
@@ -34,6 +34,6 @@ def test_findings_agree_with_the_group_checks():
     assert {f.locale for f in findings} == {"de"}
 
 
-def test_changed_protected_text_is_a_finding():
+def test_changed_protected_text_is_a_hint():
     findings = find_problems(_group("Use --notes", de="--Notizen verwenden", fr="Utiliser --notes"), ["en", "de", "fr"])
-    assert [(f.check_id, f.locale) for f in findings] == [("protected_text", "de")]
+    assert [(f.check_id, f.severity, f.locale) for f in findings] == [("protected_text", SEVERITY_HINT, "de")]

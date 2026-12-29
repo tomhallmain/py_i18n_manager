@@ -55,6 +55,7 @@ from ui.llm_settings_dialog import LLMSettingsDialog
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.logging_setup import get_logger
 from utils.translations import _
+from utils.utils import Utils
 from workers.translation_worker import TranslationWorker
 
 if TYPE_CHECKING:
@@ -328,6 +329,12 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         )
         self._manage_exclusions_btn.clicked.connect(self._open_exclusions_dialog)
         row.addWidget(self._manage_exclusions_btn)
+        self._rules_file_btn = QPushButton(_("Rules file..."))
+        self._rules_file_btn.setToolTip(
+            _("Open the project's file with protected texts and terms (i18n-rules.toml).")
+        )
+        self._rules_file_btn.clicked.connect(self._open_rules_file)
+        row.addWidget(self._rules_file_btn)
         row.addStretch()
         layout.addLayout(row)
 
@@ -385,6 +392,24 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         )
         dlg.settings_saved.connect(self._on_exclusions_saved)
         dlg.exec()
+
+    def _open_rules_file(self) -> None:
+        """Open the project's rules file in the program the system uses for it."""
+        if not self._i18n_manager:
+            QMessageBox.warning(self, _("Error"), _("No project or translation manager available."))
+            return
+        path = self._i18n_manager.get_project_rules_path()
+        if not os.path.isfile(path):
+            QMessageBox.information(
+                self,
+                _("Rules file"),
+                _("This project has no rules file. To set protected texts and terms, create:\n{0}").format(path),
+            )
+            return
+        try:
+            Utils.open_file_location(path)
+        except Exception as e:
+            QMessageBox.warning(self, _("Error"), _("Could not open {0}: {1}").format(path, e))
 
     def _open_llm_settings(self) -> None:
         """Open the LLM settings dialog."""
@@ -880,6 +905,15 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
                 results.error_message or _("Quality review failed."),
             )
             return
+
+        if results.project_rule_errors:
+            QMessageBox.warning(
+                self,
+                _("Rules file"),
+                _("The rules file has errors. Only its valid parts were used:\n{0}").format(
+                    "\n".join(results.project_rule_errors)
+                ),
+            )
 
         qf = results.quality_findings
         if not qf or not qf.findings:

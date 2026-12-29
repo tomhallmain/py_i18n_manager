@@ -89,13 +89,31 @@ def test_findings_exit_with_1_and_json_is_the_whole_output(tmp_path, home):
     assert result.returncode == 1, result.stderr
     data = json.loads(result.stdout)
     assert data["format_version"] == 1
-    assert data["errors"] == 3
+    assert (data["errors"], data["hints"]) == (2, 1)
     found = {(f["check"], f["severity"], f["locale"], f["msgid"], f["text"]) for f in data["findings"]}
     assert found == {
         ("placeholders", "error", "de", "Hello {0}", "Grüße {1}"),
-        ("protected_text", "error", "de", "Use --notes", "--Notizen verwenden"),
+        ("protected_text", "hint", "de", "Use --notes", "--Notizen verwenden"),
         ("missing", "error", "de", "Open", ""),
     }
+
+
+def test_hints_change_the_exit_code_only_with_strict(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Use --notes": "--Notizen verwenden"})
+    assert _run(home, project).returncode == 0
+    assert _run(home, project, "--strict").returncode == 1
+
+
+def test_rules_file_applies_and_its_errors_exit_with_2(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Open GitHub": "Git-Hub öffnen"})
+    assert _run(home, project, "--strict").returncode == 0
+    rules = project / "locale" / "i18n-rules.toml"
+    rules.write_text('protected = ["GitHub"]', encoding="utf-8")
+    assert _run(home, project, "--strict").returncode == 1
+    rules.write_text("protected_patterns = ['[']", encoding="utf-8")
+    result = _run(home, project)
+    assert result.returncode == 2
+    assert "protected_patterns[1]" in result.stderr
 
 
 def test_untranslated_default_locale_is_not_a_finding(tmp_path, home):

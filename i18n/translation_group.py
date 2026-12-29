@@ -5,6 +5,7 @@ from typing import Any, List, Set
 from polib import POEntry
 
 from .invalid_character_set import InvalidCharacterSetAnalyzer
+from .project_rules import ProjectRules
 from .stop_character_utils import strip_sentence_punct_after_close_paren
 from utils.config import config_manager
 from utils.logging_setup import get_logger
@@ -681,6 +682,7 @@ class TranslationGroup():
         excluded_msgids: Set[str],
         latin_ignore_patterns: tuple[str, ...] = tuple(),
         use_builtin_exclusions: bool = True,
+        rules: ProjectRules = ProjectRules(),
     ) -> list:
         """Run advisory quality checks for this group (see :mod:`i18n.translation_quality_review`)."""
         from i18n.translation_quality_review import collect_findings_for_group
@@ -693,6 +695,7 @@ class TranslationGroup():
             locales,
             latin_ignore_patterns=latin_ignore_patterns,
             use_builtin_exclusions=use_builtin_exclusions,
+            rules=rules,
         )
 
     def has_translation_changes(self, other: 'TranslationGroup') -> bool:

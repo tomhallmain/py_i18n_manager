@@ -5,7 +5,8 @@ into :class:`~i18n.invalid_translation_groups.TranslationQualityFindings` when
 :data:`~i18n.translation_manager_results.TranslationAction.QUALITY_REVIEW` runs.
 
 Per-project settings (see :class:`utils.settings_manager.SettingsManager`): excluded msgids,
-custom rules, and LLM catalog token budget per batch.
+custom rules, and LLM catalog token budget per batch. Protected texts and terms come from the
+project's rules file (see :mod:`i18n.project_rules`).
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ if TYPE_CHECKING:
     from utils.settings_manager import SettingsManager
 
 from .invalid_translation_groups import QualityReviewFinding, TranslationQualityFindings
-from .protected_text import keeps_protected_text
+from .project_rules import ProjectRules, for_locale, whole_text_pattern
+from .protected_text import keeps_protected_text, remove_protected_text
 from .script_utils import is_latin_char
 from .text_scrub import scrub_dynamic_segments
 from .translation_group import TranslationGroup, TranslationKey
@@ -110,6 +112,7 @@ def collect_findings_for_group(
     locales: List[str],
     latin_ignore_patterns: Sequence[str] = (),
     use_builtin_exclusions: bool = True,
+    rules: ProjectRules = ProjectRules(),
 ) -> List[QualityReviewFinding]:
     """Return advisory findings for one translation group (built-in heuristics only)."""
     findings: List[QualityReviewFinding] = []
@@ -129,13 +132,15 @@ def collect_findings_for_group(
         if not text or not text.strip():
             continue
         tstrip = text.strip()
-        if not keeps_protected_text(base, tstrip):
+        if not keeps_protected_text(base, tstrip, rules.protected_patterns):
             protected_text_locales.append(loc)
         # DEBUG PROBE DISABLED (keep helper method for quick future investigations):
         # if base_language(loc) == "ru":
         #     _debug_heuristic_probe(mid, loc, tstrip, latin_ignore_patterns)
         if Utils.is_non_latin_script_locale(loc):
-            scrubbed = _scrub_for_latin_checks(tstrip, latin_ignore_patterns)
+            own_text = remove_protected_text(base, tstrip, rules.protected_patterns)
+            own_text = _remove_latin_terms(own_text, loc, rules)
+            scrubbed = _scrub_for_latin_checks(own_text, latin_ignore_patterns)
             if _scrubbed_has_significant_latin_run(scrubbed):
                 latin_in_cjk_locales.append(loc)
             if _scrubbed_has_isolated_latin_letter(scrubbed):
@@ -361,6 +366,15 @@ def _scrub_for_latin_checks(text: str, latin_ignore_patterns: Sequence[str]) -> 
     return _apply_latin_ignore_patterns(scrub_dynamic_segments(text), latin_ignore_patterns)
 
 
+def _remove_latin_terms(text: str, locale: str, rules: ProjectRules) -> str:
+    """Drop the glossary terms that the project's rules keep in Latin letters in *locale*."""
+    for term in rules.terms:
+        translation = for_locale(term.translations, locale)
+        if translation and _contains_latin_letter(translation):
+            text = whole_text_pattern(translation, re.IGNORECASE).sub(" ", text)
+    return text
+
+
 def _contains_latin_letter(text: str) -> bool:
     for ch in text:
         if is_latin_char(ch):
@@ -490,6 +504,7 @@ def collect_quote_style_findings(
     default_locale: str,
     quote_style_overrides: Optional[Dict[str, str]] = None,
     excluded_msgids: AbstractSet[str] = frozenset(),
+    rules: ProjectRules = ProjectRules(),
 ) -> List[QualityReviewFinding]:
     """Flag translations whose quote characters don't match the locale's expected style.
 
@@ -501,7 +516,9 @@ def collect_quote_style_findings(
     outliers (a value using neither the dominant nor the expected style).
     """
     overrides = quote_style_overrides or {}
-    dominant_by_locale = compute_dominant_quote_style_by_locale(translations, locales, default_locale)
+    dominant_by_locale = compute_dominant_quote_style_by_locale(
+        translations, locales, default_locale, rules.protected_patterns
+    )
 
     findings: List[QualityReviewFinding] = []
     for group in translations.values():
@@ -513,7 +530,7 @@ def collect_quote_style_findings(
         for loc in locales:
             if loc == default_locale:
                 continue
-            detected = detect_translation_quote_style(group, loc, default_locale)
+            detected = detect_translation_quote_style(group, loc, default_locale, rules.protected_patterns)
             if detected is None:
                 continue
             expected = _effective_valid_quote_style(loc, overrides, dominant_by_locale)
@@ -536,6 +553,7 @@ def collect_project_quality_findings(
     latin_ignore_patterns: Sequence[str] = (),
     use_builtin_exclusions: bool = True,
     quote_style_overrides: Optional[Dict[str, str]] = None,
+    rules: ProjectRules = ProjectRules(),
 ) -> TranslationQualityFindings:
     """Scan the full in-memory catalog for built-in advisory signals."""
     loc_list = list(locales)
@@ -549,6 +567,7 @@ def collect_project_quality_findings(
                 excluded,
                 tuple(latin_ignore_patterns),
                 use_builtin_exclusions=use_builtin_exclusions,
+                rules=rules,
             )
         )
     rows.extend(
@@ -558,6 +577,7 @@ def collect_project_quality_findings(
             default_locale,
             quote_style_overrides=quote_style_overrides,
             excluded_msgids=excluded,
+            rules=rules,
         )
     )
     return TranslationQualityFindings(findings=rows)

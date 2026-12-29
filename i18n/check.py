@@ -53,6 +53,12 @@ def _load_project(project, default_locale):
     if manager.unreadable_files:
         raise CheckError(_("Files that could not be read: {0}").format(", ".join(manager.unreadable_files)))
 
+    rules = manager.load_project_rules()
+    if rules.errors:
+        raise CheckError("\n".join([
+            _("The rules file has errors: {0}").format(manager.get_project_rules_path()), *rules.errors,
+        ]))
+
     groups = [group for group in manager.translations.values() if group.is_in_base]
     if not groups:
         raise CheckError(_("No translations found in {0}").format(project))
@@ -61,10 +67,10 @@ def _load_project(project, default_locale):
         # gettext shows the msgid where the original's own catalog has no text.
         if manager._project_type == ProjectType.PYTHON and not group.get_translation_as_text(default_locale).strip():
             group.values.pop(default_locale, None)
-    return groups, manager.locales
+    return groups, manager.locales, rules
 
 
-def _collect(groups, locales, default_locale, only_locales):
+def _collect(groups, locales, rules, default_locale, only_locales):
     from i18n.translation_checks import find_problems
     from utils.settings_manager import SettingsManager
     from utils.translations import _
@@ -77,7 +83,12 @@ def _collect(groups, locales, default_locale, only_locales):
     return [
         (group, finding)
         for group in groups
-        for finding in find_problems(group, translated_locales, ignore_patterns=ignore_patterns)
+        for finding in find_problems(
+            group,
+            translated_locales,
+            ignore_patterns=ignore_patterns,
+            protected_patterns=rules.protected_patterns,
+        )
         if not only_locales or finding.locale in only_locales
     ]
 
@@ -119,8 +130,8 @@ def _as_text(found, errors, hints):
 def _run(args):
     from i18n.translation_checks import SEVERITY_ERROR
 
-    groups, locales = _load_project(args.project, args.default_locale)
-    found = _collect(groups, locales, args.default_locale, args.locale)
+    groups, locales, rules = _load_project(args.project, args.default_locale)
+    found = _collect(groups, locales, rules, args.default_locale, args.locale)
     errors = sum(finding.severity == SEVERITY_ERROR for _group, finding in found)
     hints = len(found) - errors
     output = (_as_json if args.format == "json" else _as_text)(found, errors, hints)

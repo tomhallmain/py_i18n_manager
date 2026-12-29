@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import re
 from enum import Enum
-from typing import TYPE_CHECKING, Dict, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, Optional, Pattern, Sequence, Tuple
 
 from .protected_text import remove_protected_text
 
@@ -168,20 +168,24 @@ def default_valid_quote_style(locale: str) -> Optional[QuoteStyle]:
 
 
 def detect_translation_quote_style(
-    group: "TranslationGroup", locale: str, default_locale: str
+    group: "TranslationGroup",
+    locale: str,
+    default_locale: str,
+    protected_patterns: Sequence[Pattern[str]] = (),
 ) -> Optional[QuoteStyle]:
     """Quote style of a translation, apart from the quotes in protected text (``EDITOR="code"``)."""
     text = group.get_translation(locale)
     if not text or not str(text).strip():
         return None
     original = group.get_translation_as_text(default_locale)
-    return detect_quote_style(remove_protected_text(original, str(text)))
+    return detect_quote_style(remove_protected_text(original, str(text), protected_patterns))
 
 
 def compute_dominant_quote_style_by_locale(
     translations: Dict["TranslationKey", "TranslationGroup"],
     locales: Sequence[str],
     default_locale: str,
+    protected_patterns: Sequence[Pattern[str]] = (),
 ) -> Dict[str, QuoteStyle]:
     """Scan the whole catalog and return the most-used quote style per non-default locale.
 
@@ -192,7 +196,7 @@ def compute_dominant_quote_style_by_locale(
         for loc in locales:
             if loc == default_locale:
                 continue
-            style = detect_translation_quote_style(group, loc, default_locale)
+            style = detect_translation_quote_style(group, loc, default_locale, protected_patterns)
             if style is None:
                 continue
             locale_counts = counts.setdefault(loc, {})

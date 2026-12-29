@@ -49,10 +49,28 @@ From the repo root, for any supported project:
 python -m i18n.check <project> [--locale de] [--default-locale en] [--format text|json] [--strict]
 ```
 
-It reports missing translations and errors in placeholders, brackets, spaces, newlines, character
-sets and protected text (options, commands, file names). It writes nothing and ignores the app's
+It reports missing translations and errors in placeholders, brackets, spaces, newlines and
+character sets, and changed protected text (options, commands, file names). It writes nothing and ignores the app's
 settings, so the findings are the same on every machine. Exit code: 0 without errors, 1 with errors
-(with `--strict` also for hints), 2 if the project cannot be read.
+(with `--strict` also for hints), 2 if the project or its rules file cannot be read. Changed
+protected text is a hint; the quality review's other heuristics run only in the app.
+
+## Project rules
+
+`i18n-rules.toml` in the project's locale folder, versioned with the project, tells the quality
+review and the command line check what stays untranslated:
+
+```toml
+protected = ["app-release", "GitHub"]      # in addition to options, commands and file names
+protected_patterns = ['\[[a-z_.]+\]']      # regular expressions
+
+[[terms]]
+source = "asset"
+ja = "Asset"                               # terms in Latin letters are fine in other scripts
+```
+
+The quality review window opens the file with "Rules file...". Project settings in the app keep
+applying alongside it.
 
 ## Running Tests
 

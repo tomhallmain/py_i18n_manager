@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Dict, Iterable, List, Optional, Set
 
+from .project_rules import RULES_FILE_NAME, ProjectRules, load_project_rules
 from .translation_group import TranslationGroup, TranslationKey
 from .translation_manager_results import TranslationManagerResults, TranslationAction
 from .invalid_translation_groups import InvalidTranslationGroups
@@ -104,6 +105,14 @@ class I18NManagerBase(ABC):
             )
         return {}
 
+    def get_project_rules_path(self) -> str:
+        """Where the project's rules file is, or would be."""
+        return os.path.join(self._directory, self._locale_dir, RULES_FILE_NAME)
+
+    def load_project_rules(self) -> ProjectRules:
+        """Read the project's rules file."""
+        return load_project_rules(self.get_project_rules_path())
+
     def _total_locales_for_statistics(self, results: TranslationManagerResults) -> int:
         """How many locales to report on ``results`` (bundle managers use ``self.locales``)."""
         if self.locales:
@@ -123,6 +132,8 @@ class I18NManagerBase(ABC):
         if action == TranslationAction.QUALITY_REVIEW:
             from i18n.translation_quality_review import collect_project_quality_findings
 
+            rules = self.load_project_rules()
+            results.project_rule_errors = list(rules.errors)
             results.quality_findings = collect_project_quality_findings(
                 self.translations,
                 self.locales,
@@ -131,6 +142,7 @@ class I18NManagerBase(ABC):
                 self.get_quality_review_script_ignore_patterns(),
                 use_builtin_exclusions=self.get_quality_review_use_builtin_exclusions(),
                 quote_style_overrides=self.get_quality_review_quote_style_overrides(),
+                rules=rules,
             )
         else:
             results.invalid_groups = self.get_invalid_translations()

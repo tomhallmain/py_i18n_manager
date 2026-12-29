@@ -1,5 +1,7 @@
 """Tests for :mod:`i18n.protected_text`."""
 
+import re
+
 import pytest
 
 from i18n.protected_text import find_protected_spans, keeps_protected_text, remove_protected_text
@@ -48,6 +50,14 @@ def test_ordinary_text_is_not_protected(text):
 ])
 def test_keeps_protected_text(original, translation, expected):
     assert keeps_protected_text(original, translation) is expected
+
+
+def test_extra_patterns():
+    patterns = [re.compile("GitHub"), re.compile("x*")]
+    assert keeps_protected_text("Open GitHub", "GitHub öffnen", patterns)
+    assert not keeps_protected_text("Open GitHub", "Гитхаб", patterns)
+    assert keeps_protected_text("Open GitHub", "Гитхаб")
+    assert "GitHub" not in remove_protected_text("Open GitHub", "Открыть GitHub", patterns)
 
 
 def test_remove_protected_text_leaves_the_rest():
