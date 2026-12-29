@@ -82,6 +82,15 @@ or `[[rules]]`, as hints.
 The quality review window opens the file with "Rules file...". Project settings in the app keep
 applying alongside it.
 
+## Correction lists
+
+"Export Correction List" in the All Translations window saves the catalog as a TSV file for
+proofreading, for all or some locales. Each row has a locale, `msgctxt`, `msgid` and the `current`
+text; corrections go into `proposed`, reasons into `note`. Projects whose keys are not the source
+text also get a `source` column. Stale entries are left out. In all columns, backslash, tab, newline
+and carriage return are written as `\\`, `\t`, `\n` and `\r`. In a spreadsheet, import all
+columns as text, or values such as `=...` or `007` change.
+
 ## Running Tests
 
 From the repo root (its `pytest.ini` and `conftest.py` keep the tests out of your real

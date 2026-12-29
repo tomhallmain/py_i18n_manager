@@ -15,6 +15,7 @@ from i18n.translation_checks import other_error_name
 from i18n.translation_group import TranslationGroup, TranslationKey
 from ui.app_style import AppStyle
 from ui.translation_windows.base_translation_window import BaseTranslationWindow
+from ui.translation_windows.correction_list_export import export_correction_list
 from ui.translation_windows.replace_key_window import ReplaceKeyWindow
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.config import config_manager
@@ -136,12 +137,19 @@ class AllTranslationsWindow(BaseTranslationWindow):
             _("Replace the selected translation key with a new one, carrying over its translations")
         )
 
+        self.export_btn = QPushButton(_("Export Correction List"))
+        self.export_btn.clicked.connect(self.export_correction_list)
+        self.export_btn.setToolTip(
+            _("Save all translations as a TSV file for proofreading, with a column for corrections")
+        )
+
         button_layout.addWidget(save_btn)
         button_layout.addWidget(close_btn)
         button_layout.addWidget(self.exclusions_btn)
         button_layout.addWidget(self.find_replace_btn)
         button_layout.addWidget(self.revert_btn)
         button_layout.addWidget(self.replace_key_btn)
+        button_layout.addWidget(self.export_btn)
         button_layout.addWidget(self.unicode_toggle)
         layout.addLayout(button_layout)
         
@@ -808,6 +816,16 @@ class AllTranslationsWindow(BaseTranslationWindow):
             if reply != QMessageBox.StandardButton.Yes:
                 return
         self.load_data(self.all_translations, self.all_locales)
+
+    def export_correction_list(self):
+        """Export the whole catalog, whatever the table is filtered by."""
+        if not self.all_translations or not self.all_locales:
+            QMessageBox.information(self, _("No Data"), _("There are no translations to export."))
+            return
+        export_correction_list(
+            self, self.all_translations, self.all_locales, self.default_locale, self.project_path,
+            self._has_unsaved_changes(),
+        )
 
     def open_find_replace_dialog(self):
         if not self.all_translations or not self.all_locales:
