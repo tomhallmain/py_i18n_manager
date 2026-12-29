@@ -16,6 +16,7 @@ from i18n.translation_group import TranslationGroup, TranslationKey
 from ui.app_style import AppStyle
 from ui.translation_windows.base_translation_window import BaseTranslationWindow
 from ui.translation_windows.correction_list_export import export_correction_list
+from ui.translation_windows.correction_list_import import import_correction_list
 from ui.translation_windows.replace_key_window import ReplaceKeyWindow
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.config import config_manager
@@ -143,6 +144,10 @@ class AllTranslationsWindow(BaseTranslationWindow):
             _("Save all translations as a TSV file for proofreading, with a column for corrections")
         )
 
+        self.import_btn = QPushButton(_("Import Correction List"))
+        self.import_btn.clicked.connect(self.import_correction_list)
+        self.import_btn.setToolTip(_("Preview the corrections in a TSV file and apply the chosen ones"))
+
         button_layout.addWidget(save_btn)
         button_layout.addWidget(close_btn)
         button_layout.addWidget(self.exclusions_btn)
@@ -150,6 +155,7 @@ class AllTranslationsWindow(BaseTranslationWindow):
         button_layout.addWidget(self.revert_btn)
         button_layout.addWidget(self.replace_key_btn)
         button_layout.addWidget(self.export_btn)
+        button_layout.addWidget(self.import_btn)
         button_layout.addWidget(self.unicode_toggle)
         layout.addLayout(button_layout)
         
@@ -826,6 +832,32 @@ class AllTranslationsWindow(BaseTranslationWindow):
             self, self.all_translations, self.all_locales, self.default_locale, self.project_path,
             self._has_unsaved_changes(),
         )
+
+    def import_correction_list(self):
+        if not self.all_translations or not self.all_locales:
+            QMessageBox.information(self, _("No Data"), _("There are no translations to correct."))
+            return
+        # The import reloads the table, which would drop them.
+        if self._has_unsaved_changes():
+            QMessageBox.information(
+                self, _("Import Correction List"), _("Save or revert the changes in the table first.")
+            )
+            return
+        import_correction_list(
+            self, self.all_translations, self.all_locales, self._answer_checker(), self.project_path,
+            self._apply_corrections,
+        )
+
+    def _apply_corrections(self, corrections):
+        """Put the proposed texts into the catalog and the table, and have them written."""
+        changes_by_locale = {}
+        for correction in corrections:
+            locale, text = correction.row["locale"], correction.row["proposed"]
+            self.all_translations[correction.key].add_translation(locale, text)
+            changes_by_locale.setdefault(locale, []).append((correction.key, text))
+        for locale, changes in changes_by_locale.items():
+            self.translation_updated.emit(locale, changes)
+        self.load_data(self.all_translations, self.all_locales)
 
     def open_find_replace_dialog(self):
         if not self.all_translations or not self.all_locales:

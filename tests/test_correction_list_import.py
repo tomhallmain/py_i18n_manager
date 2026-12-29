@@ -1,0 +1,136 @@
+"""Tests for the preview and the import of correction lists."""
+
+import os
+from unittest.mock import patch
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+pytest.importorskip("PyQt6.QtWidgets")
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
+
+from i18n.correction_list import compare_rows, read_rows
+from i18n.translation_checks import AnswerChecker
+from i18n.translation_group import TranslationGroup
+from test_utils import isolated_settings_and_cache_env
+from ui.translation_windows.correction_preview import CorrectionPreviewDialog
+
+_MODULE = "ui.translation_windows.correction_list_import"
+_CONTENT = (
+    "locale\tmsgctxt\tmsgid\tcurrent\tproposed\n"
+    "de\t\tOpen {0}\tAuf {0}\t{0} öffnen\n"
+    "de\t\tClose {0}\tZu {0}\tSchließen\n"
+    "de\t\tSave\talt\tSichern\n"
+    "de\tbroken\n"
+).encode("utf-8")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def app():
+    yield QApplication.instance() or QApplication([])
+
+
+def _translations():
+    translations = {}
+    for msgid, text in (("Open {0}", "Auf {0}"), ("Close {0}", "Zu {0}"), ("Save", "Speichern")):
+        group = TranslationGroup(msgid, is_in_base=True)
+        group.add_translation("de", text)
+        translations[group.key] = group
+    return translations
+
+
+def _dialog():
+    rows, errors = read_rows(_CONTENT)
+    corrections = compare_rows(rows, _translations(), ["de"], AnswerChecker("en"))
+    return CorrectionPreviewDialog(None, corrections, errors)
+
+
+def test_only_applicable_and_failed_rows_can_be_checked():
+    dialog = _dialog()
+    model = dialog.model
+    role = Qt.ItemDataRole.CheckStateRole
+    assert [model.data(model.index(row, 0), role) for row in range(3)] == [
+        Qt.CheckState.Checked, Qt.CheckState.Unchecked, None
+    ]
+    assert [c.row["msgid"] for c in dialog.selected()] == ["Open {0}"]
+    assert model.setData(model.index(1, 0), Qt.CheckState.Checked.value, role)
+    assert not model.setData(model.index(2, 0), Qt.CheckState.Checked.value, role)
+    assert len(dialog.selected()) == 2
+    for row in range(2):
+        model.setData(model.index(row, 0), Qt.CheckState.Unchecked.value, role)
+    assert not dialog.apply_button.isEnabled()
+
+
+def test_status_filter_keeps_the_selection():
+    dialog = _dialog()
+    assert dialog.proxy.rowCount() == 3
+    dialog.status_filter.setCurrentIndex(dialog.status_filter.findData("differs"))
+    assert dialog.proxy.rowCount() == 1
+    assert len(dialog.selected()) == 1
+    assert "5" in dialog.line_errors.toPlainText()
+
+
+class TestWindow:
+    def setup_method(self):
+        self._env_ctx = isolated_settings_and_cache_env(prefix=".tmp_correction_list_import_")
+        self._env_ctx.__enter__()
+        from ui.translation_windows.all_translations_window import AllTranslationsWindow
+
+        self.window = AllTranslationsWindow(parent=None, project_path=None)
+        self.translations = _translations()
+        self.window.load_data(self.translations, ["de"])
+        self.updates = []
+        self.window.translation_updated.connect(lambda *args: self.updates.append(args))
+
+    def teardown_method(self):
+        self.window.deleteLater()
+        self._env_ctx.__exit__(None, None, None)
+
+    def _import(self, path, code=QDialog.DialogCode.Accepted, reply=QMessageBox.StandardButton.No, save_as=""):
+        with patch(f"{_MODULE}.QFileDialog.getOpenFileName", return_value=(str(path), "")), \
+                patch(f"{_MODULE}.QFileDialog.getSaveFileName", return_value=(str(save_as), "")), \
+                patch.object(CorrectionPreviewDialog, "exec", return_value=code) as preview, \
+                patch.object(QMessageBox, "question", return_value=reply), \
+                patch.object(QMessageBox, "information"), \
+                patch.object(QMessageBox, "critical") as critical:
+            self.window.import_btn.click()
+        return preview, critical
+
+    def _texts(self):
+        return [group.get_translation("de") for group in self.translations.values()]
+
+    def test_applies_the_checked_rows_and_saves_the_others(self, tmp_path):
+        path, rest = tmp_path / "list.tsv", tmp_path / "rest.tsv"
+        path.write_bytes(_CONTENT)
+        self._import(path, reply=QMessageBox.StandardButton.Yes, save_as=rest)
+
+        assert self._texts() == ["{0} öffnen", "Zu {0}", "Speichern"]
+        assert self.window.table.item(0, 1).text() == "{0} öffnen"
+        (locale, changes), = self.updates
+        assert locale == "de" and changes == [(list(self.translations)[0], "{0} öffnen")]
+        rows, errors = read_rows(rest.read_bytes())
+        assert [row["msgid"] for row in rows] == ["Close {0}", "Save"] and errors == []
+
+    def test_cancelled_preview_changes_nothing(self, tmp_path):
+        path = tmp_path / "list.tsv"
+        path.write_bytes(_CONTENT)
+        self._import(path, code=QDialog.DialogCode.Rejected)
+        assert self._texts() == ["Auf {0}", "Zu {0}", "Speichern"] and self.updates == []
+
+    def test_unreadable_file_is_reported(self, tmp_path):
+        path = tmp_path / "list.tsv"
+        path.write_bytes(b"sprache\tmsgid\n")
+        preview, critical = self._import(path)
+        critical.assert_called_once()
+        preview.assert_not_called()
+
+    def test_unsaved_changes_have_to_be_saved_first(self, tmp_path):
+        path = tmp_path / "list.tsv"
+        path.write_bytes(_CONTENT)
+        self.window.table.item(2, 1).setText("Sichern")
+        preview, _critical = self._import(path)
+        preview.assert_not_called()
+        assert self.window.table.item(2, 1).text() == "Sichern"

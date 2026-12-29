@@ -91,6 +91,13 @@ text also get a `source` column. Stale entries are left out. In all columns, bac
 and carriage return are written as `\\`, `\t`, `\n` and `\r`. In a spreadsheet, import all
 columns as text, or values such as `=...` or `007` change.
 
+"Import Correction List" reads such a file, with the columns in any order, and shows a preview. Only
+entries whose text is still exactly `current` can be corrected. Applicable rows are selected; rows
+with a failed check can be selected too. The app then applies them, writes the translation files and
+offers to save the remaining rows with the reason in `note`. Lists of values (Rails) cannot be
+corrected this way. Spreadsheets can put quotes around texts with commas or quotes when saving, so
+that entries no longer match; an editor that saves plain TSV avoids that.
+
 ## Running Tests
 
 From the repo root (its `pytest.ini` and `conftest.py` keep the tests out of your real
