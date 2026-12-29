@@ -183,6 +183,11 @@ class TestGetInvalidTranslations:
         result = self.mgr.get_invalid_translations()
         assert any("fr" in locs for _, locs in result.invalid_index_locale_groups)
 
+    def test_changed_protected_text_is_an_other_error(self):
+        self._add_group("hint", "Pass --no-upload", {"fr": "Utilisez --no\u2011upload"})
+        result = self.mgr.get_invalid_translations()
+        assert [locs for _key, locs in result.other_error_locale_groups] == [["fr"]]
+
     def test_valid_translations_produce_no_errors(self):
         self._add_group("greeting", "Hello", {"fr": "Bonjour"})
         result = self.mgr.get_invalid_translations()

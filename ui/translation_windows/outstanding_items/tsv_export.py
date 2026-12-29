@@ -87,6 +87,7 @@ def export_columns():
         ("invalid_leading_space", _("Invalid Leading Space")),
         ("invalid_newline", _("Invalid Newline")),
         ("invalid_character_set", _("Invalid Character Set")),
+        ("other_errors", _("Other Errors")),
         ("invalid_locale_values", _("Invalid Locale Values")),
         ("filled", _("Filled Locales")),
         ("still_outstanding", _("Still Outstanding")),
@@ -148,6 +149,7 @@ def export_outstanding_to_tsv(
         invalid_leading_space = set(invalid_locales.invalid_leading_space_locales)
         invalid_newline = set(invalid_locales.invalid_newline_locales)
         invalid_character_set = set(invalid_locales.invalid_character_set_locales)
+        other_errors = set(invalid_locales.other_error_locales)
 
         all_error_locales = (
             missing
@@ -156,6 +158,7 @@ def export_outstanding_to_tsv(
             | invalid_leading_space
             | invalid_newline
             | invalid_character_set
+            | other_errors
         )
 
         default_value = group.get_translation_as_text(default_locale)
@@ -183,6 +186,7 @@ def export_outstanding_to_tsv(
             "invalid_leading_space": format_locale_list(invalid_leading_space, locales),
             "invalid_newline": format_locale_list(invalid_newline, locales),
             "invalid_character_set": format_locale_list(invalid_character_set, locales),
+            "other_errors": format_locale_list(other_errors, locales),
             "invalid_locale_values": truncate_export_text(invalid_locale_values),
             "filled": format_locale_list(set(filled), locales),
             "still_outstanding": format_locale_list(still_outstanding, locales),
@@ -201,6 +205,7 @@ def export_outstanding_to_tsv(
                 "invalid_leading_space": invalid_leading_space,
                 "invalid_newline": invalid_newline,
                 "invalid_character_set": invalid_character_set,
+                "other_errors": other_errors,
                 "group": group,
                 "filled_locale_values": filled_locale_values,
                 "also_applied_to": [k for k in duplicate_groups.get(key, []) if k != key],
@@ -259,6 +264,7 @@ def export_outstanding_to_tsv(
                     (_("Invalid leading-space locales: {0}"), detail["invalid_leading_space"]),
                     (_("Invalid newline locales: {0}"), detail["invalid_newline"]),
                     (_("Invalid character-set locales: {0}"), detail["invalid_character_set"]),
+                    (_("Locales with other errors: {0}"), detail["other_errors"]),
                 ]
                 for template, locales_set in category_rows:
                     if locales_set:
@@ -268,7 +274,7 @@ def export_outstanding_to_tsv(
                 error_locales = (
                     detail["missing"] | detail["invalid_unicode"] | detail["invalid_braces"]
                     | detail["invalid_leading_space"] | detail["invalid_newline"]
-                    | detail["invalid_character_set"]
+                    | detail["invalid_character_set"] | detail["other_errors"]
                 )
                 f.write("- " + _("Invalid locale values: {0}").format(
                     escape_markdown(format_locale_value_pairs(detail["group"], error_locales, locales)),

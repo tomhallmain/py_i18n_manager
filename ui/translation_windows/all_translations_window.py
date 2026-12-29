@@ -17,7 +17,7 @@ from ui.translation_windows.base_translation_window import BaseTranslationWindow
 from ui.translation_windows.replace_key_window import ReplaceKeyWindow
 from ui.quality_review_exclusions_dialog import QualityReviewExclusionsDialog
 from utils.config import config_manager
-from utils.globals import TranslationStatus, TranslationFilter
+from utils.globals import QualityHeuristicKind, TranslationStatus, TranslationFilter
 from utils.translations import _
 
 # Minimum column widths: key column fits keys like "en.views.projects.created_at"; others slightly less
@@ -232,12 +232,17 @@ class AllTranslationsWindow(BaseTranslationWindow):
                     cell_statuses.add(TranslationStatus.INVALID_NEWLINE)
                 if locale in invalid_locales.invalid_character_set_locales:
                     cell_statuses.add(TranslationStatus.INVALID_CHARACTER_SET)
+                if locale in invalid_locales.other_error_locales:
+                    cell_statuses.add(TranslationStatus.OTHER_ERRORS)
 
                 # Store status in cache
                 self.status_cache[(row, col)] = cell_statuses
 
+                # The tooltip names the error; "Other Errors" is only the filter's category.
                 item.setToolTip("\n".join(
-                    [status.get_translated_value() for status in cell_statuses]))
+                    QualityHeuristicKind.PROTECTED_TEXT_CHANGED.get_display_name()
+                    if status == TranslationStatus.OTHER_ERRORS else status.get_translated_value()
+                    for status in cell_statuses))
 
                 # Highlight problematic cells with custom colors based on severity
                 if TranslationStatus.MISSING in cell_statuses:

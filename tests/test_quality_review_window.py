@@ -101,6 +101,19 @@ class TestTranslationQualityReviewWindow:
 
     # -- grouped-finding rendering ------------------------------------------------
 
+    def test_detail_marks_stale_entries(self):
+        current = self._make_group("Pass --notes", {"en": "Pass --notes", "de": "--Notizen angeben"})
+        stale = self._make_group("Use --quiet", {"en": "Use --quiet", "de": "--leise verwenden"})
+        stale.is_in_base = False
+        self.window._i18n_manager = _FakeI18nManager({g.key: g for g in (current, stale)})
+
+        rows = self.window._build_heuristic_rows(self._findings_from_groups([current, stale], ["en", "de"]))
+
+        marker = _("Stale entry, not in the base file.")
+        assert {r["key_msgid"]: marker in r["detail"] for r in rows} == {
+            "Pass --notes": False, "Use --quiet": True,
+        }
+
     def test_grouped_latin_in_cjk_finding_renders_one_row_with_locales_listed(self):
         group = self._make_group(
             "shared.term",

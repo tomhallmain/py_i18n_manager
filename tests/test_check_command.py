@@ -1,4 +1,4 @@
-"""Tests for ``python -m i18n.check``.
+"""Tests for ``python -m i18n.check`` and ``python -m i18n.check_quality``.
 
 Each runs in a subprocess: the command points the process's user paths elsewhere, and
 modules other tests have imported would hide what it loads itself.
@@ -20,12 +20,12 @@ import runpy, sys
 class _Block:
     def find_spec(self, name, path=None, target=None):
         if name.split(".")[0] in ("PyQt6", "ui", "lib"):
-            raise AssertionError("i18n.check imported " + name)
+            raise AssertionError("the command imported " + name)
         return None
 
 sys.meta_path.insert(0, _Block())
 sys.path.insert(0, sys.argv.pop(1))
-runpy.run_module("i18n.check", run_name="__main__", alter_sys=True)
+runpy.run_module(sys.argv.pop(1), run_name="__main__", alter_sys=True)
 """
 
 
@@ -76,6 +76,7 @@ def test_valid_project_exits_with_0_and_writes_nothing(tmp_path, home):
     before = _files(project)
     result = _run(home, project)
     assert result.returncode == 0, result.stderr
+    assert str(project) in result.stderr
     assert _files(project) == before
     assert list(home.iterdir()) == []
 
@@ -89,31 +90,50 @@ def test_findings_exit_with_1_and_json_is_the_whole_output(tmp_path, home):
     assert result.returncode == 1, result.stderr
     data = json.loads(result.stdout)
     assert data["format_version"] == 1
-    assert (data["errors"], data["hints"]) == (2, 1)
+    assert (data["errors"], data["hints"]) == (3, 0)
     found = {(f["check"], f["severity"], f["locale"], f["msgid"], f["text"]) for f in data["findings"]}
     assert found == {
         ("placeholders", "error", "de", "Hello {0}", "Grüße {1}"),
-        ("protected_text", "hint", "de", "Use --notes", "--Notizen verwenden"),
+        ("protected_text", "error", "de", "Use --notes", "--Notizen verwenden"),
         ("missing", "error", "de", "Open", ""),
     }
 
 
-def test_hints_change_the_exit_code_only_with_strict(tmp_path, home):
-    project = _gettext_project(tmp_path / "p", de={"Use --notes": "--Notizen verwenden"})
-    assert _run(home, project).returncode == 0
-    assert _run(home, project, "--strict").returncode == 1
+def test_non_breaking_hyphen_in_an_option_is_an_error(tmp_path, home):
+    original = "gh (GitHub CLI) is not installed; install it, run `gh auth login`, or pass --no-upload."
+    translation = (
+        "gh (GitHub CLI) n’est pas installé\u202f; installez\u2011le, "
+        "exécutez `gh auth login` ou utilisez {0}upload."
+    )
+    project = _gettext_project(tmp_path / "p", fr={original: translation.format("--no\u2011")})
+    result = _run(home, project, "--format", "json")
+    assert result.returncode == 1, result.stderr
+    assert [f["check"] for f in json.loads(result.stdout)["findings"]] == ["protected_text"]
+
+    fixed = _gettext_project(tmp_path / "fixed", fr={original: translation.format("--no-")})
+    assert _run(home, fixed).returncode == 0
 
 
 def test_rules_file_applies_and_its_errors_exit_with_2(tmp_path, home):
     project = _gettext_project(tmp_path / "p", de={"Open GitHub": "Git-Hub öffnen"})
-    assert _run(home, project, "--strict").returncode == 0
+    assert _run(home, project).returncode == 0
     rules = project / "locale" / "i18n-rules.toml"
     rules.write_text('protected = ["GitHub"]', encoding="utf-8")
-    assert _run(home, project, "--strict").returncode == 1
+    assert _run(home, project).returncode == 1
     rules.write_text("protected_patterns = ['[']", encoding="utf-8")
     result = _run(home, project)
     assert result.returncode == 2
     assert "protected_patterns[1]" in result.stderr
+
+
+def test_stale_entries_are_skipped_and_counted(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Open": "Öffnen"})
+    with open(project / "locale" / "de" / "LC_MESSAGES" / "base.po", "a", encoding="utf-8") as f:
+        f.write(_entry("Use --notes", "--Notizen verwenden"))
+    result = _run(home, project)
+    assert result.returncode == 0, result.stdout
+    # One entry checked, one skipped.
+    assert result.stderr.splitlines()[-1].count(" 1 ") == 2
 
 
 def test_untranslated_default_locale_is_not_a_finding(tmp_path, home):
@@ -152,7 +172,34 @@ def test_unreadable_ruby_file_exits_with_2(tmp_path, home):
     assert "de.yml" in result.stderr
 
 
-def test_imports_no_user_interface(tmp_path, home):
+def test_quality_review_reports_hints_and_marks_stale_entries(tmp_path, home):
+    project = _gettext_project(tmp_path / "p", de={"Pass --notes": "--Notizen angeben"})
+    with open(project / "locale" / "de" / "LC_MESSAGES" / "base.po", "a", encoding="utf-8") as f:
+        f.write(_entry("Use --quiet", "--leise verwenden"))
+    before = _files(project)
+    command = ("-m", "i18n.check_quality")
+
+    result = _run(home, project, "--format", "json", command=command)
+    assert result.returncode == 0, result.stderr
+    found = {
+        (f["signal"], tuple(f["locales"]), f["msgid"], f["texts"]["de"], f["stale"])
+        for f in json.loads(result.stdout)["findings"]
+    }
+    assert found == {
+        ("protected_text_changed", ("de",), "Pass --notes", "--Notizen angeben", False),
+        ("protected_text_changed", ("de",), "Use --quiet", "--leise verwenden", True),
+    }
+    assert _files(project) == before
+    assert list(home.iterdir()) == []
+
+    result = _run(home, project, "--strict", command=command)
+    assert result.returncode == 1, result.stderr
+    assert "--leise verwenden" in result.stdout
+    assert _run(home, tmp_path / "absent", command=command).returncode == 2
+
+
+@pytest.mark.parametrize("module", ["i18n.check", "i18n.check_quality"])
+def test_imports_no_user_interface(tmp_path, home, module):
     project = _gettext_project(tmp_path / "p", de={"Hello": "Hallo"})
-    result = _run(home, REPO_ROOT, project, command=("-c", _BLOCKED_IMPORTS_RUNNER))
+    result = _run(home, REPO_ROOT, module, project, command=("-c", _BLOCKED_IMPORTS_RUNNER))
     assert result.returncode == 0, result.stderr

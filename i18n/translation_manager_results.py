@@ -74,7 +74,7 @@ class TranslationManagerResults:
 
     # Advisory quality review (only for TranslationAction.QUALITY_REVIEW)
     quality_findings: Optional[TranslationQualityFindings] = None
-    # Errors in the project's rules file; the review used its valid parts
+    # Errors in the project's rules file; its valid parts were used
     project_rule_errors: List[str] = field(default_factory=list)
     
     # PO/MO file update tracking
@@ -230,6 +230,8 @@ class TranslationManagerResults:
                 lines.append(f"- Invalid Newlines: {error_counts['invalid_newlines']}")
             if error_counts['invalid_character_set']:
                 lines.append(f"- Invalid Character Set: {error_counts['invalid_character_set']}")
+            if error_counts['other_errors']:
+                lines.append(f"- Other Errors: {error_counts['other_errors']}")
 
         if self.quality_findings and self.quality_findings.has_findings:
             lines.append(

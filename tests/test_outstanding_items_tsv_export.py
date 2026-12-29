@@ -214,12 +214,26 @@ class TestExportOutstandingToTsv:
         from ui.translation_windows.outstanding_items.tsv_export import export_columns
 
         ids = [col_id for col_id, _label in export_columns()]
-        assert ids[:10] == [
+        assert ids[:11] == [
             "key", "default_value", "defined_without_error", "missing", "invalid_unicode",
             "invalid_braces", "invalid_leading_space", "invalid_newline",
-            "invalid_character_set", "invalid_locale_values",
+            "invalid_character_set", "other_errors", "invalid_locale_values",
         ]
-        assert ids[10:] == ["filled", "still_outstanding", "filled_locale_values"]
+        assert ids[11:] == ["filled", "still_outstanding", "filled_locale_values"]
+
+    def test_changed_protected_text_is_listed_under_other_errors(self, tmp_path):
+        from i18n.translation_group import TranslationGroup
+
+        group = TranslationGroup("hint", is_in_base=True)
+        group.default_locale = "en"
+        for locale, text in {"en": "Pass --no-upload", "fr": "Utilisez --no\u2011upload"}.items():
+            group.add_translation(locale, text)
+        locales = ["en", "fr"]
+        invalid_locales = group.get_invalid_translations(locales, ignore_patterns=())
+        rows, md_text = self._export(tmp_path, {group.key: (invalid_locales, group)}, locales)
+        assert rows[0][_("Other Errors")] == "fr"
+        assert rows[0][_("Still Outstanding")] == "fr"
+        assert _("Locales with other errors: {0}").format("fr") in md_text
 
     def test_without_filled_values_filled_columns_are_empty_and_all_errors_outstanding(self, tmp_path):
         locales = ["en", "es", "fr"]

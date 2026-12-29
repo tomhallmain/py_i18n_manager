@@ -52,6 +52,11 @@ class TestInvalidTranslationGroupsHasErrors:
         g.invalid_newline_locale_groups.append((_key("nl"), ["ko"]))
         assert g.has_errors
 
+    def test_other_error_triggers_has_errors(self):
+        g = InvalidTranslationGroups()
+        g.other_error_locale_groups.append((_key("o"), ["fr"]))
+        assert g.has_errors
+
     def test_invalid_character_set_triggers_has_errors(self):
         g = InvalidTranslationGroups()
         g.invalid_character_set_locale_groups.append((_key("cs"), ["ru"]))
@@ -69,6 +74,7 @@ class TestInvalidTranslationGroupsTotalErrors:
         assert counts["invalid_leading_spaces"] == 0
         assert counts["invalid_newlines"] == 0
         assert counts["invalid_character_set"] == 0
+        assert counts["other_errors"] == 0
 
     def test_missing_translations_sums_locales_across_groups(self):
         g = InvalidTranslationGroups()
@@ -91,6 +97,7 @@ class TestInvalidTranslationGroupsTotalErrors:
         g.invalid_leading_space_locale_groups.append((_key("sp"), ["zh"]))
         g.invalid_newline_locale_groups.append((_key("nl"), ["ko"]))
         g.invalid_character_set_locale_groups.append((_key("cs"), ["ru"]))
+        g.other_error_locale_groups.append((_key("o"), ["pt"]))
         counts = g.get_total_errors()
         assert counts["not_in_base"] == 1
         assert counts["invalid_unicode"] == 1
@@ -99,6 +106,7 @@ class TestInvalidTranslationGroupsTotalErrors:
         assert counts["invalid_leading_spaces"] == 1
         assert counts["invalid_newlines"] == 1
         assert counts["invalid_character_set"] == 1
+        assert counts["other_errors"] == 1
 
 
 class TestInvalidTranslationGroupsInvalidLocales:
@@ -121,8 +129,9 @@ class TestInvalidTranslationGroupsInvalidLocales:
         g.invalid_leading_space_locale_groups.append((_key("x"), ["zh"]))
         g.invalid_newline_locale_groups.append((_key("x"), ["ko"]))
         g.invalid_character_set_locale_groups.append((_key("x"), ["ru"]))
+        g.other_error_locale_groups.append((_key("x"), ["pt"]))
         locales = set(g.get_invalid_locales())
-        assert locales == {"fr", "de", "es", "ja", "zh", "ko", "ru"}
+        assert locales == {"fr", "de", "es", "ja", "zh", "ko", "ru", "pt"}
 
 
 class TestTranslationQualityFindings:

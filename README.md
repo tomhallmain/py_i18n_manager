@@ -52,8 +52,16 @@ python -m i18n.check <project> [--locale de] [--default-locale en] [--format tex
 It reports missing translations and errors in placeholders, brackets, spaces, newlines and
 character sets, and changed protected text (options, commands, file names). It writes nothing and ignores the app's
 settings, so the findings are the same on every machine. Exit code: 0 without errors, 1 with errors
-(with `--strict` also for hints), 2 if the project or its rules file cannot be read. Changed
-protected text is a hint; the quality review's other heuristics run only in the app.
+(with `--strict` also for hints), 2 if the project or its rules file cannot be read.
+
+The quality review's heuristics have a command of their own with the same options:
+
+```bash
+python -m i18n.check_quality <project>
+```
+
+It uses the built-in exclusions, not those saved in the app. Its findings are hints, so it exits
+with 1 only with `--strict`. Unlike the check it includes stale entries, marked as such.
 
 ## Project rules
 

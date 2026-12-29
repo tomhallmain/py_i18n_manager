@@ -133,6 +133,15 @@ class StatsWidget(QWidget):
         invalid_character_set_layout.addWidget(self.invalid_character_set_value)
         stats_layout.addLayout(invalid_character_set_layout)
         
+        # Errors without a field of their own
+        other_errors_layout = QVBoxLayout()
+        self.other_errors_label = QLabel(_("Other Errors:"))
+        self.other_errors_value = QLabel("-")
+        self.other_errors_value.setStyleSheet("font-size: 16px; font-weight: bold;")
+        other_errors_layout.addWidget(self.other_errors_label)
+        other_errors_layout.addWidget(self.other_errors_value)
+        stats_layout.addLayout(other_errors_layout)
+
         # Stale translations
         stale_translations_layout = QVBoxLayout()
         self.stale_translations_label = QLabel(_("Stale Translations:"))
@@ -154,6 +163,7 @@ class StatsWidget(QWidget):
             self.invalid_leading_space_value,
             self.invalid_newline_value,
             self.invalid_character_set_value,
+            self.other_errors_value,
             self.stale_translations_value,
         ]
 
@@ -198,6 +208,7 @@ class StatsWidget(QWidget):
         invalid_leading_space_count = 0
         invalid_newline_count = 0
         invalid_character_set_count = 0
+        other_errors_count = 0
         stale_count = 0
         if results.invalid_groups:
             invalid_groups = results.invalid_groups
@@ -210,6 +221,7 @@ class StatsWidget(QWidget):
             invalid_character_set_count = sum(
                 len(locales) for _, locales in invalid_groups.invalid_character_set_locale_groups
             )
+            other_errors_count = sum(len(locales) for _, locales in invalid_groups.other_error_locale_groups)
             stale_count = len(invalid_groups.not_in_base)
 
         logger.debug(f"Calculated stats - total_translations: {total_translations}, "
@@ -273,6 +285,12 @@ class StatsWidget(QWidget):
             self.invalid_character_set_value.setText(f"{invalid_character_set_count}")
             self._set_value_style(self.invalid_character_set_value, self.colors["warning"])
             
+        # Update other errors with color
+        self.other_errors_value.setText(str(other_errors_count))
+        self._set_value_style(
+            self.other_errors_value, self.colors["warning" if other_errors_count else "success"]
+        )
+
         # Update stale translations with color
         if stale_count == 0:
             self.stale_translations_value.setText(str(stale_count))

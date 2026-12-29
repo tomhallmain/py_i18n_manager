@@ -1068,6 +1068,8 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
                     locale_text = group.get_translation(loc_for_value) or ""
             kind = f.signal
             det = kind.get_display_details()
+            if group is not None and not group.is_in_base:
+                det = _("Stale entry, not in the base file.") + " " + det
             out.append(
                 {
                     "key_obj": key,

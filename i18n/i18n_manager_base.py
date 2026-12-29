@@ -129,11 +129,13 @@ class I18NManagerBase(ABC):
             return
         results.total_strings = len(self.translations)
         results.total_locales = self._total_locales_for_statistics(results)
+        rules = self.load_project_rules()
+        results.project_rule_errors = list(rules.errors)
+        for group in self.translations.values():
+            group.protected_patterns = rules.protected_patterns
         if action == TranslationAction.QUALITY_REVIEW:
             from i18n.translation_quality_review import collect_project_quality_findings
 
-            rules = self.load_project_rules()
-            results.project_rule_errors = list(rules.errors)
             results.quality_findings = collect_project_quality_findings(
                 self.translations,
                 self.locales,
@@ -335,6 +337,10 @@ class I18NManagerBase(ABC):
                 if invalid_character_set_locales:
                     invalid_groups.invalid_character_set_locale_groups.append((key, invalid_character_set_locales))
 
+                other_error_locales = group.get_other_error_locales()
+                if other_error_locales:
+                    invalid_groups.other_error_locale_groups.append((key, other_error_locales))
+
         return invalid_groups
 
     def fix_invalid_translations(self) -> bool:
@@ -403,6 +409,10 @@ class I18NManagerBase(ABC):
 
         for key, invalid_locales in invalid_groups.invalid_character_set_locale_groups:
             print(f"Invalid character set: \"{key}\" in locales: {invalid_locales}")
+            one_invalid_translation_found = True
+
+        for key, invalid_locales in invalid_groups.other_error_locale_groups:
+            print(f"Other errors: \"{key}\" in locales: {invalid_locales}")
             one_invalid_translation_found = True
 
         if not one_invalid_translation_found:

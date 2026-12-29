@@ -138,6 +138,7 @@ class TranslationStatus(Enum):
     INVALID_LEADING_SPACE = "Invalid Leading Space"
     INVALID_NEWLINE = "Invalid Newline"
     INVALID_CHARACTER_SET = "Invalid Character Set"
+    OTHER_ERRORS = "Other Errors"
 
     def get_translated_value(self) -> str:
         """Get the translated value for this status.
@@ -159,6 +160,8 @@ class TranslationStatus(Enum):
             return _("Invalid Newline")
         elif self == TranslationStatus.INVALID_CHARACTER_SET:
             return _("Invalid Character Set")
+        elif self == TranslationStatus.OTHER_ERRORS:
+            return _("Other Errors")
         return self.value
 
     @classmethod
@@ -185,6 +188,8 @@ class TranslationStatus(Enum):
             return cls.INVALID_NEWLINE
         elif translated_value == _("Invalid Character Set"):
             return cls.INVALID_CHARACTER_SET
+        elif translated_value == _("Other Errors"):
+            return cls.OTHER_ERRORS
         raise ValueError(f"Unknown translation status: {translated_value}")
 
 class TranslationFilter(Enum):
@@ -197,6 +202,7 @@ class TranslationFilter(Enum):
     INVALID_LEADING_SPACE = "Invalid Leading Space"
     INVALID_NEWLINE = "Invalid Newline"
     INVALID_CHARACTER_SET = "Invalid Character Set"
+    OTHER_ERRORS = "Other Errors"
 
     def get_translated_value(self) -> str:
         """Get the translated value for this filter.
@@ -220,6 +226,8 @@ class TranslationFilter(Enum):
             return _("Invalid Newline")
         elif self == TranslationFilter.INVALID_CHARACTER_SET:
             return _("Invalid Character Set")
+        elif self == TranslationFilter.OTHER_ERRORS:
+            return _("Other Errors")
         return self.value
 
     @classmethod
@@ -248,6 +256,8 @@ class TranslationFilter(Enum):
             return cls.INVALID_NEWLINE
         elif translated_value == _("Invalid Character Set"):
             return cls.INVALID_CHARACTER_SET
+        elif translated_value == _("Other Errors"):
+            return cls.OTHER_ERRORS
         raise ValueError(f"Unknown translation filter: {translated_value}")
 
     def to_status(self) -> TranslationStatus:

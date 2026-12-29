@@ -6,6 +6,7 @@ from polib import POEntry
 
 from .invalid_character_set import InvalidCharacterSetAnalyzer
 from .project_rules import ProjectRules
+from .protected_text import keeps_protected_text
 from .stop_character_utils import strip_sentence_punct_after_close_paren
 from utils.config import config_manager
 from utils.logging_setup import get_logger
@@ -45,6 +46,8 @@ class InvalidTranslationGroupLocales:
     invalid_leading_space_locales: List[str] = field(default_factory=list)
     invalid_newline_locales: List[str] = field(default_factory=list)
     invalid_character_set_locales: List[str] = field(default_factory=list)
+    # Errors without a category of their own: changed protected text
+    other_error_locales: List[str] = field(default_factory=list)
     
     @property
     def has_errors(self) -> bool:
@@ -55,7 +58,8 @@ class InvalidTranslationGroupLocales:
                 len(self.invalid_brace_locales) > 0 or
                 len(self.invalid_leading_space_locales) > 0 or
                 len(self.invalid_newline_locales) > 0 or
-                len(self.invalid_character_set_locales) > 0)
+                len(self.invalid_character_set_locales) > 0 or
+                len(self.other_error_locales) > 0)
     
     def get_total_errors(self) -> dict[str, int]:
         """Get a count of all error types."""
@@ -67,6 +71,7 @@ class InvalidTranslationGroupLocales:
             'invalid_leading_spaces': len(self.invalid_leading_space_locales),
             'invalid_newlines': len(self.invalid_newline_locales),
             'invalid_character_set': len(self.invalid_character_set_locales),
+            'other_errors': len(self.other_error_locales),
         }
     
     def get_invalid_locales(self) -> List[str]:
@@ -77,7 +82,8 @@ class InvalidTranslationGroupLocales:
                     set(self.invalid_brace_locales) |
                     set(self.invalid_leading_space_locales) |
                     set(self.invalid_newline_locales) |
-                    set(self.invalid_character_set_locales))
+                    set(self.invalid_character_set_locales) |
+                    set(self.other_error_locales))
 
 def escape_unicode(s):
     """Convert a string to ASCII-encoded Unicode format for PO files.
@@ -328,6 +334,8 @@ class TranslationGroup():
         self.tcomment = tcomment
         self.occurrences = []  # Add occurrences field to store file references
         self.default_locale = config_manager.get('translation.default_locale', 'en')
+        # From the project's rules file, in addition to the built-in patterns
+        self.protected_patterns = ()
 
     @classmethod
     def from_polib_entry(cls, entry: POEntry, is_in_base=False):
@@ -669,6 +677,17 @@ class TranslationGroup():
             default_locale=self.default_locale,
         )
 
+    def get_other_error_locales(self) -> List[str]:
+        """Locales where an option, command, file name or other protected text was changed."""
+        original = self.get_translation_as_text(self.default_locale)
+        texts = {locale: self.value_as_text(value) for locale, value in self.values.items()}
+        return [
+            locale for locale, text in texts.items()
+            if locale != self.default_locale
+            and text.strip()
+            and not keeps_protected_text(original, text, self.protected_patterns)
+        ]
+
     # Backward-compat alias for existing callers while naming migrates.
     def get_invalid_non_latin_locales_for_latin_locales(
         self, threshold_percentage=40, ignore_patterns: tuple[str, ...] = tuple()
@@ -816,4 +835,5 @@ class TranslationGroup():
         invalid_locales.invalid_character_set_locales = self.get_invalid_character_set_locales(
             ignore_patterns=ignore_patterns
         )
+        invalid_locales.other_error_locales = self.get_other_error_locales()
         return invalid_locales
