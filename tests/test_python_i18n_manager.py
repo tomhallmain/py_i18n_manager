@@ -438,6 +438,39 @@ class TestPythonI18NManagerKeepsFileContent:
             mgr.write_po_file(po_path, "fr")
             assert "Ancien" not in self._read(po_path) and "Bonjour" in self._read(po_path)
 
+    def test_translation_of_changed_message_is_kept_while_it_is_suggested(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, po_path = self._load(tmpdir, self._PO + '\nmsgid "Hello!"\nmsgstr "Bonjour !"\n')
+            key = TranslationKey("Hello")
+            # Written twice: the second time the entry is already obsolete.
+            for _round in range(2):
+                assert mgr.translations[key].get_former_translation("fr") == "Bonjour !"
+                mgr.write_po_file(po_path, "fr")
+                after = self._read(po_path)
+                assert 'msgid "Hello"\nmsgstr ""\n' in after
+                assert '#~ msgid "Hello!"\n#~ msgstr "Bonjour !"' in after
+                mgr.set_directory(tmpdir)
+                mgr.manage_translations(TranslationAction.CHECK_STATUS)
+
+            mgr.translations[key].add_translation("fr", "Salut")
+            mgr.write_po_file(po_path, "fr")
+            assert "Bonjour" not in self._read(po_path)
+
+    def test_deleted_message_is_not_suggested(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, _po_path = self._load(tmpdir, self._PO + '\nmsgid "Hello!"\nmsgstr "Bonjour !"\n')
+            mgr.queue_deleted_keys([TranslationKey("Hello!")])
+            assert mgr.translations[TranslationKey("Hello")].former is None
+
+    def test_message_removed_from_the_pot_during_the_session_is_suggested(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr, _po_path = self._load(tmpdir)
+            with open(mgr.get_pot_file_path(), "w", encoding="utf-8") as f:
+                f.write(self._POT.replace('msgid "Hello"', 'msgid "Hello!"'))
+            mgr.manage_translations(TranslationAction.CHECK_STATUS)
+            assert not mgr.translations[TranslationKey("Hello")].is_in_base
+            assert mgr.translations[TranslationKey("Hello!")].get_former_translation("fr") == "Bonjour"
+
     def test_obsolete_entry_is_revived_when_its_message_is_back(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             mgr, po_path = self._load(tmpdir, self._PO + '\n#~ msgid "Hello"\n#~ msgstr "Bonjour"\n')

@@ -166,6 +166,7 @@ The manager writes translation files according to the detected project type. In 
   - Lists translations marked as `fuzzy` as outstanding ("Not confirmed (fuzzy)") until they are edited or confirmed from the context menu. MO files do not contain them.
   - Supports MO compilation as a separate explicit action.
   - May remove stale (not-in-base) entries as part of normal synchronization.
+  - If a source text was changed slightly, the outstanding items window shows the old translation in italics as a suggestion. It is saved only if you edit or confirm it; until then the old entry stays in the PO file as an obsolete one (`#~`).
   - Keeps plural forms (`msgid_plural`), but cannot edit them. If a PO file contains any, the app names the files and asks before writing; the default is not to write.
 
 - **Ruby (Rails YAML)**:

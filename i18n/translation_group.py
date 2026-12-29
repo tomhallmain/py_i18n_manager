@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Optional, Set
 
 from polib import POEntry
 
@@ -341,6 +341,8 @@ class TranslationGroup():
         self.values = {}
         # Locales whose translation is marked in the file as not confirmed (gettext's "fuzzy")
         self.fuzzy_locales: Set[str] = set()
+        # The removed message that this one probably was before its source text was changed
+        self.former: Optional['TranslationGroup'] = None
         # Java and JavaScript managers store the resource bundle in the key's context, where
         # gettext has the msgctxt that tells apart different meanings of one text.
         self.context_is_bundle = context_is_bundle
@@ -388,6 +390,16 @@ class TranslationGroup():
         if not self.is_unconfirmed(locale, msgstr):
             self.fuzzy_locales.discard(locale)
         self.values[locale] = msgstr
+
+    def get_former_translation(self, locale) -> str:
+        """The former message's translation, as a suggestion while this one has none; else empty."""
+        if (
+            self.former is None or locale == self.default_locale
+            or self.value_as_text(self.values.get(locale)).strip()
+        ):
+            return ""
+        text = self.value_as_text(self.former.values.get(locale))
+        return text if text.strip() else ""
 
     def is_unconfirmed(self, locale, text) -> bool:
         """Whether *text* is the locale's translation, in either Unicode form, and not confirmed."""

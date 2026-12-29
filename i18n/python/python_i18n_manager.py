@@ -12,6 +12,7 @@ from babel.messages.extract import extract_from_dir
 from babel.messages.pofile import write_po
 
 from i18n.translation_group import TranslationGroup, TranslationKey
+from ..changed_messages import link_former_messages
 from ..translation_manager_results import TranslationManagerResults, TranslationAction, LocaleStatus
 from ..invalid_translation_groups import InvalidTranslationGroups
 from ..i18n_manager_base import I18NManagerBase
@@ -80,6 +81,7 @@ class PythonI18NManager(I18NManagerBase):
     def __init__(self, directory, locales=[], intro_details=None, settings_manager=None):
         logger.info(f"Initializing PythonI18NManager with directory: {directory}, locales: {locales}")
         super().__init__(directory, locales, intro_details, settings_manager)
+        self._pot_keys: set[TranslationKey] = set()  # keys in the POT file when it was last read
         
     @property
     def default_locale(self) -> str:
@@ -131,6 +133,7 @@ class PythonI18NManager(I18NManagerBase):
         self._directory = directory
         # Reset translation state
         self.translations: dict[TranslationKey, TranslationGroup] = {}
+        self._pot_keys = set()
         self.written_locales = set()
         self.locales = []
         self.intro_details = {
@@ -230,6 +233,7 @@ class PythonI18NManager(I18NManagerBase):
                 # Parse existing PO files
                 if results.has_locale_dir:
                     self._fill_translations(po_files)
+                link_former_messages(self.translations.values(), self.locales)
             
             self._populate_translation_statistics(results, action)
 
@@ -314,10 +318,16 @@ class PythonI18NManager(I18NManagerBase):
         po = polib.pofile(POT, encoding='utf-8', include_obsolete=True, include_previous=True)
         logger.debug(f"Found {len(po)} entries in POT file")
         
+        previous_keys, self._pot_keys = self._pot_keys, set()
         for entry in po:
             if entry.msgid and entry.msgid.strip():
                 group = TranslationGroup.from_polib_entry(entry, is_in_base=True)
                 self.translations[group.key] = group
+                self._pot_keys.add(group.key)
+        # Only messages that were in the file: a key replaced in the app is not in it yet.
+        for key in previous_keys - self._pot_keys:
+            if key in self.translations:
+                self.translations[key].is_in_base = False
 
     def get_msgid(self, line):
         msgid = line[7:-2]
@@ -479,7 +489,8 @@ class PythonI18NManager(I18NManagerBase):
 
         In an existing file, only what differs is changed. Header fields, flags, comments of
         translators and plural forms are kept, and a file without differences is not written.
-        Entries whose message is not in the base are removed.
+        Entries whose message is not in the base are removed, except that a translation which is
+        still suggested for a similar message stays as an obsolete entry.
         
         Args:
             po_file (str): Path to the PO file
@@ -594,6 +605,13 @@ class PythonI18NManager(I18NManagerBase):
             entry.occurrences = list(group.occurrences)
             if not entry.tcomment and group.tcomment:
                 entry.tcomment = group.tcomment.strip('#\n')
+
+        for group in self.translations.values():
+            if group.is_in_base and group.get_former_translation(locale):
+                entry = entries.get(group.former.key)
+                if entry is not None and id(entry) not in kept:
+                    entry.obsolete = True
+                    kept.add(id(entry))
 
         updated = new_after[None]
         for entry in po:

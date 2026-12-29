@@ -26,6 +26,8 @@ logger = get_logger("base_translation_window")
 
 # Item data of a machine translation with errors: its text, to tell if it has been edited since.
 _MARKED_TEXT_ROLE = Qt.ItemDataRole.UserRole + 20
+# Item data of a suggestion that is not accepted yet: its text, for the same reason.
+_SUGGESTION_ROLE = Qt.ItemDataRole.UserRole + 21
 
 
 def create_frozen_translation_table() -> FrozenTableWidget:
@@ -153,6 +155,27 @@ class BaseTranslationWindow(SmartWindow):
             item.setData(_MARKED_TEXT_ROLE, text)
         return item
 
+    @staticmethod
+    def _create_suggestion_item(group: TranslationGroup, text: str) -> QTableWidgetItem:
+        """Cell with the translation of the message's former version."""
+        item = QTableWidgetItem(text)
+        font = item.font()
+        font.setItalic(True)
+        item.setFont(font)
+        item.setToolTip(_(
+            "Suggestion, not saved: translation of a similar message that was removed. Edit it, or "
+            "choose \"Confirm Translation\" in the context menu.\n\nEarlier text: {0}\nText now: {1}"
+        ).format(group.former.key.msgid, group.key.msgid))
+        item.setData(_SUGGESTION_ROLE, text)
+        return item
+
+    @staticmethod
+    def _cell_text(item) -> str:
+        """Text of a cell; empty for a suggestion that is neither accepted nor edited."""
+        if item is None or item.data(_SUGGESTION_ROLE) == item.text():
+            return ""
+        return item.text()
+
     def _confirm_saving_marked_answers(self) -> bool:
         """Ask before saving machine translations with errors that nobody has edited."""
         items = [
@@ -178,11 +201,13 @@ class BaseTranslationWindow(SmartWindow):
         return True
 
     def _add_confirm_action(self, menu, item) -> None:
-        """Offer to confirm the translation in ``item`` if it is marked as fuzzy and not edited."""
+        """Offer to confirm the translation in ``item`` if it is a suggestion or marked as fuzzy, and not edited."""
         key = self.get_key_from_row(item.row())
         locale = self.table.horizontalHeaderItem(item.column()).text()
         group = (self._get_translations_catalog() or {}).get(key)
-        if not group or not item.text().strip() or not group.is_unconfirmed(locale, item.text()):
+        if not group or not item.text().strip():
+            return
+        if self._cell_text(item) and not group.is_unconfirmed(locale, item.text()):
             return
         confirm = QAction(_("Confirm Translation"), self)
         confirm.setEnabled((key, locale) not in self._confirmations)
@@ -191,9 +216,15 @@ class BaseTranslationWindow(SmartWindow):
         menu.addSeparator()
 
     def confirm_translation(self, item) -> None:
-        """Note that the translation is right although it is marked as fuzzy; saving applies this."""
-        locale = self.table.horizontalHeaderItem(item.column()).text()
-        self._confirmations.append((self.get_key_from_row(item.row()), locale))
+        """Accept a suggestion, or a translation marked as fuzzy; saving applies this."""
+        if self._cell_text(item):
+            locale = self.table.horizontalHeaderItem(item.column()).text()
+            self._confirmations.append((self.get_key_from_row(item.row()), locale))
+        else:
+            item.setData(_SUGGESTION_ROLE, None)
+            font = item.font()
+            font.setItalic(False)
+            item.setFont(font)
         item.setBackground(QBrush())
         item.setToolTip(_("Confirmed; applied when you save"))
 

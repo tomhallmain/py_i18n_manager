@@ -154,7 +154,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         for row in range(self.table.rowCount()):
             for col in range(1, self.table.columnCount()):
                 item = self.table.item(row, col)
-                texts[(row, col)] = item.text() if item else ""
+                texts[(row, col)] = self._cell_text(item)
         return texts
 
     def _mark_clean(self):
@@ -403,7 +403,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         updated_count = 0
         for col in range(1, self.table.columnCount()):
             current_item = self.table.item(row, col)
-            current_text = current_item.text().strip() if current_item else ""
+            current_text = self._cell_text(current_item).strip()
             if current_text:
                 continue
             self.table.setItem(row, col, QTableWidgetItem(default_text))
@@ -597,7 +597,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                 item = self.table.item(row, col)
 
                 # Skip if item exists and has content
-                if item and item.text().strip():
+                if self._cell_text(item).strip():
                     continue
 
                 missing_cols.append((col, locale))
@@ -707,8 +707,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         # the rest of that same response. Checking only the specific (row, col) targeted by each
         # result avoids that false positive in every mode.
         def is_stale(row, col):
-            item = self.table.item(row, col)
-            return bool(item and item.text().strip())
+            return bool(self._cell_text(self.table.item(row, col)).strip())
 
         # Create controller, wire signals, and start the background worker/thread
         self._translation_controller = BackgroundTranslationController(self)
@@ -936,7 +935,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             key = self._get_key_from_row(row)
             for col in range(1, self.table.columnCount()):
                 item = self.table.item(row, col)
-                text = item.text() if item else ""
+                text = self._cell_text(item)
                 if text and text != self._clean_cell_texts.get((row, col), ""):
                     locale = self.table.horizontalHeaderItem(col).text()
                     filled.setdefault(key, {})[locale] = text
@@ -1136,7 +1135,11 @@ class OutstandingItemsWindow(BaseTranslationWindow):
 
             # Add translations for each locale (excluding default)
             for col, locale in enumerate(display_locales, 1):
-                item = QTableWidgetItem(group.get_translation_as_text(locale))
+                suggestion = group.get_former_translation(locale)
+                if suggestion:
+                    item = self._create_suggestion_item(group, suggestion)
+                else:
+                    item = QTableWidgetItem(group.get_translation_as_text(locale))
 
                 # Build tooltip text for invalid statuses
                 tooltip_parts = []
@@ -1170,6 +1173,8 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                         tooltip_parts.append(TranslationStatus.INVALID_CHARACTER_SET.get_translated_value())
                     tooltip_parts.extend(map(other_error_name, invalid_locales.other_errors.get(locale, ())))
 
+                if suggestion:
+                    tooltip_parts.append(item.toolTip())
                 if tooltip_parts:
                     item.setToolTip("\n".join(tooltip_parts))
 
@@ -1241,7 +1246,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     locale = self.table.horizontalHeaderItem(col).text()
                     item = self.table.item(row, col)
                     if item:
-                        new_value = item.text()
+                        new_value = self._cell_text(item)
                         # Only include if the value is non-empty
                         if len(new_value) > 0:
                             if locale not in changes_by_locale:

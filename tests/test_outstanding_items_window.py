@@ -221,6 +221,42 @@ class TestUnconfirmedTranslations(_OutstandingItemsWindowTestBase):
         assert menu.actions() == []
 
 
+class TestSuggestions(_OutstandingItemsWindowTestBase):
+    def _load(self):
+        group = _make_group("Save file.", {"en": "Save file.", "es": ""})
+        group.former = _make_group("Save file", {"es": "Guardar"})
+        assert self.window.load_data({group.key: group}, ["en", "es"])
+        self.received = []
+        self.window.translation_updated.connect(lambda *args: self.received.append(args))
+        return group, self.window.table.item(0, self._col_for_locale("es"))
+
+    def test_shown_but_neither_saved_nor_an_unsaved_change(self):
+        _group, item = self._load()
+        assert item.text() == "Guardar" and "Save file\n" in item.toolTip()
+        assert not self.window._has_unsaved_changes()
+        assert self.window._filled_values_by_key() == {}
+        self.window.save_changes()
+        assert self.received == []
+
+    def test_saved_after_confirmation(self):
+        group, item = self._load()
+        self.window.confirm_translation(item)
+        assert self.window._has_unsaved_changes()
+        self.window.save_changes()
+        assert self.received == [("es", [(group.key, "Guardar")])]
+
+    def test_edited_suggestion_is_saved(self):
+        group, item = self._load()
+        item.setText("Guardar.")
+        self.window.save_changes()
+        assert self.received == [("es", [(group.key, "Guardar.")])]
+
+    def test_counts_as_empty_when_filling_the_row(self):
+        self._load()
+        self.window.fill_row_missing_with_default_translation(0)
+        assert self.window.table.item(0, self._col_for_locale("es")).text() == "Save file."
+
+
 class TestSaveChanges(_OutstandingItemsWindowTestBase):
     def test_emits_translation_updated_with_edited_cell_value(self):
         missing = _make_group("farewell", {"en": "Bye", "es": ""})

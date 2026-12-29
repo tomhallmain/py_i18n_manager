@@ -49,7 +49,14 @@ class I18NManagerBase(ABC):
         self._locale_dir = self._detect_locale_directory()
 
     def queue_deleted_keys(self, keys: Iterable[TranslationKey | str]) -> None:
-        """Queue translation keys that should be physically removed on write."""
+        """Queue translation keys that should be physically removed on write.
+
+        A deleted message is not suggested as the former version of another one either.
+        """
+        keys = list(keys)
+        for group in self.translations.values():
+            if group.former is not None and group.former.key in keys:
+                group.former = None
         for key in keys:
             key_str = key.msgid if hasattr(key, "msgid") else str(key)
             if key_str:
