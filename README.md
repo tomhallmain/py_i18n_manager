@@ -187,7 +187,12 @@ that entries no longer match; an editor that saves plain TSV avoids that.
 The LLM review of the whole catalog ("LLM review" in the quality review window) lists its proposals
 in a table, where they can be applied or rejected; the review itself changes no translation. The report above
 the table has the numbers and a summary written by the model. The review also saves the proposals
-as a correction list, which can be imported later. Depending
+as a correction list, which can be imported later, and a second list for proofreading,
+`all_translations.tsv`, which has all translations with the proposals in them. Both are in the folder of
+the review, which the report names. `SHA256SUMS` there has the hashes of the translation files and the
+rules file as they were when the review started: `sha256sum -c <folder of the review>/SHA256SUMS`, run
+in the project's folder, shows which of them have changed since. Changes in the app that were not written
+to the files at that time are only in the correction lists. Depending
 on the project's setting for source code, its requests include code around the messages.
 
 ## Translation Chat

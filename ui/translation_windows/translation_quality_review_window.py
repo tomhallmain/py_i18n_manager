@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from typing import TYPE_CHECKING, Any, Optional, Set
+from typing import TYPE_CHECKING, Any, Optional, Sequence, Set
 
 from PyQt6.QtCore import QObject, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QAction, QStandardItem
@@ -127,6 +127,7 @@ class _CatalogLlmWorker(QObject):
         settings_manager,
         project_path: str,
         llm_override: Optional[object] = None,
+        translation_files: Sequence[str] = (),
     ):
         super().__init__()
         self._translations = translations
@@ -135,6 +136,7 @@ class _CatalogLlmWorker(QObject):
         self._settings_manager = settings_manager
         self._project_path = project_path
         self._llm_override = llm_override
+        self._translation_files = translation_files
         self._cancel = False
 
     def cancel(self) -> None:
@@ -168,6 +170,7 @@ class _CatalogLlmWorker(QObject):
                 should_cancel=lambda: self._cancel,
                 log_responses=self._llm_override is None,
                 excerpts=excerpts,
+                translation_files=self._translation_files,
             )
         except Exception as e:
             result = CatalogLlmReviewResult(error_message=str(e))
@@ -995,6 +998,7 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
             self._i18n_manager.default_locale,
             self.settings_manager,
             project_path,
+            translation_files=self._i18n_manager.list_translation_file_paths(),
         )
         self._run_llm_btn.setText(_("Running…"))
         self._launch_llm_worker(worker)

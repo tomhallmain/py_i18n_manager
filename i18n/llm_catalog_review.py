@@ -2,18 +2,21 @@
 Batched LLM catalog review.
 
 Each batch is answered with JSON findings (see :mod:`i18n.catalog_review_findings`). The accepted
-ones are saved as a correction list after every batch. The report counts them, followed by a
+ones are saved after every batch as a correction list, and in a second one that has all
+translations. The report counts them, followed by a
 summary that the model writes at the end. The summary has no influence on the findings.
 """
 
 from __future__ import annotations
 
 import datetime
+import hashlib
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple, TYPE_CHECKING
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple, TYPE_CHECKING
 
 from lib.llm import LLMBatchStoppingException, LLMGenerationCancelled
 from utils.app_paths import user_data_path
@@ -25,8 +28,8 @@ from .catalog_review_findings import (
     build_review_prompt, build_summary_prompt, check_finding, kind_name, parse_findings, rejection_name,
     severity_name,
 )
-from .correction_list import format_rows
-from .project_rules import ProjectRules
+from .correction_list import catalog_rows, format_rows
+from .project_rules import RULES_FILE_NAME, ProjectRules
 from .source_excerpts import SourceExcerpts
 from .translation_checks import AnswerChecker
 from .translation_group import TranslationGroup, TranslationKey
@@ -45,6 +48,8 @@ logger = get_logger("llm_catalog_review")
 # in, one markdown file per call, so nothing is lost even if a later call in the same run fails.
 REVIEW_LOG_ROOT = Path(user_data_path("llm_review_output"))
 CORRECTIONS_FILE = "corrections.tsv"
+ALL_TRANSLATIONS_FILE = "all_translations.tsv"
+HASHES_FILE = "SHA256SUMS"
 
 
 class ReviewResponseLog:
@@ -116,6 +121,8 @@ class CatalogLlmReviewResult:
     failed_batches: List[Tuple[int, str]] = field(default_factory=list)
     # The findings as a correction list, if they were saved.
     corrections_path: Optional[Path] = None
+    # All translations reviewed or to be reviewed, with the proposals, if they were saved.
+    all_translations_path: Optional[Path] = None
 
     @property
     def ok(self) -> bool:
@@ -180,20 +187,61 @@ def _llm_generate(
     return (llm.generate_text(user_prompt, system_prompt=system_prompt, timeout=timeout) or "").strip()
 
 
-def _save_corrections(
-    review_log: ReviewResponseLog, findings: Sequence[CatalogFinding], on_progress: Callable[[str], None]
+def _save_hashes(
+    review_log: ReviewResponseLog, project_path: str, translation_files: Sequence[str],
+    on_progress: Callable[[str], None],
+) -> None:
+    """Write the SHA-256 of the translation files and the rules file, which the review is based on.
+
+    The format is that of ``sha256sum``, with paths relative to the project. If a file cannot be
+    read, that is reported and nothing is written, since an incomplete list would look complete.
+    """
+    if review_log.dir is None or not translation_files:
+        return
+    rules_file = os.path.join(project_path, RULES_FILE_NAME)
+    paths = {os.path.abspath(path) for path in translation_files}
+    if os.path.isfile(rules_file):
+        paths.add(os.path.abspath(rules_file))
+    try:
+        lines = [
+            f"{hashlib.sha256(Path(path).read_bytes()).hexdigest()} *"
+            f"{Path(os.path.relpath(path, project_path)).as_posix()}\n"
+            for path in sorted(paths)
+        ]
+        (review_log.dir / HASHES_FILE).write_bytes("".join(lines).encode("utf-8"))
+    except (OSError, ValueError) as e:
+        message = _("Could not save the hashes of the reviewed files: {0}").format(e)
+        logger.warning(message)
+        on_progress(message)
+
+
+def _save_rows(
+    review_log: ReviewResponseLog, file_name: str, rows: Iterable[Mapping[str, str]],
+    on_progress: Callable[[str], None],
 ) -> Optional[Path]:
-    """Write all findings so far; a failure is reported and does not end the review."""
+    """Write a correction list; a failure is reported and does not end the review."""
     if review_log.dir is None:
         return None
-    path = review_log.dir / CORRECTIONS_FILE
+    path = review_log.dir / file_name
     try:
-        path.write_bytes(format_rows(finding.to_row() for finding in findings).encode("utf-8"))
+        path.write_bytes(format_rows(rows).encode("utf-8"))
     except (OSError, UnicodeEncodeError) as e:
-        logger.error(_("Could not save the proposals to {0}: {1}").format(path, e))
-        on_progress(_("Could not save the proposals to {0}: {1}").format(path, e))
+        message = _("Could not save the proposals to {0}: {1}").format(path, e)
+        logger.error(message)
+        on_progress(message)
         return None
     return path
+
+
+def _with_proposals(
+    rows: Iterable[Mapping[str, str]], findings: Sequence[CatalogFinding]
+) -> List[Mapping[str, str]]:
+    """The rows of the whole catalog, those with a finding replaced by its row."""
+    def target(row):
+        return row["locale"], row["msgctxt"], row["msgid"]
+
+    proposals = {target(row): row for row in (finding.to_row() for finding in findings)}
+    return [{**row, **proposals.get(target(row), {})} for row in rows]
 
 
 def _ask_for_findings(
@@ -239,6 +287,7 @@ def run_catalog_llm_review(
     should_cancel: Optional[Callable[[], bool]] = None,
     log_responses: bool = True,
     excerpts: Optional[SourceExcerpts] = None,
+    translation_files: Sequence[str] = (),
 ) -> CatalogLlmReviewResult:
     """Review the catalog in batches.
 
@@ -247,8 +296,10 @@ def run_catalog_llm_review(
     the findings up to there and no summary.
 
     ``log_responses`` saves each raw prompt/response pair as it arrives (see
-    :class:`ReviewResponseLog`) and the findings as a correction list; disable for a fake LLM.
-    ``excerpts`` adds source code to the prompts.
+    :class:`ReviewResponseLog`), and two correction lists: the findings, and all translations with
+    the findings in them; disable for a fake LLM.
+    ``excerpts`` adds source code to the prompts. ``translation_files`` are the files that the
+    catalog was read from; their hashes are saved with the responses.
     """
     report = on_progress or (lambda _line: None)
     is_cancelled = should_cancel or (lambda: False)
@@ -269,6 +320,12 @@ def run_catalog_llm_review(
     n = len(batches)
     result = CatalogLlmReviewResult(batch_count=n)
     seen: Set[Tuple[str, str]] = set()
+    all_rows: List[Dict[str, str]] = []
+    if review_log and review_log.dir:
+        _save_hashes(review_log, project_path, translation_files, report)
+        # Taken once, so that the texts are those that the model gets.
+        all_rows = catalog_rows(translations, [loc for loc in locales if loc != default_locale], default_locale)
+        result.all_translations_path = _save_rows(review_log, ALL_TRANSLATIONS_FILE, all_rows, report)
 
     def finished(error_message=None, cancelled=False, summary=""):
         result.error_message, result.cancelled = error_message, cancelled
@@ -277,6 +334,10 @@ def run_catalog_llm_review(
             parts.append(_(
                 "The proposals are also saved as a correction list, which the All Translations window can import:\n{0}"
             ).format(result.corrections_path))
+        if result.all_translations_path:
+            parts.append(_("A correction list with all translations, for proofreading:\n{0}").format(
+                result.all_translations_path
+            ))
         if summary:
             parts.append(_("Summary by the model:") + "\n" + summary)
         result.final_report = "\n\n".join(parts)
@@ -322,7 +383,12 @@ def run_catalog_llm_review(
                 logger.debug(f"Rejected finding ({rejection}): {record}")
         if review_log and len(result.findings) > found_before:
             result.corrections_path = (
-                _save_corrections(review_log, result.findings, report) or result.corrections_path
+                _save_rows(review_log, CORRECTIONS_FILE, (f.to_row() for f in result.findings), report)
+                or result.corrections_path
+            )
+            result.all_translations_path = (
+                _save_rows(review_log, ALL_TRANSLATIONS_FILE, _with_proposals(all_rows, result.findings), report)
+                or result.all_translations_path
             )
 
     if not result.reviewed_batches:

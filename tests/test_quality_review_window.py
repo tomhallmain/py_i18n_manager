@@ -423,6 +423,9 @@ class TestLlmCatalogReviewThreading:
             locales = ["en", "de"]
             default_locale = "en"
 
+            def list_translation_file_paths(self):
+                return []
+
         self.window._i18n_manager = _FakeI18nManagerLocal()
 
     def teardown_method(self):

@@ -5,6 +5,7 @@ See also tests/test_quality_review_window.py, which patches REVIEW_LOG_ROOT for 
 tests that start a real _CatalogLlmWorker.
 """
 
+import hashlib
 import json
 import tempfile
 from pathlib import Path
@@ -131,8 +132,24 @@ class TestRunCatalogLlmReview:
         assert _("Proposals: {0}").format(1) in result.final_report
         run_dir, = review_log_root.iterdir()
         assert sorted(p.name for p in run_dir.iterdir()) == [
-            "01_batch-01-findings.md", "02_summary.md", "corrections.tsv",
+            "01_batch-01-findings.md", "02_summary.md", "all_translations.tsv", "corrections.tsv",
         ]
+
+    def test_all_translations_are_saved_with_the_proposals(self, review_log_root):
+        result = _review(_ReviewLlm(_answer(), _answer(_finding(2)), _answer()), 3)
+        rows, errors = read_rows(result.all_translations_path.read_bytes())
+        assert errors == []
+        assert [(r["locale"], r["msgid"], r["current"], r["proposed"]) for r in rows] == [
+            ("de", "Hello 1", "Hallo 1", ""),
+            ("de", "Hello 2", "Hallo 2", "Guten Tag 2"),
+            ("de", "Hello 3", "Hallo 3", ""),
+        ]
+        assert str(result.all_translations_path) in result.final_report
+
+    def test_all_translations_are_saved_without_findings_too(self, review_log_root):
+        for llm in (_ReviewLlm(_answer()), _ReviewLlm(LLMBatchStoppingException("limit"))):
+            rows, _errors = read_rows(_review(llm).all_translations_path.read_bytes())
+            assert [row["msgid"] for row in rows] == ["Hello 1"]
 
     def test_invalid_answer_is_requested_once_more(self, review_log_root):
         llm = _ReviewLlm("no JSON", _answer(_finding(1)))
@@ -214,9 +231,38 @@ class TestRunCatalogLlmReview:
             )
             assert ("label =" in llm.prompts[0]) is sent
 
+    def test_hashes_of_the_reviewed_files_are_saved(self, review_log_root, tmp_path):
+        po_file = tmp_path / "locale" / "de" / "base.po"
+        po_file.parent.mkdir(parents=True)
+        po_file.write_bytes(b"content\r\n")
+        (tmp_path / "i18n-rules.toml").write_bytes(b"")
+        group = _make_group("Hello 1", {"de": "Hallo 1"})
+
+        def review(*files):
+            progress = []
+            result = run_catalog_llm_review(
+                _ReviewLlm(_answer()), {group.key: group}, ["de"], "en", settings_manager=None,
+                project_path=str(tmp_path), translation_files=[str(file) for file in files],
+                on_progress=progress.append,
+            )
+            assert result.ok
+            return result.all_translations_path.parent / "SHA256SUMS", progress
+
+        hashes, _progress = review(po_file)
+        assert hashes.read_bytes().decode("utf-8").splitlines() == [
+            f"{hashlib.sha256(b'').hexdigest()} *i18n-rules.toml",
+            f"{hashlib.sha256(po_file.read_bytes()).hexdigest()} *locale/de/base.po",
+        ]
+        # The folder is named by the second, so the next review can have the same one.
+        hashes.unlink()
+        hashes, progress = review(po_file, tmp_path / "missing.po")
+        assert not hashes.exists()
+        assert any("missing.po" in line for line in progress)
+
     def test_log_responses_false_creates_no_directory(self, review_log_root):
         result = _review(_ReviewLlm(_answer(_finding(1))), log_responses=False)
         assert len(result.findings) == 1 and result.corrections_path is None
+        assert result.all_translations_path is None
         assert not review_log_root.exists()
 
     def test_no_batches_creates_no_directory(self, review_log_root):
