@@ -6,6 +6,7 @@ from PyQt6.QtGui import QShortcut, QKeySequence
 from PyQt6.QtWidgets import QApplication
 import random
 import string
+import time
 
 from i18n.catalog_survey import CatalogSurvey
 from i18n.prompt_context import build_prompt_context
@@ -321,6 +322,13 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._batch_status_label.setStyleSheet("color: gray;")
         self._batch_status_label.hide()
         layout.addWidget(self._batch_status_label)
+
+        # Shows during the requests before the batch that something is happening.
+        self._survey_step = ("", 0, 0)
+        self._survey_step_start = 0.0
+        self._survey_timer = QTimer(self)
+        self._survey_timer.setInterval(1000)
+        self._survey_timer.timeout.connect(self._show_survey_status)
 
         # Stays visible after a batch finishes (until the next one starts) so a rate-limit/
         # forbidden stop -- the reason a batch might end early -- isn't easy to miss now that
@@ -755,13 +763,32 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             survey = CatalogSurvey(examples, missing_texts)
         return examples if with_examples else None, survey if survey and survey.locales else None
 
-    def _on_survey_started(self, locale):
-        self._batch_status_label.setText(
-            _("Checking terms and style of the existing translations: {0}").format(locale)
-        )
+    def _on_survey_started(self, locale, number, total):
+        self._survey_step = (locale, number, total)
+        self._survey_step_start = time.monotonic()
+        # Without a range, the bar moves all the time. How far a request is cannot be known.
+        self._batch_progress_bar.setRange(0, 0)
+        self._show_survey_status()
+        self._survey_timer.start()
+
+    def _show_survey_status(self):
+        locale, number, total = self._survey_step
+        self._batch_status_label.setText("  •  ".join([
+            _("Preparation: request {0} of {1}").format(number, total),
+            _("Checking terms and style of the existing translations: {0}").format(locale),
+            _("{0} elapsed").format(_format_eta_seconds(time.monotonic() - self._survey_step_start)),
+        ]))
+
+    def _end_survey_status(self):
+        """Let the bar show the progress of the translations again."""
+        self._survey_timer.stop()
+        if self._batch_progress_bar.maximum() == 0:
+            self._batch_progress_bar.setRange(0, 100)
+            self._batch_progress_bar.setValue(0)
 
     def _on_survey_completed(self, report):
         """Offer the result; the batch continues without waiting for the user."""
+        self._end_survey_status()
         self._survey_report = report
         self._survey_report_btn.setVisible(bool(report))
 
@@ -831,6 +858,7 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self.translate_all_llm_btn.setEnabled(True)
         self.save_btn.setEnabled(True)
 
+        self._end_survey_status()
         self._batch_mode_label.hide()
         self._batch_progress_bar.hide()
         self._batch_status_label.hide()

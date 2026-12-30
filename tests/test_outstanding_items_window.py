@@ -1462,6 +1462,27 @@ class TestCatalogSurvey(_OutstandingItemsWindowTestBase):
         self.window._on_survey_completed("")
         assert self.window._survey_report_btn.isHidden()
 
+    def test_the_survey_shows_that_it_is_running(self):
+        window, bar = self.window, self.window._batch_progress_bar
+        window._on_survey_started("fr", 2, 3)
+        assert _("Preparation: request {0} of {1}").format(2, 3) in window._batch_status_label.text()
+        assert "fr" in window._batch_status_label.text()
+        # A bar without a range moves.
+        assert (bar.minimum(), bar.maximum()) == (0, 0) and window._survey_timer.isActive()
+
+        window._survey_step_start -= 75
+        window._show_survey_status()
+        assert _("{0} min {1} sec").format(1, "15") in window._batch_status_label.text()
+
+        window._on_survey_completed("")
+        assert (bar.maximum(), bar.value()) == (100, 0) and not window._survey_timer.isActive()
+
+    def test_ending_the_batch_during_the_survey_resets_the_bar(self):
+        self.window._on_survey_started("fr", 1, 1)
+        self.window._reset_batch_controls()
+        assert self.window._batch_progress_bar.maximum() == 100
+        assert not self.window._survey_timer.isActive()
+
     def _run_worker(self, survey, service):
         from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
 
@@ -1487,6 +1508,16 @@ class TestCatalogSurvey(_OutstandingItemsWindowTestBase):
             ("es", service.llm.generate_text), ("fr", service.llm.generate_text)
         ]
         assert service.translate.call_args.kwargs["context"] == "RULES"
+
+    def test_worker_counts_the_requests_of_the_survey(self):
+        from ui.translation_windows.outstanding_items.translation_orchestrator import TranslationWorker
+
+        survey, service = self._mocks()
+        worker = TranslationWorker(service, [("k", 1, "es", "Hello")], use_llm=True, survey=survey)
+        steps = []
+        worker.survey_started.connect(lambda *step: steps.append(step))
+        worker.run()
+        assert steps == [("es", 1, 2), ("fr", 2, 2)]
 
     def test_failed_survey_does_not_stop_the_batch(self):
         survey, service = self._mocks()

@@ -54,7 +54,8 @@ class TranslationWorker(QObject):
     life of one ``load_data`` locale set and only rows shift under a running batch.
     """
     progress_updated = pyqtSignal(int, int, str)  # completed, total, current_key
-    survey_started = pyqtSignal(str)  # locale whose existing translations are being checked
+    # locale whose existing translations are being checked, its number and the number of locales
+    survey_started = pyqtSignal(str, int, int)
     survey_completed = pyqtSignal(str)  # report for the user, empty if nothing was found
     # key, col, locale, translated_text, errors found in it (i18n.translation_checks.Finding)
     translation_completed = pyqtSignal(object, int, str, str, list)
@@ -174,10 +175,11 @@ class TranslationWorker(QObject):
         """
         llm = self.translation_service.llm_multi if is_multi_locale else self.translation_service.llm
         try:
-            for locale in self.survey.locales:
+            locales = self.survey.locales
+            for number, locale in enumerate(locales, 1):
                 if self._cancelled:
                     return
-                self.survey_started.emit(locale)
+                self.survey_started.emit(locale, number, len(locales))
                 try:
                     self.survey.run(locale, llm.generate_text)
                 except LLMBatchStoppingException:
@@ -310,7 +312,7 @@ class BackgroundTranslationController(QObject):
     finished = pyqtSignal()
     error = pyqtSignal(str)
     batch_stopped_error = pyqtSignal(str)
-    survey_started = pyqtSignal(str)
+    survey_started = pyqtSignal(str, int, int)
     survey_completed = pyqtSignal(str)
     # Internal only -- see _check_row_fully_filled. key, locale_cols, result_box (a list used as
     # an out-parameter, since a Qt signal/slot connection can't hand a return value back to the
