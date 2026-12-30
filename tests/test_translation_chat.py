@@ -2,12 +2,15 @@
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
 from cli_helpers import gettext_project
 from i18n.project_comparison import ProjectCatalogs
-from i18n.translation_chat import INVALID_ANSWER_PROMPT, MAX_QUERIES, ChatError, TranslationChat
+from i18n.translation_chat import (
+    INVALID_ANSWER_PROMPT, MAX_QUERIES, MAX_SEARCH_HITS, REMOVED_RESULT, ChatError, TranslationChat,
+)
 from lib.llm import LLMGenerationCancelled
 from test_utils import isolated_settings_and_cache_env
 from utils.settings_manager import SettingsManager
@@ -126,3 +129,46 @@ def test_cancelling_stops_before_the_next_request(chat):
     with pytest.raises(LLMGenerationCancelled):
         chat.ask(llm, "?", should_cancel=lambda: True)
     assert llm.conversations == []
+
+
+def test_a_search_stays_in_the_current_project_unless_others_are_named(chat, paths):
+    for projects, expected in (({}, ["old"]), ({"projects": ["*"]}, ["ref", "old", "same"]),
+                               ({"projects": ["same"]}, ["same"])):
+        llm = ScriptedLlm({"query": "search", "text": "Save", **projects}, {"answer": "ok"})
+        chat.ask(llm, "?", paths[1])
+        result = llm.last_result()
+        assert result["searched_projects"] == expected
+        assert {message["project"] for message in result["messages"]} == set(expected)
+
+
+def test_all_search_hits_can_be_reached(chat, paths, tmp_path):
+    count = 2 * MAX_SEARCH_HITS - 3
+    path = str(gettext_project(tmp_path / "many", de={f"LLM {n}": f"LLM-Text {n}" for n in range(count)}))
+    chat._catalogs.set_paths([*paths, path])
+    llm = ScriptedLlm({"query": "search", "text": "LLM"}, {"answer": "ok"})
+    chat.ask(llm, "?", path)
+    first = llm.last_result()
+    assert first["found"] == count
+    llm = ScriptedLlm({"query": "search", "text": "LLM", "skip": first["continue_with_skip"]}, {"answer": "ok"})
+    chat.ask(llm, "?", path)
+    second = llm.last_result()
+    assert "continue_with_skip" not in second
+    assert len({message["msgid"] for result in (first, second) for message in result["messages"]}) == count
+
+
+def test_the_model_knows_how_many_queries_are_left(chat):
+    llm = ScriptedLlm({"query": "search", "text": "Save"}, {"answer": "ok"})
+    chat.ask(llm, "?")
+    assert f"{MAX_QUERIES - 1} queries left" in llm.conversations[-1][-1][1]
+
+
+def test_older_long_results_make_room(chat):
+    search = {"query": "search", "text": "Save"}
+    with patch("i18n.translation_chat.MAX_QUESTION_CHARS", 100), \
+            patch("i18n.translation_chat.LONG_RESULT_CHARS", 50):
+        llm = ScriptedLlm(search, search, search, {"answer": "ok"})
+        chat.ask(llm, "question")
+    last = [text for _role, text in llm.conversations[-1]]
+    results = [text for text in last if text.startswith("Result of")]
+    assert [REMOVED_RESULT in text for text in results] == [True, False, False]
+    assert "question" in last

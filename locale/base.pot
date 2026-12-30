@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APPLICATION 1.0\n"
 "Report-Msgid-Bugs-To: Translator Name <translator@example.com>\n"
-"POT-Creation-Date: 2026-12-30 14:53-0500\n"
-"PO-Revision-Date: 2026-12-30 14:53-0500\n"
+"POT-Creation-Date: 2026-12-30 15:38-0500\n"
+"PO-Revision-Date: 2026-12-30 15:38-0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1176,19 +1176,19 @@ msgstr ""
 msgid "Corner brackets (「 」)"
 msgstr ""
 
-#: i18n/translation_chat.py:181
+#: i18n/translation_chat.py:222
 msgid "Waiting for the model…"
 msgstr ""
 
-#: i18n/translation_chat.py:196
+#: i18n/translation_chat.py:237
 msgid "The model gave no usable answer. Try another model or a simpler question."
 msgstr ""
 
-#: i18n/translation_chat.py:201
+#: i18n/translation_chat.py:242
 msgid "The model did not finish its answer after {0} queries."
 msgstr ""
 
-#: i18n/translation_chat.py:256
+#: i18n/translation_chat.py:299
 msgid "Reading project {0}…"
 msgstr ""
 

@@ -215,3 +215,18 @@ def test_an_unreadable_project_rejects_only_its_own_change(settings, project, tm
     rows, result = Conversation(settings, project, empty).ask(_read("Save"), change)
     assert [row["proposed"] for row in rows] == ["Enregistrer"]
     assert result["collected"] == 1 and len(result["rejected"]) == 1
+
+
+def test_messages_are_read_by_a_text_they_contain(conversation):
+    _rows, result = conversation.ask({"query": "read", "text": "hallo"})
+    assert [message["source"] for message in result["messages"]] == ["Hello {0}"]
+    _rows, result = conversation.ask({"query": "read", "text": "file"})
+    assert result["messages"] == [] and result["left_out_with_plural_forms"] == 1
+
+
+def test_changes_can_share_a_reason(conversation):
+    rows, _result = conversation.ask(_read("Save", "Open"), {"query": "change", "reason": "Shared.", "changes": [
+        {"id": "m1", "locale": "de", "text": "Sichern"},
+        {"id": "m2", "locale": "de", "text": "Öffnen", "reason": "Own."},
+    ]})
+    assert [row["note"] for row in rows] == ["Shared.", "Own."]

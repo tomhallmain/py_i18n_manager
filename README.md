@@ -197,6 +197,8 @@ on the project's setting for source code, its requests include code around the m
 
 - A question can have several lines: Enter sends it, Shift+Enter starts a new line. Drag the upper
   edge of the input area to make it larger.
+- A question is about the open project unless it mentions others. The model is told not to look into
+  other projects on its own; the status line names each project that is read for an answer.
 - The model looks up texts, compares a message or whole projects, and can use the open proposals of
   the last LLM review of the current project. It uses the server and the per-key/all-locales model
   from LLM Settings.

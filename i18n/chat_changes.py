@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 from .chat_queries import (
     QueryError, find_groups, get_skip, get_string, get_strings, known_locales, limited, project_name,
 )
-from .project_comparison import Catalog, ProjectCatalogs, ProjectReadError, references_of
+from .project_comparison import Catalog, ProjectCatalogs, ProjectReadError, references_of, search
 from .project_rules import ProjectRules
 from .prompt_context import build_prompt_context, build_rules_context
 from .translation_checks import AnswerChecker
@@ -75,6 +75,7 @@ class ChangeCollector:
         catalog = self._require_catalog()
         locales = known_locales(catalog, get_strings(query, "locales")) or catalog.translated_locales
         msgids, place, skip = get_strings(query, "msgids"), get_string(query, "used_in").strip(), get_skip(query)
+        text = get_string(query, "text")
         result: Dict[str, Any] = {}
         if msgids:
             groups, not_found = [], []
@@ -91,7 +92,14 @@ class ChangeCollector:
             groups = [group for group in groups if _is_used_in(catalog, group, place)]
             if not groups:
                 return {**result, "error": f"No message is used in {place}.", "places": _places(catalog)}
-        groups = [group for group in {id(group): group for group in groups}.values() if not group.has_plural]
+        if text.strip():
+            keys = {hit.key for hit in search("", catalog, text, locales)}
+            groups = [group for group in groups if group.key in keys]
+        groups = list({id(group): group for group in groups}.values())
+        plural_count = sum(group.has_plural for group in groups)
+        if plural_count:
+            result["left_out_with_plural_forms"] = plural_count
+        groups = [group for group in groups if not group.has_plural]
         rules = self._checker.rules
         items = [self._describe(catalog, group, locales) for group in groups[skip:skip + MAX_MESSAGES]]
         shown = limited(items, MAX_MESSAGES)
@@ -145,7 +153,7 @@ class ChangeCollector:
         collected, rejected = 0, []
         for item in items:
             try:
-                problems = self._collect(item)
+                problems = self._collect(item, get_string(query, "reason"))
             except (QueryError, ProjectReadError) as e:
                 problems = [str(e)]
             if problems:
@@ -161,10 +169,11 @@ class ChangeCollector:
             result["note"] = "Correct the rejected changes and send only these again."
         return result
 
-    def _collect(self, item: Mapping[str, Any]) -> List[str]:
+    def _collect(self, item: Mapping[str, Any], common_reason: str) -> List[str]:
         """Add one change; returns the errors that the checks found. Raises QueryError if it is impossible."""
         catalog = self._require_catalog()
         reason = " ".join(get_string(item, "reason").split())
+        common_reason = " ".join(common_reason.split())
         if number := get_string(item, "proposal").strip():
             row = self._proposals.get(number)
             if row is None:
@@ -194,6 +203,7 @@ class ChangeCollector:
             raise QueryError('The text has changed since you read it. Read it again with "read".')
         if text is None:
             text = self._requested_text(catalog, group, locale, item)
+        reason = reason or common_reason
         if not reason:
             raise QueryError('"reason" is missing.')
         source, source_locale = group.get_source_text(catalog.default_locale)
