@@ -4,6 +4,8 @@ import os
 import tempfile
 from datetime import datetime
 
+import pytest
+
 from i18n.i18n_manager_base import I18NManagerBase
 from i18n.translation_group import TranslationGroup, TranslationKey
 from i18n.translation_manager_results import TranslationAction, TranslationManagerResults
@@ -182,6 +184,18 @@ class TestGetInvalidTranslations:
         self._add_group("fmt", "Hello {0}", {"fr": "Bonjour"})
         result = self.mgr.get_invalid_translations()
         assert any("fr" in locs for _, locs in result.invalid_index_locale_groups)
+
+    @pytest.mark.parametrize("empty", ["", "  ", []])
+    def test_missing_translation_is_counted_as_missing_only(self, empty):
+        self.mgr.locales = ["en", "de", "fr"]
+        self._add_group("fmt", " (Hello {0})\n<b>[x]</b>", {"de": "Hallo", "fr": empty})
+        result = self.mgr.get_invalid_translations()
+        assert [locs for _key, locs in result.missing_locale_groups] == [["fr"]]
+        for groups in (
+            result.invalid_index_locale_groups, result.invalid_brace_locale_groups,
+            result.invalid_leading_space_locale_groups, result.invalid_newline_locale_groups,
+        ):
+            assert [locs for _key, locs in groups] == [["de"]]
 
     def test_changed_protected_text_is_an_other_error(self):
         self._add_group("hint", "Pass --no-upload", {"fr": "Utilisez --no\u2011upload"})

@@ -461,16 +461,26 @@ class TranslationGroup():
     def get_translation_unescaped_as_text(self, locale, fail_on_key_error=False) -> str:
         return self.value_as_text(self.get_translation_unescaped(locale, fail_on_key_error))
 
-    def get_missing_locales(self, expected_locales):
-        def _is_empty(v: Any) -> bool:
-            if isinstance(v, list):
-                return len(v) == 0
-            return not str(v).strip()
+    def _is_missing(self, locale) -> bool:
+        """Whether the locale has no translation. A catalog can list it with an empty text."""
+        if locale not in self.values:
+            return True
+        value = self.values[locale]
+        if isinstance(value, list):
+            return len(value) == 0
+        return not str(value).strip()
 
+    def get_missing_locales(self, expected_locales):
+        return [locale for locale in expected_locales if self._is_missing(locale)]
+
+    def _translations_to_compare(self) -> List[tuple[str, Any]]:
+        """Locale and value of each translation to compare with the default locale's text.
+
+        Missing translations are left out: they are reported as missing only.
+        """
         return [
-            locale
-            for locale in expected_locales
-            if locale not in self.values or _is_empty(self.values[locale])
+            (locale, value) for locale, value in self.values.items()
+            if locale != self.default_locale and not self._is_missing(locale)
         ]
 
     def get_encoded_unicode_locales(self):
@@ -530,10 +540,7 @@ class TranslationGroup():
         default_translation = self.get_translation_as_text(self.default_locale)
         default_signature = PlaceholderSignature.from_text(default_translation)
 
-        for locale, translation in self.values.items():
-            if locale == self.default_locale:
-                continue
-
+        for locale, translation in self._translations_to_compare():
             this_signature = PlaceholderSignature.from_text(self.value_as_text(translation))
             if this_signature.is_invalid_for(default_signature):
                 invalid_index_locales.append(locale)
@@ -611,10 +618,7 @@ class TranslationGroup():
         else:
             default_full_paren = False
 
-        for locale, translation in self.values.items():
-            if locale == self.default_locale:
-                continue
-
+        for locale, translation in self._translations_to_compare():
             loc_full_paren = False
             text = _drop_repeated_placeholders(self.value_as_text(translation))
 
@@ -651,10 +655,7 @@ class TranslationGroup():
         default_leading_spaces = len(default_translation) - len(default_translation.lstrip())
         default_trailing_spaces = len(default_translation) - len(default_translation.rstrip())
         
-        for locale, translation in self.values.items():
-            if locale == self.default_locale:
-                continue
-                
+        for locale, translation in self._translations_to_compare():
             text = self.value_as_text(translation)
             # Get this locale's space counts
             leading_spaces = len(text) - len(text.lstrip())
@@ -680,10 +681,7 @@ class TranslationGroup():
         default_explicit_newlines = default_translation.count('\\n')
         default_encoded_newlines = default_translation.count('\n')
         
-        for locale, translation in self.values.items():
-            if locale == self.default_locale:
-                continue
-                
+        for locale, translation in self._translations_to_compare():
             text = self.value_as_text(translation)
             # Count newlines in this locale
             explicit_newlines = text.count('\\n')
