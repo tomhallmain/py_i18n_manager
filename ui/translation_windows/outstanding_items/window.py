@@ -167,6 +167,10 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             return True
         return self._table_cell_texts() != self._clean_cell_texts
 
+    def has_work_to_lose(self) -> bool:
+        """Whether closing or reloading the window would lose edits or a running translation."""
+        return self.isVisible() and (self.is_translating or self._has_unsaved_changes())
+
     def _confirm_discard_unsaved_changes(self):
         """Ask what to do with unsaved changes. Returns True if the close should go ahead.
 

@@ -17,6 +17,7 @@ A PyQt6-based desktop application for managing internationalization (i18n) trans
 - **Babel Support**: Automatic detection and use of `babel.cfg` files for enhanced POT generation across multiple file formats
 - **Bulk Project Analysis**: Quickly determine which projects need translation updates
 - **Cross Project Analysis**: Allows quick sharing of translations between projects
+- **Translation Chat**: Answers questions across projects, such as where a translation change is still missing
 - **User Interface**: Clean, modern PyQt6 interface with tabbed views and dedicated translation windows
 
 ## Installation
@@ -177,9 +178,10 @@ columns as text, or values such as `=...` or `007` change.
 
 "Import Correction List" reads such a file, with the columns in any order, and shows a preview. Only
 entries whose text is still exactly `current` can be corrected. Applicable rows are selected; rows
-with a failed check can be selected too. The app then applies them, writes the translation files and
-offers to save the remaining rows with the reason in `note`. Lists of values (Rails) cannot be
-corrected this way. Spreadsheets can put quotes around texts with commas or quotes when saving, so
+with a failed check can be selected too. Below the table, the texts of the current row are shown in
+full, and the proposed text can be edited there; it is checked again before it is used. The app then applies them, writes the translation files and
+offers to save the remaining rows with the reason in `note`. Lists of values (Rails) and
+messages with plural forms (gettext) cannot be corrected this way. Spreadsheets can put quotes around texts with commas or quotes when saving, so
 that entries no longer match; an editor that saves plain TSV avoids that.
 
 The LLM review of the whole catalog ("LLM review" in the quality review window) lists its proposals
@@ -187,6 +189,36 @@ in a table, where they can be applied or rejected; the review itself changes no 
 the table has the numbers and a summary written by the model. The review also saves the proposals
 as a correction list, which can be imported later. Depending
 on the project's setting for source code, its requests include code around the messages.
+
+## Translation Chat
+
+"Translation Chat" in the main window answers questions about the recent projects, for example:
+"I changed the translation of "Save" in project X. Which projects do not have it yet?"
+
+- A question can have several lines: Enter sends it, Shift+Enter starts a new line. Drag the upper
+  edge of the input area to make it larger.
+- The model looks up texts, compares a message or whole projects, and can use the open proposals of
+  the last LLM review of the current project. It uses the server and the per-key/all-locales model
+  from LLM Settings.
+- The program makes the comparison itself and shows it in a table. The answer above it is written by
+  the model and can be wrong.
+- Messages of two projects belong together if they have the same source text or, between gettext
+  projects, the same msgid.
+- The model can propose changes to the open project, on request or by its own reading of a question,
+  for example: "The French texts in settings_window.py sound too formal." It can also take a text over
+  from another project or use proposals of the LLM review.
+- Nothing is changed without your confirmation. A preview opens after the answer, with the old and the
+  new text, the reason and the same checks as for a correction list; texts can be edited there. If you
+  close it, "Review proposed changes..." opens it again until other changes are proposed or another
+  project or POT file is opened. There is no undo after the confirmation.
+- In other projects, the model cannot propose changes. "Apply highlighted..." enters texts from the
+  comparison table into them, or into the open project, after the same preview. As with every write, stale
+  messages are removed from the files written.
+- Only current texts are known, not when or by whom they were changed. The open
+  project is read as it is in the app, with changes that are not written yet; edits in a table count
+  once they are saved there. The other projects are read from their files.
+- Of a project with several POT files, only the selected one is compared; the window names the others.
+- The texts needed for an answer go to the LLM server, also those of projects that are not open.
 
 ## Running Tests
 

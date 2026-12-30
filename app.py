@@ -31,6 +31,7 @@ from ui.plural_loss_prompt import confirm_plural_loss
 from ui.recent_projects_dialog import RecentProjectsDialog
 from ui.setup_translation_project_window import SetupTranslationProjectWindow
 from ui.stats_widget import StatsWidget
+from ui.translation_chat_window import OpenProject, TranslationChatWindow, UnsavedEdits
 from ui.translation_windows.translation_quality_review_window import TranslationQualityReviewWindow
 from ui.qt_message_log import install_qt_message_handler
 from utils.app_paths import resource_path
@@ -75,6 +76,7 @@ class MainWindow(SmartMainWindow):
         self.outstanding_window = None
         self.quality_review_window = None
         self.all_translations_window = None
+        self.chat_window = None
         self.i18n_manager = None  # Store I18NManager instance
         self.worker = None
         self._task_running = False
@@ -218,18 +220,21 @@ class MainWindow(SmartMainWindow):
         second_row_layout = QHBoxLayout()
         self.bulk_pot_btn = QPushButton(_("Bulk Project Status"))
         self.cross_project_btn = QPushButton(_("Cross-Project Analysis"))
+        self.chat_btn = QPushButton(_("Translation Chat"))
         self.generate_pot_btn = QPushButton(_("Sync Base Translations"))
         self.update_po_btn = QPushButton(_("Update Translation Files"))
         self.create_mo_btn = QPushButton(_("Compile Translations"))
 
         self.bulk_pot_btn.clicked.connect(self.show_bulk_pot_analysis)
         self.cross_project_btn.clicked.connect(self.show_cross_project_analysis)
+        self.chat_btn.clicked.connect(self.show_translation_chat)
         self.generate_pot_btn.clicked.connect(self.generate_base_file)
         self.update_po_btn.clicked.connect(lambda: self.run_translation_task(TranslationAction.WRITE_PO_FILES))
         self.create_mo_btn.clicked.connect(lambda: self.run_translation_task(TranslationAction.WRITE_MO_FILES))
 
         second_row_layout.addWidget(self.bulk_pot_btn)
         second_row_layout.addWidget(self.cross_project_btn)
+        second_row_layout.addWidget(self.chat_btn)
         second_row_layout.addWidget(self.generate_pot_btn)
         second_row_layout.addWidget(self.update_po_btn)
         second_row_layout.addWidget(self.create_mo_btn)
@@ -476,6 +481,7 @@ class MainWindow(SmartMainWindow):
         self.generate_pot_btn.setEnabled(has_project and has_translations and not is_running)
         self.find_untranslated_btn.setEnabled(has_project and has_translations and not is_running)
         self.cross_project_btn.setEnabled(has_project and not is_running)
+        self.chat_btn.setEnabled(not is_running)
         self.bulk_pot_btn.setEnabled(not is_running)  # Cross-project actions can race with active loads
         self.modify_project_btn.setEnabled(has_project and not is_running)
         self.pot_domain_combo.setEnabled(has_project and not is_running)
@@ -1094,6 +1100,50 @@ class MainWindow(SmartMainWindow):
         # Show the analysis window
         analysis_window = CrossProjectAnalysisWindow(self)
         analysis_window.exec()
+
+    def show_translation_chat(self):
+        """Open the chat about the translations of the recent projects."""
+        if not self.settings_manager.load_recent_projects():
+            QMessageBox.information(
+                self,
+                _("No Projects to Analyze"),
+                _("You need at least 1 project in your recent projects list to use the chat."),
+            )
+            return
+        if not self.chat_window:
+            self.chat_window = TranslationChatWindow(
+                self, self.settings_manager, self._open_project_for_chat, self._open_review_proposals,
+                self._unsaved_edits_for_chat,
+            )
+            self.chat_window.translation_updated.connect(self.handle_translation_update)
+        self.chat_window.show()
+        self.chat_window.raise_()
+        self.chat_window.activateWindow()
+
+    def _open_project_for_chat(self):
+        """The current project with its catalog in memory."""
+        manager = self.i18n_manager
+        review = self.quality_review_window
+        return OpenProject(
+            self.current_project,
+            manager if manager and manager.translations else None,
+            self._task_running or bool(review and review.is_reading_catalog()),
+        )
+
+    def _unsaved_edits_for_chat(self) -> UnsavedEdits:
+        """Edits in the editor windows that changes from the chat must not touch."""
+        all_window, outstanding = self.all_translations_window, self.outstanding_window
+        return UnsavedEdits(
+            frozenset(all_window.unsaved_edits()) if all_window and all_window.isVisible() else frozenset(),
+            bool(outstanding and outstanding.has_work_to_lose()),
+        )
+
+    def _open_review_proposals(self) -> list:
+        """Open proposals of the last LLM review of the current project."""
+        window = self.quality_review_window
+        if not window or window.project_path != self.current_project:
+            return []
+        return window.open_proposals()
 
     def show_bulk_pot_analysis(self):
         """Show the bulk POT analysis window."""

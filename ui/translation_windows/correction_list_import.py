@@ -35,11 +35,15 @@ def import_correction_list(
         QMessageBox.critical(parent, _("Import Failed"), _("Could not read the correction list:\n{0}").format(e))
         return
 
-    corrections = compare_rows(rows, translations, locales, checker)
-    dialog = CorrectionPreviewDialog(parent, corrections, line_errors)
+    def compare(rows):
+        return compare_rows(rows, translations, locales, checker)
+
+    dialog = CorrectionPreviewDialog(
+        parent, compare(rows), line_errors, intro=_("Correction list: {0}").format(file_path), compare=compare
+    )
     if dialog.exec() != QDialog.DialogCode.Accepted:
         return
-    applied = dialog.selected()
+    corrections, applied = dialog.corrections(), dialog.selected()
     apply(applied)
     logger.info(_("Applied {0} correction(s) from {1}").format(len(applied), file_path))
 

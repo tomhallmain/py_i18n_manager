@@ -112,6 +112,7 @@ class CorrectionStatus(Enum):
     DIFFERS = "differs"
     CONFLICTING = "conflicting"
     LIST_VALUE = "list_value"
+    PLURAL_FORMS = "plural_forms"
     UNKNOWN_MESSAGE = "unknown_message"
     UNKNOWN_LOCALE = "unknown_locale"
     DONE = "done"
@@ -124,6 +125,7 @@ class CorrectionStatus(Enum):
             CorrectionStatus.DIFFERS: _("Current text differs"),
             CorrectionStatus.CONFLICTING: _("Conflicting proposals"),
             CorrectionStatus.LIST_VALUE: _("List of values, not supported"),
+            CorrectionStatus.PLURAL_FORMS: _("Plural forms, not supported"),
             CorrectionStatus.UNKNOWN_MESSAGE: _("Unknown message"),
             CorrectionStatus.UNKNOWN_LOCALE: _("Unknown locale"),
             CorrectionStatus.DONE: _("Already done"),
@@ -191,6 +193,8 @@ def compare_rows(
             correction.status = CorrectionStatus.DONE
         elif isinstance(group.get_translation(locale), list):
             correction.status = CorrectionStatus.LIST_VALUE
+        elif group.has_plural:
+            correction.status = CorrectionStatus.PLURAL_FORMS
         elif correction.catalog_text != row["current"]:
             correction.status = CorrectionStatus.DIFFERS
         else:

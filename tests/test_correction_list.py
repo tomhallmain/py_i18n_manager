@@ -185,3 +185,12 @@ def test_rows_not_applied_name_the_reason():
     assert rows[1]["note"] == _("Current text differs") + ": Zu"
     assert rows[1]["severity"] == "A" and len(rows) == 2
     assert len(rows_not_applied(corrections, corrections[:1])) == 1
+
+
+def test_a_message_with_plural_forms_cannot_be_corrected():
+    group = TranslationGroup("{0} file", is_in_base=True)
+    group.has_plural = True
+    group.add_translation("de", "")
+    row = {"locale": "de", "msgctxt": "", "msgid": "{0} file", "current": "", "proposed": "{0} Datei"}
+    correction, = compare_rows([row], {group.key: group}, ["de"], AnswerChecker("en"))
+    assert correction.status == CorrectionStatus.PLURAL_FORMS and not correction.is_selectable

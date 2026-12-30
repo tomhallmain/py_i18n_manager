@@ -101,7 +101,7 @@ class AppliedRow(BaseModel):
     msgid: str
     status: str = Field(description=(
         "applied (in a dry run: would be applied), done (already the text), check_failed, "
-        "differs (current is not the text in the file), conflicting, list_value, unknown_message, "
+        "differs (current is not the text in the file), conflicting, list_value, plural_forms, unknown_message, "
         "unknown_locale or no_proposal."
     ))
     reason: str

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
 "POT-Creation-Date: 2026-12-28 18:32-0500\n"
-"PO-Revision-Date: 2026-12-29 11:22-0500\n"
+"PO-Revision-Date: 2026-12-30 14:59-0500\n"
 "Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: es Team <<EMAIL>>\n"
 "Language: es\n"
@@ -12,110 +12,111 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app.py:59 app.py:257
+#: app.py:60 app.py:262
 msgid "i18n Translation Manager"
 msgstr "i18n Gestor de Traducción"
 
-#: app.py:105
+#: app.py:107
 msgid "Current Project:"
 msgstr "Proyecto actual:"
 
-#: app.py:107 app.py:909 tests/test_main_window_messages.py:159
+#: app.py:109 app.py:915 tests/test_main_window_messages.py:159
 msgid "No project selected"
 msgstr "No hay proyecto seleccionado"
 
-#: app.py:138
+#: app.py:140
 msgid "Latest file change:"
 msgstr "Último cambio del archivo:"
 
-#: app.py:145
+#: app.py:147
 msgid "Last sync:"
 msgstr "Última sincronización:"
 
-#: app.py:155 ui/recent_projects_dialog.py:80
+#: app.py:157 ui/recent_projects_dialog.py:80
 msgid "Select Project"
 msgstr "Seleccionar proyecto"
 
-#: app.py:159
+#: app.py:161
 msgid "Modify Project Settings"
 msgstr "Modificar la configuración del proyecto"
 
-#: app.py:193
+#: app.py:195
 msgid "Check Status"
 msgstr "Comprobar estado"
 
-#: app.py:194
+#: app.py:196
 msgid "Write Default Locale"
 msgstr "Escribir la configuración regional predeterminada"
 
-#: app.py:195
+#: app.py:197
 msgid "Show All Translations"
 msgstr "Mostrar todas las traducciones"
 
-#: app.py:196
+#: app.py:198
 msgid "Show Outstanding Items"
 msgstr "Mostrar elementos pendientes"
 
-#: app.py:197 ui/translation_windows/translation_quality_review_window.py:195
+#: app.py:199 ui/translation_windows/translation_quality_review_window.py:195
 msgid "Translation Quality Review"
 msgstr "Revisión de calidad de la traducción"
 
-#: app.py:198 ui/quality_review_exclusions_dialog.py:38
+#: app.py:200 ui/quality_review_exclusions_dialog.py:38
 #: ui/setup_translation_project_window.py:152
 #: ui/translation_windows/all_translations_window.py:121
-#: ui/translation_windows/outstanding_items/window.py:246
+#: ui/translation_windows/outstanding_items/window.py:250
 msgid "Heuristic Exclusions"
 msgstr "Exclusiones heurísticas"
 
-#: app.py:199
+#: app.py:201
 msgid "Find Untranslated"
 msgstr "Buscar textos sin traducir"
 
-#: app.py:219 ui/bulk_pot_analysis_window.py:74
+#: app.py:221 ui/bulk_pot_analysis_window.py:74
 msgid "Bulk Project Status"
 msgstr "Estado de varios proyectos"
 
-#: app.py:220
+#: app.py:222
 msgid "Cross-Project Analysis"
 msgstr "Análisis entre proyectos"
 
-#: app.py:221
+#: app.py:224
 msgid "Sync Base Translations"
 msgstr "Sincronizar traducciones base"
 
-#: app.py:222
+#: app.py:225
 msgid "Update Translation Files"
 msgstr "Actualizar archivos"
 
-#: app.py:223
+#: app.py:226
 msgid "Compile Translations"
 msgstr "Compilar traducciones"
 
-#: app.py:242 ui/bulk_pot_analysis_window.py:126
-#: ui/translation_windows/correction_preview.py:31
+#: app.py:247 ui/bulk_pot_analysis_window.py:126
+#: ui/translation_chat_window.py:100
+#: ui/translation_windows/correction_preview.py:38
 msgid "Status"
 msgstr "Estado"
 
-#: app.py:282 app.py:340 tests/test_main_window_messages.py:140
+#: app.py:287 app.py:345 tests/test_main_window_messages.py:140
 msgid "Loading project: {0}"
 msgstr "Cargando proyecto: {0}"
 
-#: app.py:318
+#: app.py:323
 msgid "Detected and saved project type: {0} for {1}"
 msgstr "Tipo de proyecto detectado y guardado: {0} para {1}"
 
-#: app.py:325 i18n/i18n_manager.py:86
+#: app.py:330 i18n/i18n_manager.py:86
 msgid "Could not detect project type for {0}, defaulting to Python"
 msgstr ""
 "No se pudo detectar el tipo de proyecto para {0}, se usará Python por "
 "defecto"
 
-#: app.py:355 tests/test_main_window_messages.py:169
+#: app.py:360 tests/test_main_window_messages.py:169
 #: ui/recent_projects_dialog.py:165
 msgid "Select Project Directory"
 msgstr "Seleccionar directorio del proyecto"
 
-#: app.py:460
+#: app.py:465
 msgid ""
 "Translation file compilation is not relevant for {} projects. {} projects "
 "use source translation files directly without a compilation step."
@@ -124,42 +125,42 @@ msgstr ""
 "{}. Los {} proyectos utilizan archivos de traducción directamente sin un "
 "paso de compilación."
 
-#: app.py:494
+#: app.py:500
 msgid "Loading translation project..."
 msgstr "Cargando proyecto de traducción..."
 
-#: app.py:495
+#: app.py:501
 msgid "Updating translation files..."
 msgstr "Actualizando archivos de traducción..."
 
-#: app.py:496
+#: app.py:502
 msgid "Compiling translation files..."
 msgstr "Compilando archivos de traducción..."
 
-#: app.py:497
+#: app.py:503
 msgid "Syncing base translation files..."
 msgstr "Sincronizando archivos de traducción base..."
 
-#: app.py:498
+#: app.py:504
 msgid "Running quality review..."
 msgstr "Realizando la revisión de calidad..."
 
-#: app.py:500
+#: app.py:506
 msgid "Running translation task..."
 msgstr "Ejecutando tarea de traducción..."
 
-#: app.py:501
+#: app.py:507
 msgid "Please wait"
 msgstr "Por favor, espere"
 
-#: app.py:524
+#: app.py:530
 msgid "No project selected, cannot run translation task"
 msgstr ""
 "No hay proyecto seleccionado, no se puede ejecutar la tarea de traducción"
 
-#: app.py:398 app.py:525 app.py:691 app.py:715 app.py:738 app.py:871
-#: app.py:886 app.py:948 app.py:965 app.py:973 app.py:982 app.py:991
-#: app.py:1011 app.py:1016 app.py:1021 app.py:1042 app.py:1081
+#: app.py:403 app.py:531 app.py:697 app.py:721 app.py:744 app.py:877
+#: app.py:892 app.py:954 app.py:971 app.py:979 app.py:988 app.py:997
+#: app.py:1017 app.py:1022 app.py:1027 app.py:1048 app.py:1087
 #: tests/test_default_user_language.py:114
 #: tests/test_main_window_messages.py:177
 #: tests/test_main_window_messages.py:186
@@ -183,7 +184,9 @@ msgstr ""
 #: ui/setup_translation_project_window.py:301
 #: ui/setup_translation_project_window.py:306
 #: ui/setup_translation_project_window.py:460
-#: ui/translation_windows/outstanding_items/window.py:1306
+#: ui/translation_chat_window.py:330 ui/translation_chat_window.py:389
+#: ui/translation_chat_window.py:435 ui/translation_chat_window.py:565
+#: ui/translation_windows/outstanding_items/window.py:1314
 #: ui/translation_windows/translation_quality_review_window.py:433
 #: ui/translation_windows/translation_quality_review_window.py:446
 #: ui/translation_windows/translation_quality_review_window.py:659
@@ -191,22 +194,22 @@ msgstr ""
 #: ui/translation_windows/translation_quality_review_window.py:705
 #: ui/translation_windows/translation_quality_review_window.py:730
 #: ui/translation_windows/translation_quality_review_window.py:739
-#: ui/translation_windows/translation_quality_review_window.py:965
-#: ui/translation_windows/translation_quality_review_window.py:1040
-#: ui/translation_windows/translation_quality_review_window.py:1071
+#: ui/translation_windows/translation_quality_review_window.py:978
+#: ui/translation_windows/translation_quality_review_window.py:1053
+#: ui/translation_windows/translation_quality_review_window.py:1084
 msgid "Error"
 msgstr "Error"
 
-#: app.py:525 app.py:738 app.py:991 app.py:1021 app.py:1081
+#: app.py:531 app.py:744 app.py:997 app.py:1027 app.py:1087
 #: tests/test_main_window_messages.py:177
 msgid "Please select a project first"
 msgstr "Por favor, seleccione un proyecto primero"
 
-#: app.py:593
+#: app.py:599
 msgid "Translation task completed with errors: {0}"
 msgstr "Tarea de traducción completada con errores: {0}"
 
-#: app.py:598 tests/test_main_window_messages.py:202
+#: app.py:604 tests/test_main_window_messages.py:202
 #: ui/cross_project_analysis_window.py:258
 #: ui/cross_project_analysis_window.py:461
 #: ui/cross_project_analysis_window.py:491
@@ -216,7 +219,7 @@ msgstr "Tarea de traducción completada con errores: {0}"
 msgid "Warning"
 msgstr "Advertencia"
 
-#: app.py:599 tests/test_main_window_messages.py:203
+#: app.py:605 tests/test_main_window_messages.py:203
 msgid ""
 "Task completed with warnings or errors:\n"
 "\n"
@@ -226,111 +229,112 @@ msgstr ""
 "\n"
 "{0}"
 
-#: app.py:653 tests/test_main_window_messages.py:146
+#: app.py:659 tests/test_main_window_messages.py:146
 #: tests/test_main_window_messages.py:163
 msgid "Project loaded successfully!"
 msgstr "¡Proyecto cargado con éxito!"
 
-#: app.py:655 tests/test_main_window_messages.py:148
+#: app.py:661 tests/test_main_window_messages.py:148
 msgid "Found {0} translations in {1} locales."
 msgstr "Se encontraron {0} traducciones en {1} configuraciones regionales."
 
-#: app.py:691 app.py:715 app.py:948 tests/test_main_window_messages.py:186
+#: app.py:697 app.py:721 app.py:954 tests/test_main_window_messages.py:186
 msgid "No translation data available"
 msgstr "No hay datos de traducción disponibles"
 
-#: app.py:871 app.py:886
+#: app.py:877 app.py:892
 msgid "Please check status first to load translation data"
 msgstr "Compruebe primero el estado para cargar los datos de traducción"
 
-#: app.py:894 ui/translation_windows/all_translations_window.py:35
+#: app.py:900 ui/translation_windows/all_translations_window.py:35
 msgid "All Translations"
 msgstr "Todas las traducciones"
 
-#: app.py:895
+#: app.py:901
 msgid "Could not find that translation key in the current catalog."
 msgstr "No se ha encontrado esa clave de traducción en el catálogo actual."
 
-#: app.py:931
+#: app.py:937
 msgid "Build out of date"
 msgstr "Compilación desactualizada"
 
-#: app.py:932 tests/test_main_window_source_drift.py:48
+#: app.py:938 tests/test_main_window_source_drift.py:48
 msgid "This build differs from its source checkout. Details are in the log."
 msgstr ""
 "Esta compilación difiere de la copia de trabajo de su código fuente. Los "
 "detalles están en el registro."
 
-#: app.py:957 tests/test_main_window_messages.py:229
+#: app.py:963 tests/test_main_window_messages.py:229
 msgid "Writing translation file for default locale ({0})..."
 msgstr ""
 "Escribiendo el archivo de traducción de la configuración regional "
 "predeterminada ({0})..."
 
-#: app.py:961 tests/test_main_window_messages.py:231
+#: app.py:967 tests/test_main_window_messages.py:231
 msgid "Default locale translation file written successfully!"
 msgstr ""
 "¡Archivo de traducción de la configuración regional predeterminada escrito "
 "con éxito!"
 
-#: app.py:966 tests/test_main_window_messages.py:244
+#: app.py:972 tests/test_main_window_messages.py:244
 msgid "Failed to write translation file for default locale ({0})"
 msgstr ""
 "Error al escribir el archivo de traducción de la configuración regional "
 "predeterminada ({0})"
 
-#: app.py:974 tests/test_main_window_messages.py:216
+#: app.py:980 tests/test_main_window_messages.py:216
 msgid "Default locale ({0}) not found in project"
 msgstr ""
 "Configuración regional predeterminada ({0}) no encontrada en el proyecto"
 
-#: app.py:977 app.py:983 tests/test_main_window_messages.py:258
+#: app.py:983 app.py:989 tests/test_main_window_messages.py:258
 msgid "Failed to write default locale translation file: {0}"
 msgstr ""
 "Error al escribir el archivo de traducción de la configuración regional "
 "predeterminada: {0}"
 
-#: app.py:995
+#: app.py:1001
 msgid "Updating base translation files..."
 msgstr "Actualizando los archivos de traducción base..."
 
-#: app.py:999
+#: app.py:1005
 msgid "Base translation files updated successfully."
 msgstr "Los archivos de traducción base se actualizaron exitosamente."
 
-#: app.py:1008
+#: app.py:1014
 msgid "Update failed"
 msgstr "La actualización falló"
 
-#: app.py:1011 tests/test_main_window_messages.py:346
+#: app.py:1017 cli_commands/sync_base.py:45
+#: tests/test_main_window_messages.py:346
 msgid "Failed to update base translation files."
 msgstr "No se pudieron actualizar los archivos de traducción base."
 
-#: app.py:1025 tests/test_main_window_messages.py:355
+#: app.py:1031 tests/test_main_window_messages.py:355
 msgid "Searching for untranslated strings..."
 msgstr "Buscando cadenas sin traducir..."
 
-#: app.py:1029 tests/test_main_window_messages.py:356
+#: app.py:1035 tests/test_main_window_messages.py:356
 msgid "No untranslated strings found in UI components."
 msgstr "No se encontraron cadenas sin traducir en los componentes UI."
 
-#: app.py:1032 tests/test_main_window_messages.py:364
+#: app.py:1038 tests/test_main_window_messages.py:364
 msgid "Potential untranslated strings found:"
 msgstr "Posibles cadenas sin traducir encontradas:"
 
-#: app.py:1034 tests/test_main_window_messages.py:365
+#: app.py:1040 tests/test_main_window_messages.py:365
 msgid "In {0}:"
 msgstr "En {0}:"
 
-#: app.py:1039 app.py:1043 tests/test_main_window_messages.py:376
+#: app.py:1045 app.py:1049 tests/test_main_window_messages.py:376
 msgid "Error finding untranslated strings: {0}"
 msgstr "Error al buscar cadenas sin traducir: {0}"
 
-#: app.py:1089 app.py:1105
+#: app.py:1095 app.py:1109 app.py:1155
 msgid "No Projects to Analyze"
 msgstr "No hay proyectos para analizar"
 
-#: app.py:1090
+#: app.py:1096
 msgid ""
 "You need at least 2 projects in your recent projects list to perform cross-"
 "project analysis."
@@ -338,7 +342,7 @@ msgstr ""
 "Necesita al menos 2 proyectos en su lista de proyectos recientes para "
 "realizar un análisis cruzado de proyectos."
 
-#: app.py:1106
+#: app.py:1156
 msgid ""
 "You need at least 1 project in your recent projects list to perform bulk POT"
 " analysis."
@@ -346,39 +350,39 @@ msgstr ""
 "Necesita al menos 1 proyecto en su lista de proyectos recientes para "
 "realizar un análisis POT masivo."
 
-#: app.py:1124
+#: app.py:1174
 msgid "Compiled Files Need Update"
 msgstr "Los archivos compilados necesitan actualización"
 
-#: app.py:1125
+#: app.py:1175
 msgid "Translation files have been updated for the following locales:"
 msgstr ""
 "Se han actualizado los archivos de traducción para las siguientes "
 "configuraciones regionales:"
 
-#: app.py:1127
+#: app.py:1177
 msgid "Remember to run Compile Translations to apply these changes."
 msgstr "Recuerde ejecutar Compilar traducciones para aplicar estos cambios."
 
-#: app.py:1133
+#: app.py:1183
 msgid "Fault log: {0}"
 msgstr "Registro de fallos: {0}"
 
-#: app.py:1135
+#: app.py:1185
 msgid "Could not open the fault log: {0}"
 msgstr "No se pudo abrir el registro de fallos: {0}"
 
-#: app.py:1146
+#: app.py:1196
 msgid "Application started at {0}"
 msgstr "Aplicación iniciada a las {0}"
 
-#: app.py:572
+#: app.py:578
 msgid "Could not check translation files for plural forms: {0}"
 msgstr ""
 "No se pudieron comprobar los archivos de traducciones para las formas "
 "plurales: {0}"
 
-#: app.py:578
+#: app.py:584
 msgid ""
 "Nothing was written. Your changes are kept in memory until the project is "
 "reloaded."
@@ -677,6 +681,7 @@ msgid "Saving LLM responses to {0}"
 msgstr "Guardando respuestas del MLL en {0}"
 
 #: i18n/llm_catalog_review.py:287 i18n/llm_catalog_review.py:297
+#: ui/translation_chat_window.py:333
 msgid "Cancelled."
 msgstr "Cancelado."
 
@@ -823,11 +828,11 @@ msgstr ""
 "Existen los directorios 'locale' y 'locales'. Se utiliza 'locale' por "
 "defecto."
 
-#: i18n/python/python_i18n_manager.py:127 i18n/ruby/ruby_i18n_manager.py:144
+#: i18n/python/python_i18n_manager.py:127 i18n/ruby/ruby_i18n_manager.py:145
 msgid "Using 'locale' directory structure"
 msgstr "Usando la estructura de directorios 'locale'"
 
-#: i18n/python/python_i18n_manager.py:132 i18n/ruby/ruby_i18n_manager.py:140
+#: i18n/python/python_i18n_manager.py:132 i18n/ruby/ruby_i18n_manager.py:141
 msgid "Using 'locales' directory structure"
 msgstr "Usando la estructura de directorios 'locales'"
 
@@ -865,102 +870,102 @@ msgstr "Número no válido de archivos POT encontrados: "
 msgid "Invalid PO file found in directory: {0}"
 msgstr "Archivo PO no válido encontrado en el directorio: {0}"
 
-#: i18n/python/python_i18n_manager.py:509
-#: i18n/python/python_i18n_manager.py:514 i18n/ruby/ruby_i18n_manager.py:792
-#: i18n/ruby/ruby_i18n_manager.py:797
+#: i18n/python/python_i18n_manager.py:512
+#: i18n/python/python_i18n_manager.py:517 i18n/ruby/ruby_i18n_manager.py:793
+#: i18n/ruby/ruby_i18n_manager.py:798
 msgid "Writing new file {0} to {1}"
 msgstr "Escribiendo nuevo archivo {0} en {1}"
 
-#: i18n/python/python_i18n_manager.py:556
+#: i18n/python/python_i18n_manager.py:559
 msgid "Failed to write PO files for locales: {0}"
 msgstr ""
 "Error al escribir los archivos PO para las configuraciones regionales: {0}"
 
-#: i18n/python/python_i18n_manager.py:609 i18n/ruby/ruby_i18n_manager.py:935
+#: i18n/python/python_i18n_manager.py:612 i18n/ruby/ruby_i18n_manager.py:936
 msgid "Error saving PO file: {0}"
 msgstr "Error al guardar el archivo PO: {0}"
 
-#: i18n/python/python_i18n_manager.py:610 i18n/ruby/ruby_i18n_manager.py:936
+#: i18n/python/python_i18n_manager.py:613 i18n/ruby/ruby_i18n_manager.py:937
 msgid "File path: {0}"
 msgstr "Ruta del archivo: {0}"
 
-#: i18n/python/python_i18n_manager.py:611 i18n/ruby/ruby_i18n_manager.py:937
+#: i18n/python/python_i18n_manager.py:614 i18n/ruby/ruby_i18n_manager.py:938
 msgid "Number of entries: {0}"
 msgstr "Número de entradas: {0}"
 
-#: i18n/python/python_i18n_manager.py:623 i18n/ruby/ruby_i18n_manager.py:952
+#: i18n/python/python_i18n_manager.py:626 i18n/ruby/ruby_i18n_manager.py:953
 msgid "Failed to write PO file for locale {0}: {1}"
 msgstr ""
 "Error al escribir el archivo PO para la configuración regional {0}: {1}"
 
-#: i18n/python/python_i18n_manager.py:742
+#: i18n/python/python_i18n_manager.py:745
 msgid "PO file not found for locale {0}: {1}"
 msgstr "Archivo PO no encontrado para la configuración regional {0}: {1}"
 
-#: i18n/python/python_i18n_manager.py:751
+#: i18n/python/python_i18n_manager.py:754
 msgid "Error writing PO file for locale {0}: {1}"
 msgstr ""
 "Error al escribir el archivo PO para la configuración regional {0}: {1}"
 
-#: i18n/python/python_i18n_manager.py:775
-#: i18n/python/python_i18n_manager.py:1004 i18n/ruby/ruby_i18n_manager.py:1764
+#: i18n/python/python_i18n_manager.py:778
+#: i18n/python/python_i18n_manager.py:1007 i18n/ruby/ruby_i18n_manager.py:1765
 msgid "Error generating POT file: {0}"
 msgstr "Error al generar el archivo POT: {0}"
 
-#: i18n/python/python_i18n_manager.py:814
-#: i18n/python/python_i18n_manager.py:822 i18n/ruby/ruby_i18n_manager.py:1574
+#: i18n/python/python_i18n_manager.py:817
+#: i18n/python/python_i18n_manager.py:825 i18n/ruby/ruby_i18n_manager.py:1575
 msgid "Found babel.cfg file: {0}"
 msgstr "Archivo babel.cfg encontrado: {0}"
 
-#: i18n/python/python_i18n_manager.py:833 i18n/ruby/ruby_i18n_manager.py:1585
+#: i18n/python/python_i18n_manager.py:836 i18n/ruby/ruby_i18n_manager.py:1586
 msgid "Using configured babel.cfg file: {0}"
 msgstr "Usando el archivo babel.cfg configurado: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1641
+#: i18n/ruby/ruby_i18n_manager.py:1642
 msgid "Successfully generated base.pot file with {0}: {1} entries"
 msgstr "Archivo base.pot generado con éxito con {0}: {1} entradas"
 
-#: i18n/python/python_i18n_manager.py:892 i18n/ruby/ruby_i18n_manager.py:1648
+#: i18n/python/python_i18n_manager.py:895 i18n/ruby/ruby_i18n_manager.py:1649
 msgid "Error writing POT file: {0}"
 msgstr "Error al escribir el archivo POT: {0}"
 
-#: i18n/python/python_i18n_manager.py:906 i18n/ruby/ruby_i18n_manager.py:1662
+#: i18n/python/python_i18n_manager.py:909 i18n/ruby/ruby_i18n_manager.py:1663
 msgid "No babel.cfg file found"
 msgstr "No se encontró el archivo babel.cfg"
 
-#: i18n/python/python_i18n_manager.py:915 i18n/ruby/ruby_i18n_manager.py:1671
+#: i18n/python/python_i18n_manager.py:918 i18n/ruby/ruby_i18n_manager.py:1672
 msgid "Generating POT file using Babel config: {0}"
 msgstr "Generando archivo POT usando la configuración de Babel: {0}"
 
-#: i18n/python/python_i18n_manager.py:940 i18n/ruby/ruby_i18n_manager.py:1696
+#: i18n/python/python_i18n_manager.py:943 i18n/ruby/ruby_i18n_manager.py:1697
 msgid "No extractors found in babel.cfg, falling back to Python-only"
 msgstr "No se encontraron extractores en babel.cfg, se recurre a solo Python"
 
-#: i18n/python/python_i18n_manager.py:959 i18n/ruby/ruby_i18n_manager.py:1716
+#: i18n/python/python_i18n_manager.py:962 i18n/ruby/ruby_i18n_manager.py:1717
 msgid "Error generating POT file with Babel: {0}"
 msgstr "Error al generar el archivo POT con Babel: {0}"
 
-#: i18n/python/python_i18n_manager.py:1074 i18n/ruby/ruby_i18n_manager.py:1849
+#: i18n/python/python_i18n_manager.py:1077 i18n/ruby/ruby_i18n_manager.py:1850
 msgid "Error processing file {0}: {1}"
 msgstr "Error al procesar el archivo {0}: {1}"
 
-#: i18n/python/python_i18n_manager.py:1114 i18n/ruby/ruby_i18n_manager.py:1889
+#: i18n/python/python_i18n_manager.py:1117 i18n/ruby/ruby_i18n_manager.py:1890
 msgid "Failed to generate POT file for comparison"
 msgstr "Error al generar el archivo POT para la comparación"
 
-#: i18n/python/python_i18n_manager.py:1120 i18n/ruby/ruby_i18n_manager.py:1895
+#: i18n/python/python_i18n_manager.py:1123 i18n/ruby/ruby_i18n_manager.py:1896
 msgid "Failed to parse newly generated POT file: {0}"
 msgstr "Error al analizar el archivo POT recién generado: {0}"
 
-#: i18n/python/python_i18n_manager.py:1159 i18n/ruby/ruby_i18n_manager.py:1934
+#: i18n/python/python_i18n_manager.py:1162 i18n/ruby/ruby_i18n_manager.py:1935
 msgid "Error checking translation changes: {0}"
 msgstr "Error al comprobar los cambios de traducción: {0}"
 
-#: i18n/python/python_i18n_manager.py:1167 i18n/ruby/ruby_i18n_manager.py:1942
+#: i18n/python/python_i18n_manager.py:1170 i18n/ruby/ruby_i18n_manager.py:1943
 msgid "Failed to clean up backup file {0}: {1}"
 msgstr "No se pudo limpiar el archivo de respaldo {0}: {1}"
 
-#: i18n/python/python_i18n_manager.py:1198
+#: i18n/python/python_i18n_manager.py:1201
 msgid "Could not find {0} installation"
 msgstr "No se encontró la instalación de {0}"
 
@@ -976,8 +981,8 @@ msgstr ""
 "La configuración regional {0} tiene {1} archivos adicionales que no están en"
 " la configuración regional predeterminada:"
 
-#: i18n/ruby/i18n_tasks_sync.py:158 i18n/ruby/i18n_tasks_sync.py:547
-#: i18n/ruby/ruby_i18n_manager.py:1433
+#: i18n/ruby/i18n_tasks_sync.py:159 i18n/ruby/i18n_tasks_sync.py:548
+#: i18n/ruby/ruby_i18n_manager.py:1434
 msgid ""
 "Could not find 'bundle'. Install Ruby/Bundler, ensure its bin directory is "
 "on PATH for this process, set I18N_MANAGER_PATH_EXTRA to that bin directory "
@@ -990,28 +995,28 @@ msgstr ""
 "este comando), o establezca I18N_MANAGER_BUNDLE a la ruta del ejecutable "
 "bundle."
 
-#: i18n/ruby/i18n_tasks_sync.py:180
+#: i18n/ruby/i18n_tasks_sync.py:181
 msgid "i18n-tasks missing timed out after 10 minutes."
 msgstr "i18n-tasks missing superó el tiempo de espera después de 10 minutos."
 
-#: i18n/ruby/i18n_tasks_sync.py:184 i18n/ruby/i18n_tasks_sync.py:573
-#: i18n/ruby/ruby_i18n_manager.py:1460
+#: i18n/ruby/i18n_tasks_sync.py:185 i18n/ruby/i18n_tasks_sync.py:574
+#: i18n/ruby/ruby_i18n_manager.py:1461
 msgid "Could not execute {0!r}. Check I18N_MANAGER_BUNDLE and PATH."
 msgstr "No se pudo ejecutar {0!r}. Verifique I18N_MANAGER_BUNDLE y PATH."
 
-#: i18n/ruby/i18n_tasks_sync.py:223
+#: i18n/ruby/i18n_tasks_sync.py:224
 msgid "i18n-tasks missing failed (exit {0})."
 msgstr "i18n-tasks missing falló (exit {0})."
 
-#: i18n/ruby/i18n_tasks_sync.py:569
+#: i18n/ruby/i18n_tasks_sync.py:570
 msgid "i18n-tasks unused timed out after 10 minutes."
 msgstr "i18n-tasks unused superó el tiempo de espera después de 10 minutos."
 
-#: i18n/ruby/i18n_tasks_sync.py:609
+#: i18n/ruby/i18n_tasks_sync.py:610
 msgid "i18n-tasks unused failed (exit {0})."
 msgstr "i18n-tasks unused falló (exit {0})."
 
-#: i18n/ruby/i18n_tasks_sync.py:624
+#: i18n/ruby/i18n_tasks_sync.py:625
 msgid ""
 "ruamel.yaml is required for preserving YAML formatting when removing keys. "
 "Install ruamel.yaml (see requirements.txt)."
@@ -1019,7 +1024,7 @@ msgstr ""
 "Se requiere ruamel.yaml para preservar el formato YAML al eliminar claves. "
 "Instale ruamel.yaml (ver requirements.txt)."
 
-#: i18n/ruby/i18n_tasks_sync.py:638 i18n/ruby/i18n_tasks_sync.py:739
+#: i18n/ruby/i18n_tasks_sync.py:639 i18n/ruby/i18n_tasks_sync.py:740
 msgid ""
 "Could not find config/i18n-tasks.yml or config/i18n-tasks.yaml under the "
 "project root."
@@ -1027,23 +1032,23 @@ msgstr ""
 "No se pudo encontrar config/i18n-tasks.yml o config/i18n-tasks.yaml en la "
 "raíz del proyecto."
 
-#: i18n/ruby/i18n_tasks_sync.py:644 i18n/ruby/i18n_tasks_sync.py:745
+#: i18n/ruby/i18n_tasks_sync.py:645 i18n/ruby/i18n_tasks_sync.py:746
 msgid "Failed to load i18n-tasks config: {0}"
 msgstr "Error al cargar la configuración de i18n-tasks: {0}"
 
-#: i18n/ruby/i18n_tasks_sync.py:659
+#: i18n/ruby/i18n_tasks_sync.py:660
 msgid "Skipped removing {0} key(s) (dynamic prefix heuristic)."
 msgstr "Se omitió eliminar {0} clave(s) (heurística de prefijo dinámico)."
 
-#: i18n/ruby/i18n_tasks_sync.py:670 i18n/ruby/i18n_tasks_sync.py:776
+#: i18n/ruby/i18n_tasks_sync.py:671 i18n/ruby/i18n_tasks_sync.py:777
 msgid "No data.write rule matched key {0!r}; skipping."
 msgstr "Ninguna regla data.write coincide con la clave {0!r}; se omite."
 
-#: i18n/ruby/i18n_tasks_sync.py:689
+#: i18n/ruby/i18n_tasks_sync.py:690
 msgid "Failed removing keys from {0} ({1}): {2}"
 msgstr "Error al eliminar claves de {0} ({1}): {2}"
 
-#: i18n/ruby/i18n_tasks_sync.py:696
+#: i18n/ruby/i18n_tasks_sync.py:697
 msgid ""
 "Removed {0} key occurrence(s), {1} not found in file, {2} skipped (dynamic),"
 " {3} unrouted."
@@ -1051,7 +1056,7 @@ msgstr ""
 "Se eliminaron {0} ocurrencia(s) de clave, {1} no encontrado en el archivo, "
 "{2} omitido (dinámico), {3} sin ruta."
 
-#: i18n/ruby/i18n_tasks_sync.py:725
+#: i18n/ruby/i18n_tasks_sync.py:726
 msgid ""
 "ruamel.yaml is required for preserving YAML formatting when adding keys. "
 "Install ruamel.yaml (see requirements.txt)."
@@ -1059,7 +1064,7 @@ msgstr ""
 "Se requiere ruamel.yaml para conservar el formato YAML al añadir claves. "
 "Instale ruamel.yaml (ver requirements.txt)."
 
-#: i18n/ruby/i18n_tasks_sync.py:752
+#: i18n/ruby/i18n_tasks_sync.py:753
 msgid ""
 "i18n-tasks router is {0!r} (expected 'pattern_router'); routing may not "
 "match i18n-tasks."
@@ -1067,19 +1072,19 @@ msgstr ""
 "El enrutador de i18n-tasks es {0!r} (se esperaba 'pattern_router'); el "
 "enrutamiento puede no coincidir con i18n-tasks."
 
-#: i18n/ruby/i18n_tasks_sync.py:788
+#: i18n/ruby/i18n_tasks_sync.py:789
 msgid "Failed merging keys into {0}: {1}"
 msgstr "Error al combinar claves en {0}: {1}"
 
-#: i18n/ruby/i18n_tasks_sync.py:795
+#: i18n/ruby/i18n_tasks_sync.py:796
 msgid "Added {0} key(s), skipped {1} already present, {2} unrouted."
 msgstr "Añadida(s) {0} clave(s), omitida(s) {1} ya presentes, {2} sin ruta."
 
-#: i18n/ruby/ruby_i18n_manager.py:132
+#: i18n/ruby/ruby_i18n_manager.py:133
 msgid "Using 'config/locales' directory structure (Rails i18n)"
 msgstr "Usando la estructura de directorios 'config/locales' (Rails i18n)"
 
-#: i18n/ruby/ruby_i18n_manager.py:148
+#: i18n/ruby/ruby_i18n_manager.py:149
 msgid ""
 "No locale directory found. Defaulting to 'config/locales' directory "
 "structure"
@@ -1087,61 +1092,61 @@ msgstr ""
 "No se encontró el directorio de configuraciones regionales. Se usará por "
 "defecto la estructura de directorios 'config/locales'"
 
-#: i18n/ruby/ruby_i18n_manager.py:272
+#: i18n/ruby/ruby_i18n_manager.py:273
 msgid ""
 "Could not preserve comments with ruamel.yaml: {0}, falling back to PyYAML"
 msgstr ""
 "No se pudieron conservar los comentarios con ruamel.yaml: {0}, recurriendo a"
 " PyYAML"
 
-#: i18n/ruby/ruby_i18n_manager.py:403
+#: i18n/ruby/ruby_i18n_manager.py:404
 msgid "Populated {0} locales from YAML files: {1}"
 msgstr ""
 "Se rellenaron {0} configuraciones regionales a partir de archivos YAML: {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:411
+#: i18n/ruby/ruby_i18n_manager.py:412
 msgid "No locale directory found, cannot parse YAML files"
 msgstr ""
 "No se encontró el directorio de configuraciones regionales, no se pueden "
 "analizar los archivos YAML"
 
-#: i18n/ruby/ruby_i18n_manager.py:427
+#: i18n/ruby/ruby_i18n_manager.py:428
 msgid "Failed to generate base translation structure"
 msgstr "Error al generar la estructura de traducción base"
 
-#: i18n/ruby/ruby_i18n_manager.py:438
+#: i18n/ruby/ruby_i18n_manager.py:439
 msgid "Error in manage_translations: {0}"
 msgstr "Error en manage_translations: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:613 i18n/ruby/ruby_i18n_manager.py:653
+#: i18n/ruby/ruby_i18n_manager.py:614 i18n/ruby/ruby_i18n_manager.py:654
 msgid "Error parsing YAML file {0}: {1}"
 msgstr "Error al analizar el archivo YAML {0}: {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:832
+#: i18n/ruby/ruby_i18n_manager.py:833
 msgid "Successfully wrote YAML files for locale {0}"
 msgstr "Archivos YAML de la configuración regional {0} escritos con éxito"
 
-#: i18n/ruby/ruby_i18n_manager.py:837
+#: i18n/ruby/ruby_i18n_manager.py:838
 msgid "Failed to write YAML files for locale {0}"
 msgstr ""
 "No se pudieron escribir los archivos YAML de la configuración regional {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:842
+#: i18n/ruby/ruby_i18n_manager.py:843
 msgid "Failed to write YAML files for locales: {0}"
 msgstr ""
 "Error al escribir los archivos YAML de las configuraciones regionales: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:850
+#: i18n/ruby/ruby_i18n_manager.py:851
 msgid "Successfully updated YAML files for {0} locales: {1}"
 msgstr ""
 "Archivos YAML actualizados correctamente para {0} configuraciones "
 "regionales: {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1140 i18n/ruby/ruby_i18n_manager.py:1195
+#: i18n/ruby/ruby_i18n_manager.py:1141 i18n/ruby/ruby_i18n_manager.py:1196
 msgid "Could not load existing content from {0}: {1}"
 msgstr "No se pudo cargar el contenido existente de {0}: {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1224
+#: i18n/ruby/ruby_i18n_manager.py:1225
 msgid ""
 "Ensured file structure parity for locale {0}: created/updated {1} files to "
 "match default locale"
@@ -1150,7 +1155,7 @@ msgstr ""
 "{0}: se crearon/actualizaron {1} archivos para coincidir con la "
 "configuración regional predeterminada"
 
-#: i18n/ruby/ruby_i18n_manager.py:1233
+#: i18n/ruby/ruby_i18n_manager.py:1234
 msgid ""
 "No translations to write for locale {0} (skipped {1} with no value, {2} not "
 "in base)"
@@ -1158,67 +1163,67 @@ msgstr ""
 "No hay traducciones que escribir para la configuración regional {0} (se "
 "omitieron {1} sin valor, {2} no están en la base)"
 
-#: i18n/ruby/ruby_i18n_manager.py:1252
+#: i18n/ruby/ruby_i18n_manager.py:1253
 msgid "Applied {0} queued key deletions while writing locale {1}"
 msgstr ""
 "Se aplicaron {0} eliminaciones de claves en cola al escribir la "
 "configuración regional {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1316
+#: i18n/ruby/ruby_i18n_manager.py:1317
 msgid ""
 "Successfully wrote {0} YAML files for locale {1} ({2} empty values written)"
 msgstr ""
 "Se escribieron correctamente {0} archivos YAML para la configuración "
 "regional {1} ({2} valores vacíos escritos)"
 
-#: i18n/ruby/ruby_i18n_manager.py:1324
+#: i18n/ruby/ruby_i18n_manager.py:1325
 msgid "Successfully wrote {0} YAML files for locale {1}"
 msgstr ""
 "Se escribieron correctamente {0} archivos YAML para la configuración "
 "regional {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1331
+#: i18n/ruby/ruby_i18n_manager.py:1332
 msgid "Error writing YAML files for locale {0}: {1}"
 msgstr ""
 "Error al escribir los archivos YAML de la configuración regional {0}: {1}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1456
+#: i18n/ruby/ruby_i18n_manager.py:1457
 msgid "i18n-tasks timed out after 10 minutes."
 msgstr "i18n-tasks superó el tiempo de espera después de 10 minutos."
 
-#: i18n/ruby/ruby_i18n_manager.py:1471
+#: i18n/ruby/ruby_i18n_manager.py:1472
 msgid "Exit code {0}"
 msgstr "Código de salida {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1495
+#: i18n/ruby/ruby_i18n_manager.py:1496
 msgid "Syncing locale YAML from i18n-tasks (missing + unused, pattern_router)"
 msgstr ""
 "Sincronizando YAML de configuraciones regionales desde i18n-tasks (faltantes"
 " + no usados, pattern_router)"
 
-#: i18n/ruby/ruby_i18n_manager.py:1499
+#: i18n/ruby/ruby_i18n_manager.py:1500
 msgid "i18n-tasks missing sync failed: {0}"
 msgstr "i18n-tasks missing: error de sincronización: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1508
+#: i18n/ruby/ruby_i18n_manager.py:1509
 msgid "i18n-tasks unused sync failed: {0}"
 msgstr "i18n-tasks unused: error de sincronización: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1521
+#: i18n/ruby/ruby_i18n_manager.py:1522
 msgid "Writing base translation structure for locale {0}"
 msgstr ""
 "Escribiendo la estructura base de traducción para la configuración regional "
 "{0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1539
+#: i18n/ruby/ruby_i18n_manager.py:1540
 msgid "Created basic application.yml for locale {0}"
 msgstr "Se creó application.yml básico para la configuración regional {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1546
+#: i18n/ruby/ruby_i18n_manager.py:1547
 msgid "Error generating base translation structure: {0}"
 msgstr "Error al generar la estructura de traducción base: {0}"
 
-#: i18n/ruby/ruby_i18n_manager.py:1732
+#: i18n/ruby/ruby_i18n_manager.py:1733
 msgid "Generating POT file in directory: {0}"
 msgstr "Generando archivo POT en el directorio: {0}"
 
@@ -1340,23 +1345,23 @@ msgstr "Reintentar después de {0} segundos."
 #: tests/test_all_translations_window.py:204
 #: ui/cross_project_analysis_window.py:106
 #: ui/translation_windows/all_translations_window.py:86
-#: ui/translation_windows/all_translations_window.py:294
-#: ui/translation_windows/translation_quality_review_window.py:1329
+#: ui/translation_windows/all_translations_window.py:297
+#: ui/translation_windows/translation_quality_review_window.py:1345
 #: utils/globals.py:214 utils/globals.py:243
 msgid "All"
 msgstr "Todos"
 
 #: tests/test_all_translations_window.py:191
-#: ui/translation_windows/all_translations_window.py:308
+#: ui/translation_windows/all_translations_window.py:311
 msgid "(No Context)"
 msgstr "(Sin contexto)"
 
 #: tests/test_outstanding_items_tsv_export.py:169
-#: tests/test_outstanding_items_window.py:121
-#: ui/translation_windows/all_translations_window.py:198
-#: ui/translation_windows/correction_preview.py:31
+#: tests/test_outstanding_items_window.py:168
+#: ui/translation_windows/all_translations_window.py:201
+#: ui/translation_windows/correction_preview.py:38
 #: ui/translation_windows/outstanding_items/tsv_export.py:81
-#: ui/translation_windows/outstanding_items/window.py:970
+#: ui/translation_windows/outstanding_items/window.py:974
 msgid "Translation Key"
 msgstr "Clave de traducción"
 
@@ -1420,16 +1425,16 @@ msgstr "Claves prerellenadas que no se muestran en la tabla"
 msgid "Default locale value: {0}"
 msgstr "Valor en la configuración regional predeterminada: {0}"
 
-#: tests/test_outstanding_items_window.py:850
-#: tests/test_outstanding_items_window.py:863
-#: ui/translation_windows/all_translations_window.py:517
+#: tests/test_outstanding_items_window.py:897
+#: tests/test_outstanding_items_window.py:910
+#: ui/translation_windows/all_translations_window.py:506
 #: ui/translation_windows/outstanding_items/context_menus.py:80
 #: ui/translation_windows/replace_key_window.py:163
 msgid "Translate with LLM"
 msgstr "Traducir con MLL"
 
-#: tests/test_outstanding_items_window.py:851
-#: ui/translation_windows/all_translations_window.py:514
+#: tests/test_outstanding_items_window.py:898
+#: ui/translation_windows/all_translations_window.py:503
 #: ui/translation_windows/outstanding_items/context_menus.py:72
 #: ui/translation_windows/replace_key_window.py:160
 msgid "Translate with Argos Translate"
@@ -1437,37 +1442,37 @@ msgstr "Traducir con Argos Translate"
 
 #: tests/test_quality_review_window.py:96
 #: ui/translation_windows/translation_quality_review_window.py:301
-#: ui/translation_windows/translation_quality_review_window.py:1398
+#: ui/translation_windows/translation_quality_review_window.py:1414
 msgid "Key"
 msgstr "Clave"
 
 #: tests/test_quality_review_window.py:97 ui/bulk_pot_analysis_window.py:127
 #: ui/translation_windows/translation_quality_review_window.py:302
-#: ui/translation_windows/translation_quality_review_window.py:1399
+#: ui/translation_windows/translation_quality_review_window.py:1415
 msgid "Locales"
 msgstr "Configuraciones regionales"
 
 #: tests/test_quality_review_window.py:98
 #: ui/translation_windows/translation_quality_review_window.py:303
-#: ui/translation_windows/translation_quality_review_window.py:1400
+#: ui/translation_windows/translation_quality_review_window.py:1416
 msgid "Default locale value"
 msgstr "Valor en la configuración regional predeterminada"
 
 #: tests/test_quality_review_window.py:99
 #: ui/translation_windows/translation_quality_review_window.py:304
-#: ui/translation_windows/translation_quality_review_window.py:1401
+#: ui/translation_windows/translation_quality_review_window.py:1417
 msgid "Locale value"
 msgstr "Valor de la configuración regional"
 
 #: tests/test_quality_review_window.py:100
 #: ui/translation_windows/translation_quality_review_window.py:305
-#: ui/translation_windows/translation_quality_review_window.py:1402
+#: ui/translation_windows/translation_quality_review_window.py:1418
 msgid "Signal"
 msgstr "Señal"
 
 #: tests/test_quality_review_window.py:101
 #: ui/translation_windows/translation_quality_review_window.py:306
-#: ui/translation_windows/translation_quality_review_window.py:1403
+#: ui/translation_windows/translation_quality_review_window.py:1419
 msgid "Detail"
 msgstr "Detalle"
 
@@ -1503,8 +1508,8 @@ msgstr "Actualizar"
 #: ui/quality_review_exclusions_dialog.py:128
 #: ui/translation_progress_dialog.py:202
 #: ui/translation_windows/all_translations_window.py:113
-#: ui/translation_windows/all_translations_window.py:1037
-#: ui/translation_windows/outstanding_items/window.py:267
+#: ui/translation_windows/all_translations_window.py:1042
+#: ui/translation_windows/outstanding_items/window.py:271
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1512,7 +1517,7 @@ msgstr "Cerrar"
 msgid "Project Analysis Results"
 msgstr "Resultados del análisis del proyecto"
 
-#: ui/bulk_pot_analysis_window.py:126
+#: ui/bulk_pot_analysis_window.py:126 ui/translation_chat_window.py:100
 msgid "Project"
 msgstr "Proyecto"
 
@@ -1789,7 +1794,7 @@ msgstr "Seleccione las coincidencias que desea aplicar."
 #: ui/cross_project_analysis_window.py:474
 #: ui/cross_project_analysis_window.py:477
 #: ui/cross_project_analysis_window.py:498
-#: ui/translation_windows/all_translations_window.py:655
+#: ui/translation_windows/all_translations_window.py:644
 msgid "Info"
 msgstr "Info"
 
@@ -1857,8 +1862,9 @@ msgstr ""
 "{}"
 
 #: ui/cross_project_analysis_window.py:560 ui/llm_settings_dialog.py:710
-#: ui/translation_windows/all_translations_window.py:652
-#: ui/translation_windows/all_translations_window.py:668
+#: ui/translation_chat_window.py:571
+#: ui/translation_windows/all_translations_window.py:641
+#: ui/translation_windows/all_translations_window.py:657
 msgid "Success"
 msgstr "Éxito"
 
@@ -2000,11 +2006,11 @@ msgstr ""
 "traducciones. Los términos, el tratamiento y las costumbres que detecta se "
 "envían junto con los textos a traducir."
 
-#: ui/translation_windows/outstanding_items/window.py:332
+#: ui/translation_windows/outstanding_items/window.py:336
 msgid "Show Terms and Style Found"
 msgstr "Mostrar términos y estilo encontrados"
 
-#: ui/translation_windows/outstanding_items/window.py:767
+#: ui/translation_windows/outstanding_items/window.py:771
 msgid ""
 "Sent along with the texts to translate, as far as it applies to them. "
 "Inconsistencies are only shown here; nothing in the catalog was changed."
@@ -2012,12 +2018,12 @@ msgstr ""
 "Enviado junto con el texto a traducir, en la medida en que se aplica a él. "
 "Las incoherencias solo se muestran aquí; no se modificó nada en el catálogo."
 
-#: ui/translation_windows/outstanding_items/window.py:765
+#: ui/translation_windows/outstanding_items/window.py:769
 msgid "Terms and Style Found"
 msgstr "Términos y estilo encontrados"
 
-#: tests/test_outstanding_items_window.py:1396
-#: ui/translation_windows/outstanding_items/window.py:646
+#: tests/test_outstanding_items_window.py:1443
+#: ui/translation_windows/outstanding_items/window.py:650
 msgid ""
 "\n"
 "\n"
@@ -2027,7 +2033,7 @@ msgstr ""
 "\n"
 "Antes, {0} solicitud(es) adicional(es) de MLL, una por idioma, comprobarán los términos y el estilo de las traducciones existentes."
 
-#: ui/translation_windows/outstanding_items/window.py:756
+#: ui/translation_windows/outstanding_items/window.py:760
 msgid "Checking terms and style of the existing translations: {0}"
 msgstr "Comprobando términos y estilo de las traducciones existentes: {0}"
 
@@ -2172,9 +2178,9 @@ msgstr "Guardar"
 
 #: ui/llm_settings_dialog.py:289 ui/recent_projects_dialog.py:117
 #: ui/setup_translation_project_window.py:154
-#: ui/translation_progress_dialog.py:122
-#: ui/translation_windows/outstanding_items/window.py:309
-#: ui/translation_windows/outstanding_items/window.py:699
+#: ui/translation_chat_window.py:249 ui/translation_progress_dialog.py:122
+#: ui/translation_windows/outstanding_items/window.py:313
+#: ui/translation_windows/outstanding_items/window.py:703
 #: ui/translation_windows/replace_key_window.py:117
 #: ui/translation_windows/translation_quality_review_window.py:521
 msgid "Cancel"
@@ -2817,49 +2823,49 @@ msgid "Translation Progress"
 msgstr "Progreso de traducción"
 
 #: ui/translation_progress_dialog.py:72
-#: ui/translation_windows/outstanding_items/window.py:637
-#: ui/translation_windows/outstanding_items/window.py:688
+#: ui/translation_windows/outstanding_items/window.py:641
+#: ui/translation_windows/outstanding_items/window.py:692
 msgid "LLM"
 msgstr "MLL"
 
 #: ui/translation_progress_dialog.py:74
-#: ui/translation_windows/outstanding_items/window.py:687
+#: ui/translation_windows/outstanding_items/window.py:691
 msgid "Translation Method: {0}"
 msgstr "Método de traducción: {0}"
 
 #: ui/translation_progress_dialog.py:95 ui/translation_progress_dialog.py:136
-#: ui/translation_windows/outstanding_items/window.py:786
+#: ui/translation_windows/outstanding_items/window.py:790
 msgid "{0} / {1} translations completed"
 msgstr "{0} / {1} traducciones completadas"
 
 #: ui/translation_progress_dialog.py:105 ui/translation_progress_dialog.py:162
-#: ui/translation_windows/outstanding_items/window.py:696
-#: ui/translation_windows/outstanding_items/window.py:797
+#: ui/translation_windows/outstanding_items/window.py:700
+#: ui/translation_windows/outstanding_items/window.py:801
 msgid "Preparing..."
 msgstr "Preparando..."
 
 #: ui/translation_progress_dialog.py:148
-#: ui/translation_windows/outstanding_items/window.py:802
+#: ui/translation_windows/outstanding_items/window.py:806
 msgid "Estimating time remaining…"
 msgstr "Estimando el tiempo restante…"
 
 #: ui/translation_progress_dialog.py:151
-#: ui/translation_windows/outstanding_items/window.py:804
+#: ui/translation_windows/outstanding_items/window.py:808
 msgid "~{0} remaining"
 msgstr "~{0} restante"
 
 #: ui/translation_progress_dialog.py:155
-#: ui/translation_windows/outstanding_items/window.py:791
+#: ui/translation_windows/outstanding_items/window.py:795
 msgid "Translating: {0}"
 msgstr "Traduciendo: {0}"
 
 #: ui/translation_progress_dialog.py:157
-#: ui/translation_windows/outstanding_items/window.py:793
+#: ui/translation_windows/outstanding_items/window.py:797
 msgid "Finished"
 msgstr "Terminado"
 
 #: ui/translation_progress_dialog.py:160
-#: ui/translation_windows/outstanding_items/window.py:795
+#: ui/translation_windows/outstanding_items/window.py:799
 msgid "Stopped"
 msgstr "Detenido"
 
@@ -2879,12 +2885,12 @@ msgid "{0} hr {1} min"
 msgstr "{0} horas {1} minutos"
 
 #: ui/translation_progress_dialog.py:190
-#: ui/translation_windows/outstanding_items/window.py:882
+#: ui/translation_windows/outstanding_items/window.py:886
 msgid "Cancel Translation"
 msgstr "Cancelar traducción"
 
 #: ui/translation_progress_dialog.py:191
-#: ui/translation_windows/outstanding_items/window.py:883
+#: ui/translation_windows/outstanding_items/window.py:887
 msgid ""
 "Are you sure you want to cancel the translation process?\n"
 "\n"
@@ -2895,7 +2901,7 @@ msgstr ""
 "Las traducciones completadas se conservarán."
 
 #: ui/translation_progress_dialog.py:196
-#: ui/translation_windows/outstanding_items/window.py:889
+#: ui/translation_windows/outstanding_items/window.py:893
 msgid "Cancelling..."
 msgstr "Cancelando..."
 
@@ -2929,17 +2935,17 @@ msgid "Context:"
 msgstr "Contexto:"
 
 #: ui/translation_windows/all_translations_window.py:111
-#: ui/translation_windows/outstanding_items/window.py:262
+#: ui/translation_windows/outstanding_items/window.py:266
 msgid "Save Changes"
 msgstr "Guardar cambios"
 
 #: ui/translation_windows/all_translations_window.py:117
-#: ui/translation_windows/outstanding_items/window.py:271
+#: ui/translation_windows/outstanding_items/window.py:275
 msgid "Show Escaped Unicode"
 msgstr "Mostrar Unicode escapado"
 
 #: ui/translation_windows/all_translations_window.py:124
-#: ui/translation_windows/outstanding_items/window.py:249
+#: ui/translation_windows/outstanding_items/window.py:253
 msgid "Manage msgid exclusions and ignore regex patterns for this project."
 msgstr ""
 "Gestionar las exclusiones de msgid y los patrones regex ignorados de este "
@@ -2954,7 +2960,7 @@ msgid "Search and replace text within translation values"
 msgstr "Buscar y sustituir texto en los valores de traducción"
 
 #: ui/translation_windows/all_translations_window.py:131
-#: ui/translation_windows/all_translations_window.py:841
+#: ui/translation_windows/all_translations_window.py:843
 msgid "Revert Changes"
 msgstr "Deshacer cambios"
 
@@ -2967,13 +2973,13 @@ msgstr ""
 "cualquier modificación no guardada"
 
 #: ui/translation_windows/all_translations_window.py:135
-#: ui/translation_windows/all_translations_window.py:504
-#: ui/translation_windows/all_translations_window.py:567
-#: ui/translation_windows/all_translations_window.py:574
+#: ui/translation_windows/all_translations_window.py:493
+#: ui/translation_windows/all_translations_window.py:556
+#: ui/translation_windows/all_translations_window.py:563
 #: ui/translation_windows/outstanding_items/context_menus.py:60
-#: ui/translation_windows/outstanding_items/window.py:256
-#: ui/translation_windows/outstanding_items/window.py:460
-#: ui/translation_windows/outstanding_items/window.py:467
+#: ui/translation_windows/outstanding_items/window.py:260
+#: ui/translation_windows/outstanding_items/window.py:464
+#: ui/translation_windows/outstanding_items/window.py:471
 #: ui/translation_windows/replace_key_window.py:114
 #: ui/translation_windows/replace_key_window.py:174
 #: ui/translation_windows/replace_key_window.py:183
@@ -2981,7 +2987,7 @@ msgid "Replace Key"
 msgstr "Reemplazar clave"
 
 #: ui/translation_windows/all_translations_window.py:138
-#: ui/translation_windows/outstanding_items/window.py:259
+#: ui/translation_windows/outstanding_items/window.py:263
 msgid ""
 "Replace the selected translation key with a new one, carrying over its "
 "translations"
@@ -2989,49 +2995,49 @@ msgstr ""
 "Reemplazar la clave de traducción seleccionada por una nueva, conservando "
 "sus traducciones"
 
-#: ui/translation_windows/all_translations_window.py:492
+#: ui/translation_windows/all_translations_window.py:481
+#: ui/translation_windows/all_translations_window.py:519
 #: ui/translation_windows/all_translations_window.py:530
-#: ui/translation_windows/all_translations_window.py:541
 #: ui/translation_windows/outstanding_items/context_menus.py:43
 #: ui/translation_windows/outstanding_items/context_menus.py:103
 #: ui/translation_windows/outstanding_items/context_menus.py:115
 msgid "Copy Text"
 msgstr "Copiar texto"
 
-#: ui/translation_windows/all_translations_window.py:497
+#: ui/translation_windows/all_translations_window.py:486
 #: ui/translation_windows/outstanding_items/context_menus.py:49
 msgid "Copy Default Translation"
 msgstr "Copiar traducción predeterminada"
 
-#: ui/translation_windows/all_translations_window.py:507
-#: ui/translation_windows/base_translation_window.py:370
+#: ui/translation_windows/all_translations_window.py:496
+#: ui/translation_windows/base_translation_window.py:395
 #: ui/translation_windows/outstanding_items/context_menus.py:63
 msgid "Delete Translation Key"
 msgstr "Eliminar clave de traducción"
 
-#: ui/translation_windows/all_translations_window.py:567
-#: ui/translation_windows/outstanding_items/window.py:460
+#: ui/translation_windows/all_translations_window.py:556
+#: ui/translation_windows/outstanding_items/window.py:464
 msgid "Select a translation key first."
 msgstr "Seleccione primero una clave de traducción."
 
-#: ui/translation_windows/all_translations_window.py:574
-#: ui/translation_windows/outstanding_items/window.py:467
+#: ui/translation_windows/all_translations_window.py:563
+#: ui/translation_windows/outstanding_items/window.py:471
 msgid "Could not find the selected translation key."
 msgstr "No se pudo encontrar la clave de traducción seleccionada."
 
-#: ui/translation_windows/all_translations_window.py:652
+#: ui/translation_windows/all_translations_window.py:641
 msgid "Saved key deletions successfully!"
 msgstr "¡Eliminaciones de claves guardadas correctamente!"
 
-#: ui/translation_windows/all_translations_window.py:655
+#: ui/translation_windows/all_translations_window.py:644
 msgid "No changes to save."
 msgstr "No hay cambios que guardar."
 
-#: ui/translation_windows/all_translations_window.py:668
+#: ui/translation_windows/all_translations_window.py:657
 msgid "Saved {} changes successfully!"
 msgstr "¡Guardados {} cambios con éxito!"
 
-#: ui/translation_windows/all_translations_window.py:843
+#: ui/translation_windows/all_translations_window.py:845
 msgid ""
 "You have unsaved changes that will be lost.\n"
 "\n"
@@ -3041,58 +3047,58 @@ msgstr ""
 "\n"
 "¿Quiere restaurar todas las traducciones a su último estado guardado?"
 
-#: ui/translation_windows/all_translations_window.py:891
-#: ui/translation_windows/all_translations_window.py:970
+#: ui/translation_windows/all_translations_window.py:893
+#: ui/translation_windows/all_translations_window.py:975
 msgid "Find & Replace"
 msgstr "Buscar y reemplazar"
 
-#: ui/translation_windows/all_translations_window.py:891
+#: ui/translation_windows/all_translations_window.py:893
 msgid "No translation data loaded."
 msgstr "No se han cargado datos de traducción."
 
-#: ui/translation_windows/all_translations_window.py:982
+#: ui/translation_windows/all_translations_window.py:987
 msgid "Text or pattern to find"
 msgstr "Texto o patrón que se desea buscar"
 
-#: ui/translation_windows/all_translations_window.py:984
+#: ui/translation_windows/all_translations_window.py:989
 msgid "Find:"
 msgstr "Buscar:"
 
-#: ui/translation_windows/all_translations_window.py:987
+#: ui/translation_windows/all_translations_window.py:992
 msgid "Replacement text (may be empty)"
 msgstr "Texto de sustitución (puede estar vacío)"
 
-#: ui/translation_windows/all_translations_window.py:988
+#: ui/translation_windows/all_translations_window.py:993
 msgid "Replace:"
 msgstr "Sustituir:"
 
-#: ui/translation_windows/all_translations_window.py:993
+#: ui/translation_windows/all_translations_window.py:998
 msgid "Regex"
 msgstr "Expresión regular"
 
-#: ui/translation_windows/all_translations_window.py:994
+#: ui/translation_windows/all_translations_window.py:999
 msgid "Treat the find text as a regular expression"
 msgstr "Tratar el texto de búsqueda como una expresión regular"
 
-#: ui/translation_windows/all_translations_window.py:998
+#: ui/translation_windows/all_translations_window.py:1003
 msgid "Match Case"
 msgstr "Distinguir mayúsculas y minúsculas"
 
-#: ui/translation_windows/all_translations_window.py:999
+#: ui/translation_windows/all_translations_window.py:1004
 msgid "Use case-sensitive matching"
 msgstr "Utilizar la coincidencia que distingue entre mayúsculas y minúsculas"
 
-#: ui/translation_windows/all_translations_window.py:1004
+#: ui/translation_windows/all_translations_window.py:1009
 msgid "Scope:"
 msgstr "Ámbito de aplicación:"
 
-#: ui/translation_windows/all_translations_window.py:1007
+#: ui/translation_windows/all_translations_window.py:1012
 msgid "Apply to all locale columns, or restrict to a single locale"
 msgstr ""
 "Aplicar a todas las columnas de configuración regional o limitar a una sola "
 "configuración regional"
 
-#: ui/translation_windows/all_translations_window.py:1017
+#: ui/translation_windows/all_translations_window.py:1022
 msgid ""
 "Only visible rows are searched and replaced. Use the Search box and Status "
 "Filter in the main window to narrow the scope before replacing."
@@ -3101,33 +3107,33 @@ msgstr ""
 "búsqueda y el filtro de estado de la ventana principal para acotar la "
 "búsqueda antes de realizar la sustitución."
 
-#: ui/translation_windows/all_translations_window.py:1033
+#: ui/translation_windows/all_translations_window.py:1038
 msgid "Replace All"
 msgstr "Reemplazar todo"
 
-#: ui/translation_windows/all_translations_window.py:1045
-#: ui/translation_windows/correction_preview.py:201
+#: ui/translation_windows/all_translations_window.py:1050
+#: ui/translation_windows/correction_preview.py:250
 #: ui/translation_windows/translation_quality_review_window.py:289
 msgid "All locales"
 msgstr "Todas las configuraciones regionales"
 
-#: ui/translation_windows/all_translations_window.py:1057
+#: ui/translation_windows/all_translations_window.py:1062
 msgid "Please enter text to find."
 msgstr "Introduzca el texto que desea buscar."
 
-#: ui/translation_windows/all_translations_window.py:1068
+#: ui/translation_windows/all_translations_window.py:1073
 msgid "Invalid regex: {0}"
 msgstr "Expresión regular no válida: {0}"
 
-#: ui/translation_windows/all_translations_window.py:1080
+#: ui/translation_windows/all_translations_window.py:1085
 msgid "No matches found."
 msgstr "No se han encontrado coincidencias."
 
-#: ui/translation_windows/all_translations_window.py:1088
+#: ui/translation_windows/all_translations_window.py:1093
 msgid "Confirm Replacement"
 msgstr "Confirmar sustitución"
 
-#: ui/translation_windows/all_translations_window.py:1090
+#: ui/translation_windows/all_translations_window.py:1095
 msgid ""
 "Found {0} match(es) across {1} row(s) ({2}).\n"
 "\n"
@@ -3141,17 +3147,17 @@ msgstr ""
 "\n"
 "¿Desea continuar?"
 
-#: ui/translation_windows/all_translations_window.py:1106
+#: ui/translation_windows/all_translations_window.py:1111
 msgid "Replaced {0} cell(s). Use Save Changes to persist."
 msgstr ""
 "Se han sustituido {0} celdas. Haga clic en «Guardar cambios» para "
 "conservarlos."
 
-#: ui/translation_windows/base_translation_window.py:364
+#: ui/translation_windows/base_translation_window.py:389
 msgid "Translation failed for {0} → {1}: {2}"
 msgstr "Error al traducir {0} → {1}: {2}"
 
-#: ui/translation_windows/base_translation_window.py:371
+#: ui/translation_windows/base_translation_window.py:396
 msgid ""
 "Delete translation key \"{0}\" from all locales?\n"
 "\n"
@@ -3240,7 +3246,7 @@ msgstr "Reglas de negocio"
 #: ui/translation_windows/translation_quality_review_window.py:247
 #: ui/translation_windows/translation_quality_review_window.py:835
 #: ui/translation_windows/translation_quality_review_window.py:841
-#: ui/translation_windows/translation_quality_review_window.py:891
+#: ui/translation_windows/translation_quality_review_window.py:904
 msgid "LLM review"
 msgstr "Revisión de MLL"
 
@@ -3307,7 +3313,7 @@ msgid "All signals"
 msgstr "Todas las señales"
 
 #: ui/translation_windows/translation_quality_review_window.py:342
-#: ui/translation_windows/translation_quality_review_window.py:1065
+#: ui/translation_windows/translation_quality_review_window.py:1078
 msgid "Run heuristic analysis"
 msgstr "Ejecutar un análisis heurístico"
 
@@ -3318,7 +3324,7 @@ msgstr ""
 " momento)."
 
 #: ui/translation_windows/translation_quality_review_window.py:348
-#: ui/translation_windows/translation_quality_review_window.py:1430
+#: ui/translation_windows/translation_quality_review_window.py:1446
 msgid "IDE glyph highlight help"
 msgstr "Ayuda sobre el resaltado de glifos en el IDE"
 
@@ -3393,12 +3399,12 @@ msgstr ""
 msgid "Request stop after the current batch completes."
 msgstr "Solicitar la detención cuando termine el lote actual."
 
-#: ui/translation_windows/outstanding_items/window.py:242
+#: ui/translation_windows/outstanding_items/window.py:246
 #: ui/translation_windows/translation_quality_review_window.py:526
 msgid "LLM Settings"
 msgstr "Configuración del MLL"
 
-#: ui/translation_windows/outstanding_items/window.py:244
+#: ui/translation_windows/outstanding_items/window.py:248
 #: ui/translation_windows/translation_quality_review_window.py:528
 msgid "Configure LLM translation prompt template"
 msgstr "Configurar la plantilla de instrucciones de traducción del MLL"
@@ -3471,7 +3477,7 @@ msgstr ""
 "{0}"
 
 #: ui/translation_windows/translation_quality_review_window.py:740
-#: ui/translation_windows/translation_quality_review_window.py:966
+#: ui/translation_windows/translation_quality_review_window.py:979
 msgid "Load translation data first (e.g. Check Status on the main window)."
 msgstr ""
 "Cargue primero los datos de traducción (p. ej. con «Comprobar estado» en la "
@@ -3481,7 +3487,7 @@ msgstr ""
 msgid "--- Final report ---"
 msgstr "--- Informe final ---"
 
-#: ui/translation_windows/translation_quality_review_window.py:930
+#: ui/translation_windows/translation_quality_review_window.py:943
 msgid ""
 "Cancellation requested — will stop after the current batch/request completes"
 " (the LLM call in progress cannot be interrupted mid-flight)."
@@ -3489,65 +3495,65 @@ msgstr ""
 "Cancelación solicitada — se detendrá tras completar el lote/solicitud actual"
 " (la llamada MLL en curso no puede interrumpirse a mitad de ejecución)."
 
-#: ui/translation_windows/translation_quality_review_window.py:973
+#: ui/translation_windows/translation_quality_review_window.py:986
 msgid "Starting catalog LLM review…"
 msgstr "Iniciando la revisión MLL del catálogo…"
 
-#: ui/translation_windows/translation_quality_review_window.py:986
-#: ui/translation_windows/translation_quality_review_window.py:1035
-#: ui/translation_windows/translation_quality_review_window.py:1051
+#: ui/translation_windows/translation_quality_review_window.py:999
+#: ui/translation_windows/translation_quality_review_window.py:1048
+#: ui/translation_windows/translation_quality_review_window.py:1064
 msgid "Running…"
 msgstr "En ejecución…"
 
-#: ui/translation_windows/translation_quality_review_window.py:1022
+#: ui/translation_windows/translation_quality_review_window.py:1035
 msgid "Starting simulated LLM review (no network, no credits)…"
 msgstr "Iniciando revisión simulada de MLL (sin red, sin créditos)…"
 
 #: ui/translation_windows/translation_quality_review_window.py:433
-#: ui/translation_windows/translation_quality_review_window.py:1040
+#: ui/translation_windows/translation_quality_review_window.py:1053
 msgid "No project or translation manager available."
 msgstr "No hay ningún gestor de proyecto o de traducción disponible."
 
-#: ui/translation_windows/translation_quality_review_window.py:1072
+#: ui/translation_windows/translation_quality_review_window.py:1085
 msgid "Quality review failed."
 msgstr "La revisión de calidad falló."
 
-#: ui/translation_windows/translation_quality_review_window.py:1087
+#: ui/translation_windows/translation_quality_review_window.py:1100
 msgid "Quality review"
 msgstr "Revisión de calidad"
 
-#: ui/translation_windows/translation_quality_review_window.py:1088
+#: ui/translation_windows/translation_quality_review_window.py:1101
 msgid "No advisory findings for the current built-in heuristics."
 msgstr ""
 "No hay resultados orientativos de las heurísticas integradas actuales."
 
-#: ui/translation_windows/translation_quality_review_window.py:1178
+#: ui/translation_windows/translation_quality_review_window.py:1191
 msgid "Open in All Translations"
 msgstr "Abrir en «Todas las traducciones»"
 
-#: ui/translation_windows/translation_quality_review_window.py:1334
+#: ui/translation_windows/translation_quality_review_window.py:1350
 msgid "{0} selected"
 msgstr "{0} seleccionados"
 
-#: ui/translation_windows/translation_quality_review_window.py:1383
-#: ui/translation_windows/translation_quality_review_window.py:1418
-#: ui/translation_windows/translation_quality_review_window.py:1425
+#: ui/translation_windows/translation_quality_review_window.py:1399
+#: ui/translation_windows/translation_quality_review_window.py:1434
+#: ui/translation_windows/translation_quality_review_window.py:1441
 msgid "Export TSV"
 msgstr "Exportar TSV"
 
-#: ui/translation_windows/translation_quality_review_window.py:1383
+#: ui/translation_windows/translation_quality_review_window.py:1399
 msgid "No filtered rows to export."
 msgstr "No hay filas filtradas para exportar."
 
-#: ui/translation_windows/translation_quality_review_window.py:1388
+#: ui/translation_windows/translation_quality_review_window.py:1404
 msgid "Export filtered findings as TSV"
 msgstr "Exportar los resultados filtrados como TSV"
 
-#: ui/translation_windows/translation_quality_review_window.py:1390
+#: ui/translation_windows/translation_quality_review_window.py:1406
 msgid "TSV files (*.tsv);;All files (*.*)"
 msgstr "Archivos TSV (*.tsv);;Todos los archivos (*.*)"
 
-#: ui/translation_windows/translation_quality_review_window.py:1419
+#: ui/translation_windows/translation_quality_review_window.py:1435
 msgid ""
 "Exported {0} row(s) to:\n"
 "{1}"
@@ -3555,7 +3561,7 @@ msgstr ""
 "Se exportaron {0} fila(s) a:\n"
 "{1}"
 
-#: ui/translation_windows/translation_quality_review_window.py:1425
+#: ui/translation_windows/translation_quality_review_window.py:1441
 msgid ""
 "Could not export TSV:\n"
 "{0}"
@@ -3563,7 +3569,7 @@ msgstr ""
 "No se pudo exportar TSV:\n"
 "{0}"
 
-#: ui/translation_windows/translation_quality_review_window.py:1432
+#: ui/translation_windows/translation_quality_review_window.py:1448
 msgid ""
 "Your IDE may highlight visually confusable Unicode glyphs (for security / "
 "typo prevention), which is separate from this app's script heuristics. A "
@@ -3575,7 +3581,7 @@ msgstr ""
 "esta aplicación. Un carácter resaltado no siempre es incorrecto para el "
 "idioma de destino."
 
-#: ui/translation_windows/translation_quality_review_window.py:1437
+#: ui/translation_windows/translation_quality_review_window.py:1453
 msgid ""
 "Important: this highlighting can look inconsistent in non-English "
 "translation text and may not match language expectations. If something looks"
@@ -3589,7 +3595,7 @@ msgstr ""
 "CYRILLIC SMALL LETTER IE frente a U+0065 LATIN SMALL LETTER E), y no en la "
 "forma visual."
 
-#: ui/translation_windows/translation_quality_review_window.py:1442
+#: ui/translation_windows/translation_quality_review_window.py:1458
 msgid ""
 "For more details see the test method "
 "`test_codepoint_clarity_for_confusables` in "
@@ -3599,7 +3605,7 @@ msgstr ""
 "`test_codepoint_clarity_for_confusables` en "
 "`tests/test_translation_quality_review.py`."
 
-#: ui/translation_windows/translation_quality_review_window.py:1445
+#: ui/translation_windows/translation_quality_review_window.py:1461
 msgid ""
 "In Cursor/VS Code the confusable character highlighting is controlled by editor.unicodeHighlight settings, especially:\n"
 "- editor.unicodeHighlight.ambiguousCharacters\n"
@@ -3611,7 +3617,7 @@ msgstr ""
 "- editor.unicodeHighlight.allowedLocales\n"
 "- editor.unicodeHighlight.allowedCharacters"
 
-#: ui/translation_windows/translation_quality_review_window.py:1451
+#: ui/translation_windows/translation_quality_review_window.py:1467
 msgid ""
 "Quality Review findings are based on actual Unicode script values loaded "
 "from translation files."
@@ -3737,8 +3743,8 @@ msgstr "Conjunto de caracteres no válido"
 msgid "Invalid Locale Values"
 msgstr "Valores de configuración regional no válidos"
 
-#: ui/translation_windows/all_translations_window.py:856
-#: ui/translation_windows/all_translations_window.py:865
+#: ui/translation_windows/all_translations_window.py:858
+#: ui/translation_windows/all_translations_window.py:867
 #: ui/translation_windows/outstanding_items/tsv_export.py:130
 msgid "No Data"
 msgstr "Sin datos"
@@ -3748,13 +3754,13 @@ msgid "There are no outstanding rows to export."
 msgstr "No hay filas pendientes para exportar."
 
 #: ui/translation_windows/outstanding_items/tsv_export.py:231
-#: ui/translation_windows/outstanding_items/window.py:252
+#: ui/translation_windows/outstanding_items/window.py:256
 msgid "Export Outstanding TSV"
 msgstr "Exportar pendientes como TSV"
 
-#: ui/translation_windows/correction_list_export.py:63
+#: ui/translation_windows/correction_list_export.py:66
 #: ui/translation_windows/correction_list_import.py:26
-#: ui/translation_windows/correction_list_import.py:85
+#: ui/translation_windows/correction_list_import.py:89
 #: ui/translation_windows/outstanding_items/tsv_export.py:233
 msgid "TSV Files (*.tsv);;All Files (*)"
 msgstr "Archivos TSV (*.tsv);;Todos los archivos (*)"
@@ -3791,7 +3797,7 @@ msgstr "Configuraciones regionales con conjunto de caracteres no válido: {0}"
 msgid "Invalid locale values: {0}"
 msgstr "Valores de configuración regional no válidos: {0}"
 
-#: ui/translation_windows/correction_list_export.py:79
+#: ui/translation_windows/correction_list_export.py:82
 #: ui/translation_windows/outstanding_items/tsv_export.py:305
 msgid "Export Complete"
 msgstr "Exportación completa"
@@ -3814,14 +3820,14 @@ msgstr ""
 msgid "Failed to export outstanding TSV: {0}"
 msgstr "Error al exportar el TSV pendiente: {0}"
 
-#: ui/translation_windows/correction_list_export.py:75
-#: ui/translation_windows/correction_list_import.py:95
+#: ui/translation_windows/correction_list_export.py:78
+#: ui/translation_windows/correction_list_import.py:99
 #: ui/translation_windows/outstanding_items/tsv_export.py:316
 msgid "Export Failed"
 msgstr "Error al exportar"
 
-#: ui/translation_windows/correction_list_export.py:75
-#: ui/translation_windows/correction_list_import.py:95
+#: ui/translation_windows/correction_list_export.py:78
+#: ui/translation_windows/correction_list_import.py:99
 #: ui/translation_windows/outstanding_items/tsv_export.py:317
 msgid ""
 "Could not export TSV file:\n"
@@ -3842,7 +3848,7 @@ msgstr "Traducción en curso"
 msgid "Translation is in progress. Are you sure you want to close?"
 msgstr "La traducción está en progreso. ¿Está seguro de que desea cerrar?"
 
-#: ui/translation_windows/outstanding_items/window.py:179
+#: ui/translation_windows/outstanding_items/window.py:183
 msgid ""
 "This window has unsaved changes. They will be lost if you close it now.\n"
 "\n"
@@ -3852,7 +3858,7 @@ msgstr ""
 "\n"
 "¿Descartar los cambios y cerrar?"
 
-#: ui/translation_windows/outstanding_items/window.py:184
+#: ui/translation_windows/outstanding_items/window.py:188
 msgid ""
 "This window has unsaved changes. They will be lost if you close it now.\n"
 "\n"
@@ -3862,36 +3868,36 @@ msgstr ""
 "\n"
 "¿Guardar los cambios antes de cerrar?"
 
-#: app.py:423 ui/translation_windows/outstanding_items/window.py:187
+#: app.py:428 ui/translation_windows/outstanding_items/window.py:191
 msgid "Unsaved Changes"
 msgstr "Cambios sin guardar"
 
-#: ui/translation_windows/outstanding_items/window.py:234
+#: ui/translation_windows/outstanding_items/window.py:238
 msgid "Translate All (Argos)"
 msgstr "Traducir todo (Argos)"
 
-#: ui/translation_windows/outstanding_items/window.py:236
+#: ui/translation_windows/outstanding_items/window.py:240
 msgid "Translate all missing items using Argos Translate (fast, offline)"
 msgstr ""
 "Traducir todos los elementos faltantes con Argos Translate (rápido, sin "
 "conexión)"
 
-#: ui/translation_windows/outstanding_items/window.py:238
+#: ui/translation_windows/outstanding_items/window.py:242
 msgid "Translate All (LLM)"
 msgstr "Traducir todo (MLL)"
 
-#: ui/translation_windows/outstanding_items/window.py:240
+#: ui/translation_windows/outstanding_items/window.py:244
 msgid "Translate all missing items using LLM (slower, higher quality)"
 msgstr ""
 "Traducir todos los elementos faltantes con el MLL (más lento, mayor calidad)"
 
-#: ui/translation_windows/outstanding_items/window.py:254
+#: ui/translation_windows/outstanding_items/window.py:258
 msgid "Export outstanding keys and invalid locale buckets to TSV"
 msgstr ""
 "Exportar a TSV las claves pendientes y los grupos de valores de "
 "configuración regional no válidos"
 
-#: ui/translation_windows/outstanding_items/window.py:264
+#: ui/translation_windows/outstanding_items/window.py:268
 msgid ""
 "Send the edits in this window to the main window and write them to the "
 "project's translation files"
@@ -3899,41 +3905,41 @@ msgstr ""
 "Enviar los cambios de esta ventana a la ventana principal y escribirlos en "
 "los archivos de traducción del proyecto"
 
-#: ui/translation_windows/outstanding_items/window.py:398
+#: ui/translation_windows/outstanding_items/window.py:402
 msgid "No Default Translation"
 msgstr "Sin traducción por defecto"
 
-#: ui/translation_windows/outstanding_items/window.py:399
+#: ui/translation_windows/outstanding_items/window.py:403
 msgid "The default locale translation is empty for this row."
 msgstr ""
 "La traducción en la configuración regional predeterminada está vacía para "
 "esta fila."
 
-#: ui/translation_windows/outstanding_items/window.py:415
+#: ui/translation_windows/outstanding_items/window.py:414
 msgid "No Missing Values"
 msgstr "Sin valores faltantes"
 
-#: ui/translation_windows/outstanding_items/window.py:416
+#: ui/translation_windows/outstanding_items/window.py:415
 msgid "No missing values were found in this row."
 msgstr "No se hallaron valores faltantes en esta fila."
 
-#: ui/translation_windows/outstanding_items/window.py:430
+#: ui/translation_windows/outstanding_items/window.py:434
 msgid "{0} (+{1} duplicate keys)"
 msgstr "{0} (+{1} claves duplicadas)"
 
-#: ui/translation_windows/outstanding_items/window.py:619
+#: ui/translation_windows/outstanding_items/window.py:623
 msgid "No Items"
 msgstr "Ningún elemento"
 
-#: ui/translation_windows/outstanding_items/window.py:619
+#: ui/translation_windows/outstanding_items/window.py:623
 msgid "No missing translations found."
 msgstr "No se han encontrado traducciones faltantes."
 
-#: ui/translation_windows/outstanding_items/window.py:626
+#: ui/translation_windows/outstanding_items/window.py:630
 msgid "LLM (all locales per key)"
 msgstr "MLL (todas las configuraciones regionales por clave)"
 
-#: ui/translation_windows/outstanding_items/window.py:628
+#: ui/translation_windows/outstanding_items/window.py:632
 msgid ""
 "\n"
 "\n"
@@ -3943,7 +3949,7 @@ msgstr ""
 "\n"
 "Esto hará {0} solicitud(es) MLL, una por clave, que cubre todas sus configuraciones regionales faltantes a la vez, usando el modelo «{1}»."
 
-#: ui/translation_windows/outstanding_items/window.py:641
+#: ui/translation_windows/outstanding_items/window.py:645
 msgid ""
 "\n"
 "\n"
@@ -3953,12 +3959,12 @@ msgstr ""
 "\n"
 "Esto hará una solicitud MLL por cada configuración regional faltante, usando el modelo «{0}»."
 
-#: ui/translation_windows/base_translation_window.py:212
-#: ui/translation_windows/outstanding_items/window.py:656
+#: ui/translation_windows/base_translation_window.py:237
+#: ui/translation_windows/outstanding_items/window.py:660
 msgid "Confirm Translation"
 msgstr "Confirmar traducción"
 
-#: ui/translation_windows/outstanding_items/window.py:657
+#: ui/translation_windows/outstanding_items/window.py:661
 msgid ""
 "This will translate {0} missing items using {1}.\n"
 "\n"
@@ -3974,23 +3980,23 @@ msgstr ""
 "\n"
 "¿Continuar?"
 
-#: ui/translation_windows/outstanding_items/window.py:675
+#: ui/translation_windows/outstanding_items/window.py:679
 msgid "Mode: all locales per key (model: {0})"
 msgstr "Modo: todas las configuraciones regionales por clave (modelo: {0})"
 
-#: ui/translation_windows/outstanding_items/window.py:679
+#: ui/translation_windows/outstanding_items/window.py:683
 msgid "Mode: one locale at a time (model: {0})"
 msgstr "Modo: una configuración regional a la vez (modelo: {0})"
 
-#: ui/translation_windows/outstanding_items/window.py:849
+#: ui/translation_windows/outstanding_items/window.py:853
 msgid "Translation error: {0}"
 msgstr "Error de traducción: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:850
+#: ui/translation_windows/outstanding_items/window.py:854
 msgid "Translation Error"
 msgstr "Error de traducción"
 
-#: ui/translation_windows/outstanding_items/window.py:851
+#: ui/translation_windows/outstanding_items/window.py:855
 msgid ""
 "An error occurred during translation:\n"
 "{0}"
@@ -3998,11 +4004,11 @@ msgstr ""
 "Se produjo un error durante la traducción:\n"
 "{0}"
 
-#: ui/translation_windows/outstanding_items/window.py:862
+#: ui/translation_windows/outstanding_items/window.py:866
 msgid "Translation batch stopped early: {0}"
 msgstr "Lote de traducción detenido prematuramente: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:867
+#: ui/translation_windows/outstanding_items/window.py:871
 msgid ""
 "Translation stopped early: {0}\n"
 "\n"
@@ -4012,11 +4018,11 @@ msgstr ""
 "\n"
 "Los elementos completados antes de esto (mostrados arriba) se conservaron."
 
-#: ui/translation_windows/outstanding_items/window.py:1090
+#: ui/translation_windows/outstanding_items/window.py:1094
 msgid "All Translations Resolved"
 msgstr "Todas las traducciones resueltas"
 
-#: ui/translation_windows/outstanding_items/window.py:1091
+#: ui/translation_windows/outstanding_items/window.py:1095
 msgid ""
 "All outstanding translation(s) were automatically filled from existing translations with matching default values.\n"
 "\n"
@@ -4030,21 +4036,21 @@ msgstr ""
 "\n"
 "Se pusieron en cola {1} actualizaciones de configuración regional prerrellenadas para guardar."
 
-#: ui/translation_windows/outstanding_items/window.py:1125
+#: ui/translation_windows/outstanding_items/window.py:1146
 msgid "{0} ({1} duplicates)"
 msgstr "{0} ({1} duplicados)"
 
-#: ui/translation_windows/outstanding_items/window.py:1129
+#: ui/translation_windows/outstanding_items/window.py:1150
 msgid "This translation represents {0} keys with the same default value:"
 msgstr ""
 "Esta traducción representa {0} claves con el mismo valor predeterminado:"
 
-#: ui/translation_windows/outstanding_items/window.py:1206
+#: ui/translation_windows/outstanding_items/window.py:1214
 msgid "Save includes hidden duplicate-prefill updates"
 msgstr ""
 "Al guardar se incluyen actualizaciones ocultas de duplicados prerrellenados"
 
-#: ui/translation_windows/outstanding_items/window.py:1208
+#: ui/translation_windows/outstanding_items/window.py:1216
 msgid ""
 "This save will also persist {0} pre-filled duplicate update(s), including keys that may not be visible in the current table.\n"
 "\n"
@@ -4054,11 +4060,11 @@ msgstr ""
 "\n"
 "¿Desea continuar?"
 
-#: ui/translation_windows/outstanding_items/window.py:1305
+#: ui/translation_windows/outstanding_items/window.py:1313
 msgid "Error during save changes: {0}"
 msgstr "Error al guardar los cambios: {0}"
 
-#: ui/translation_windows/outstanding_items/window.py:1306
+#: ui/translation_windows/outstanding_items/window.py:1314
 msgid "Failed to save changes: {0}"
 msgstr "Error al guardar los cambios: {0}"
 
@@ -4121,19 +4127,19 @@ msgstr "Todas las configuraciones regionales de una clave a la vez"
 msgid "Invalid Indices"
 msgstr "Índices no válidos"
 
-#: utils/globals.py:300
+#: utils/globals.py:301
 msgid "Translation equals default locale text."
 msgstr ""
 "La traducción coincide con el texto de la configuración regional "
 "predeterminada."
 
-#: utils/globals.py:302
+#: utils/globals.py:303
 msgid "Translation equals another non-default locale's text."
 msgstr ""
 "La traducción corresponde al texto de otra configuración regional distinta "
 "de la predeterminada."
 
-#: utils/globals.py:305
+#: utils/globals.py:306
 msgid ""
 "Latin word/run (2+ chars) in a locale that primarily uses a non-Latin "
 "script."
@@ -4141,7 +4147,7 @@ msgstr ""
 "Palabra/secuencia en alfabeto latino (2 o más caracteres) en una "
 "configuración regional que utiliza principalmente una escritura no latina."
 
-#: utils/globals.py:309
+#: utils/globals.py:310
 msgid ""
 "Mixed-script leakage: a single Latin character appears inside non-Latin text"
 " or as a lone token."
@@ -4149,12 +4155,12 @@ msgstr ""
 "Fuga de caracteres de distintos alfabetos: aparece un único carácter latino "
 "dentro de un texto no latino o como un elemento aislado."
 
-#: utils/globals.py:312
+#: utils/globals.py:313
 msgid "English token ratio above threshold (heuristic not yet enabled)."
 msgstr ""
 "La tasa de tokens en inglés supera el umbral (heurística no habilitada aún)."
 
-#: utils/globals.py:315
+#: utils/globals.py:316
 msgid ""
 "Trailing sentence stop does not match the default locale (missing, extra, or"
 " wrong character for this locale)."
@@ -4163,7 +4169,7 @@ msgstr ""
 "predeterminada (falta un carácter, hay uno de más o es incorrecto para esta "
 "configuración regional)."
 
-#: utils/globals.py:319
+#: utils/globals.py:320
 msgid ""
 "Quote characters do not match the expected style for this locale (e.g. "
 "straight \" \" vs. locale-specific „ “ / « » / 「 」)."
@@ -4172,59 +4178,59 @@ msgstr ""
 "configuración regional (p. ej. rectas \" \" frente a las específicas de la "
 "configuración regional „ “ / « » / 「 」)."
 
-#: utils/globals.py:338
+#: utils/globals.py:341
 msgid "Identical to default"
 msgstr "Idéntico a la configuración regional predeterminada"
 
-#: utils/globals.py:340
+#: utils/globals.py:343
 msgid "Identical to non-default locale"
 msgstr "Idéntico a una configuración regional no predeterminada"
 
-#: utils/globals.py:342
+#: utils/globals.py:345
 msgid "Latin in non-Latin locale"
 msgstr "Caracteres latinos en una configuración regional no latina"
 
-#: utils/globals.py:344
+#: utils/globals.py:347
 msgid "Mixed-script Latin leakage"
 msgstr "Caracteres latinos en escritura mixta"
 
-#: utils/globals.py:346
+#: utils/globals.py:349
 msgid "High English ratio"
 msgstr "Proporción elevada de inglés"
 
-#: utils/globals.py:348
+#: utils/globals.py:351
 msgid "Stop character inconsistency"
 msgstr "Incoherencia en el signo de fin de frase"
 
-#: utils/globals.py:350
+#: utils/globals.py:353
 msgid "Quote style mismatch"
 msgstr "Desajuste de estilo de comillas"
 
-#: utils/llm_config.py:119
+#: utils/llm_config.py:120
 msgid "The LLM configuration is invalid: {0}"
 msgstr "La configuración del MLL no es válida: {0}"
 
-#: i18n/check.py:62 utils/project_detector.py:26
+#: cli_commands/project.py:72 utils/project_detector.py:41
 msgid "Project path does not exist: {0}"
 msgstr "La ruta del proyecto no existe: {0}"
 
-#: utils/project_detector.py:33
+#: utils/project_detector.py:55
 msgid "Detected Python project: {0}"
 msgstr "Proyecto Python detectado: {0}"
 
-#: utils/project_detector.py:40
+#: utils/project_detector.py:48 utils/project_detector.py:62
 msgid "Detected Ruby project: {0}"
 msgstr "Proyecto Ruby detectado: {0}"
 
-#: utils/project_detector.py:47
+#: utils/project_detector.py:69
 msgid "Detected Java project: {0}"
 msgstr "Proyecto Java detectado: {0}"
 
-#: utils/project_detector.py:54
+#: utils/project_detector.py:76
 msgid "Detected JavaScript project: {0}"
 msgstr "Proyecto JavaScript detectado: {0}"
 
-#: utils/project_detector.py:59
+#: utils/project_detector.py:81
 msgid "Could not determine project type for: {0}"
 msgstr "No se pudo determinar el tipo de proyecto para: {0}"
 
@@ -4285,19 +4291,614 @@ msgstr "Código de idioma de destino (p. ej., 'es', 'fr')"
 msgid "Error in translation worker: {0}"
 msgstr "Error en el proceso de traducción: {0}"
 
-#: app.py:121
+#: app.py:223 ui/translation_chat_window.py:171
+msgid "Translation Chat"
+msgstr "Chat de traducción"
+
+#: app.py:1110
+msgid ""
+"You need at least 1 project in your recent projects list to use the chat."
+msgstr ""
+"Necesita al menos 1 proyecto en su lista de proyectos recientes para "
+"utilizar el chat."
+
+#: cli_commands/apply.py:26
+msgid ""
+"Enter the proposals of a correction list into the locale files. A proposal "
+"is only applied if the current text is still the one in the list and the "
+"proposal passes the checks."
+msgstr ""
+"Introduzca las propuestas de una lista de correcciones en los archivos de "
+"configuración regional. Solo se aplica una propuesta si el texto actual "
+"sigue siendo el de la lista y la propuesta supera las comprobaciones."
+
+#: cli_commands/apply.py:32
+msgid "Correction list, or - for standard input"
+msgstr "Lista de correcciones, o - para la entrada estándar"
+
+#: cli_commands/apply.py:35
+msgid ""
+"Format of the list; JSON is a list of objects with the columns as fields"
+msgstr ""
+"Formato de la lista; JSON es una lista de objetos con las columnas como "
+"campos"
+
+#: cli_commands/apply.py:38
+msgid "Only show what would be applied"
+msgstr "Mostrar solo lo que se aplicaría"
+
+#: cli_commands/apply.py:39
+msgid "Apply proposals that fail a check too"
+msgstr "Aplicar también las propuestas que no superan una comprobación"
+
+#: cli_commands/apply.py:55
+msgid "The list is not valid JSON: {0}"
+msgstr "La lista no es JSON válido: {0}"
+
+#: cli_commands/apply.py:57
+msgid "The list is not a JSON list of objects."
+msgstr "La lista no es una lista de objetos JSON."
+
+#: cli_commands/apply.py:64
+msgid "Entry {0} of the list needs texts for these fields: {1}"
+msgstr "La entrada {0} de la lista necesita textos para estos campos: {1}"
+
+#: cli_commands/apply.py:101
+msgid "Would be applied: {0}. Nothing was written."
+msgstr "Se aplicaría: {0}. No se ha escrito nada."
+
+#: cli_commands/compile_catalogs.py:16
+msgid "Compile the PO files of a Python project to MO files."
+msgstr "Compilar los archivos PO de un Proyecto Python a archivos MO."
+
+#: cli_commands/compile_catalogs.py:20
+msgid "Compile only this locale; can be repeated"
+msgstr "Compilar solo esta configuración regional; se puede repetir"
+
+#: cli_commands/compile_catalogs.py:30
+msgid "Projects of this type have no files to compile."
+msgstr "Los proyectos de este tipo no tienen archivos que compilar."
+
+#: cli_commands/export.py:14
+msgid "Export the translations of a project as a correction list (TSV)."
+msgstr ""
+"Exportar las traducciones de un proyecto como lista de correcciones (TSV)."
+
+#: cli_commands/export.py:18
+msgid "Export only this locale; can be repeated"
+msgstr "Exportar solo esta configuración regional; se puede repetir"
+
+#: cli_commands/export.py:20
+msgid "File to write (default: standard output)"
+msgstr "Archivo a escribir (predeterminado: salida estándar)"
+
+#: cli_commands/list_entries.py:17
+msgid ""
+"List the entries of a project with their translations. Nothing is written."
+msgstr ""
+"Listar las entradas de un proyecto con sus traducciones. No se ha escrito "
+"nada."
+
+#: cli_commands/list_entries.py:26
+msgid "not a whole number from 0: {0}"
+msgstr "no es un número entero a partir de 0: {0}"
+
+#: cli_commands/list_entries.py:31
+msgid "List only this locale; can be repeated"
+msgstr "Enumerar solo esta configuración regional; se puede repetir"
+
+#: cli_commands/list_entries.py:35
+msgid "List only translations in this state"
+msgstr "Listar solo las traducciones en este estado"
+
+#: cli_commands/list_entries.py:37
+msgid "List only entries that contain this text, in any case"
+msgstr ""
+"Listar solo las entradas que contengan este texto, sin distinguir mayúsculas"
+" y minúsculas"
+
+#: cli_commands/list_entries.py:38
+msgid "List at most this many entries"
+msgstr "Listar un máximo de tantas entradas"
+
+#: cli_commands/list_entries.py:39
+msgid "Skip this many entries"
+msgstr "Omitir tantas entradas"
+
+#: cli_commands/list_entries.py:79
+msgid "{0} of {1} entries"
+msgstr "{0} de {1} entradas"
+
+#: cli_commands/parser.py:17
+msgid "Work on the translations of a project without the app's window."
+msgstr ""
+"Trabajar en las traducciones de un proyecto sin abrir la ventana de la "
+"aplicación."
+
+#: cli_commands/parser.py:20
+msgid "command"
+msgstr "comando"
+
+#: cli_commands/parser.py:31 cli_commands/serve.py:30
+msgid "Use a copy of the app's settings, with those of the project"
+msgstr ""
+"Utilizar una copia de la configuración de la app, junto con la del proyecto"
+
+#: cli_commands/parser.py:35
+msgid "Refuse a project with files outside of this folder; can be repeated"
+msgstr ""
+"Rechazar un proyecto con archivos fuera de esta carpeta; se puede repetir"
+
+#: cli_commands/project.py:23
+msgid "POT file to use, without extension, if there are several"
+msgstr "Archivo POT a utilizar, sin extensión, si hay varios"
+
+#: cli_commands/project.py:66
+msgid "Outside of the allowed folders: {0}"
+msgstr "Fuera de las carpetas permitidas: {0}"
+
+#: cli_commands/project.py:133
+msgid ""
+"The project was read as {0}. With --app-settings, the type set in the app "
+"applies."
+msgstr ""
+"El proyecto se leyó como {0}. Con --app-settings se aplica el tipo "
+"configurado en la app."
+
+#: cli_commands/rules.py:14
+msgid ""
+"Show the rules for the translations of a project, such as its glossary. "
+"Nothing is written."
+msgstr ""
+"Mostrar las reglas de las traducciones de un proyecto, como su glosario. No "
+"se ha escrito nada."
+
+#: cli_commands/rules.py:32
+msgid "The project has no rules file: {0}"
+msgstr "El proyecto no tiene un archivo de reglas: {0}"
+
+#: cli_commands/serve.py:20
+msgid "Serve these commands to an MCP client over standard input and output."
+msgstr ""
+"Proporcionar estos comandos a un cliente MCP mediante la entrada y la salida"
+" estándar."
+
+#: cli_commands/serve.py:26
+msgid "Folder whose projects the client may use; can be repeated"
+msgstr ""
+"Carpeta cuyos proyectos puede utilizar el cliente; se puede indicar varias "
+"veces"
+
+#: cli_commands/serve.py:33
+msgid "Also offer the tools that change translation files"
+msgstr ""
+"Ofrecer también las herramientas que modifican los archivos de traducción"
+
+#: cli_commands/serve.py:37
+msgid ""
+"Also offer the tool that updates the base file, which can run code of the "
+"project"
+msgstr ""
+"Ofrezca también la herramienta que actualiza el archivo base, que puede "
+"ejecutar código del proyecto"
+
+#: cli_commands/serve.py:49
+msgid "Folders not found: {0}"
+msgstr "Carpetas no encontradas: {0}"
+
+#: cli_commands/serve.py:55
+msgid "The MCP server needs further packages: pip install -r {0} ({1})"
+msgstr "El servidor MCP necesita más paquetes: pip install -r {0} ({1})"
+
+#: cli_commands/status.py:19
+msgid ""
+"Show the type, files and translation progress of a project. Nothing is "
+"written."
+msgstr ""
+"Mostrar el tipo, los archivos y el progreso de la traducción de un proyecto."
+" No se ha escrito nada."
+
+#: cli_commands/status.py:70
+msgid "Project: {0}"
+msgstr "Proyecto: {0}"
+
+#: cli_commands/status.py:71
+msgid "Project type: {0}"
+msgstr "Tipo de proyecto: {0}"
+
+#: cli_commands/status.py:72
+msgid "Default locale: {0}"
+msgstr "Configuración regional predeterminada: {0}"
+
+#: cli_commands/status.py:75
+msgid "POT files: {0}"
+msgstr "Archivos POT: {0}"
+
+#: cli_commands/status.py:77
+msgid "Rules file: {0}"
+msgstr "Archivo de reglas: {0}"
+
+#: cli_commands/status.py:79
+msgid "Choose a POT file with --pot to see its translations."
+msgstr "Elija un archivo POT con --pot para ver sus traducciones."
+
+#: cli_commands/status.py:82
+msgid "Selected POT file: {0}"
+msgstr "Archivo POT seleccionado: {0}"
+
+#: cli_commands/status.py:83
+msgid "Entries: {0}, stale: {1}"
+msgstr "Entradas: {0}, obsoletas: {1}"
+
+#: cli_commands/status.py:85
+msgid "{0}: {1} translated, {2} missing, {3} not confirmed"
+msgstr "{0}: {1} traducidos, {2} faltantes, {3} sin confirmar"
+
+#: cli_commands/sync_base.py:20
+msgid ""
+"Create or update the base file from the sources of a project, with the app's"
+" settings. This can run code of the project."
+msgstr ""
+"Crea o actualiza el archivo base a partir de las fuentes de un proyecto, con"
+" la configuración de la aplicación. Esto puede ejecutar código del proyecto."
+
+#: cli_commands/sync_base.py:46
+msgid "The command {0} adds new entries to the locale files."
+msgstr ""
+"El comando {0} añade nuevas entradas a los archivos de configuración "
+"regional."
+
+#: cli_commands/write_files.py:15
+msgid ""
+"Bring the locale files in line with the base file: add new entries, remove "
+"stale ones and repair spaces, newlines and escaped characters."
+msgstr ""
+"Alinee los archivos de configuración regional con el archivo base: agregue "
+"entradas nuevas, elimine las obsoletas y repare espacios, saltos de línea y "
+"caracteres escapados."
+
+#: cli_commands/write_files.py:21
+msgid "Write only this locale; can be repeated"
+msgstr "Escribir solo esta configuración regional; se puede repetir"
+
+#: cli_commands/writing.py:19
+msgid ""
+"Write files with plural forms too; the plural forms are kept, but cannot be "
+"edited"
+msgstr ""
+"Escribir también los archivos con formas plurales; las formas plurales se "
+"conservan, pero no se pueden editar"
+
+#: cli_commands/writing.py:51
+msgid "Files changed nevertheless: {0}"
+msgstr "Archivos cambiados de todos modos: {0}"
+
+#: cli_commands/writing.py:59
+msgid "To write them anyway, use {0}."
+msgstr "Para escribirlos de todos modos, utilice {0}."
+
+#: cli_commands/writing.py:71 ui/translation_chat_window.py:563
+msgid "The translations could not be written."
+msgstr "No se han podido escribir las traducciones."
+
+#: cli_commands/writing.py:81
+msgid "The MO files are not updated. Use the command {0} for that."
+msgstr ""
+"Los archivos MO no están actualizados. Para ello, utilice el comando {0}."
+
+#: cli_commands/writing.py:83
+msgid "Writing {0} projects is untested. Review the changes."
+msgstr "Escribir proyectos {0} no está probado. Revise los cambios."
+
+#: cli_commands/writing.py:95
+msgid "No files changed."
+msgstr "Ningún archivo modificado."
+
+#: cli_commands/writing.py:96
+msgid "Changed files: {0}"
+msgstr "Archivos modificados: {0}"
+
+#: i18n/correction_list.py:128 i18n/project_comparison.py:200
+msgid "Plural forms, not supported"
+msgstr "Formas plurales, no admitidas"
+
+#: i18n/project_comparison.py:101
+msgid "The project has no translations."
+msgstr "El proyecto no tiene traducciones."
+
+#: i18n/project_comparison.py:163
+msgid "Could not read the project {0}: {1}"
+msgstr "No se pudo leer el proyecto {0}: {1}"
+
+#: i18n/project_comparison.py:197
+msgid "Different text"
+msgstr "Texto diferente"
+
+#: i18n/project_comparison.py:198
+msgid "Not translated"
+msgstr "Sin traducir"
+
+#: i18n/project_comparison.py:199
+msgid "Same text, not confirmed (fuzzy)"
+msgstr "Mismo texto, sin confirmar (aproximado)"
+
+#: i18n/project_comparison.py:201
+msgid "Same text"
+msgstr "Mismo texto"
+
+#: i18n/project_comparison.py:202
+msgid "Locale not in the project"
+msgstr "Configuración regional no presente en el proyecto"
+
+#: i18n/project_comparison.py:203
+msgid "Message not in the project"
+msgstr "El mensaje no está en el proyecto"
+
+#: i18n/translation_chat.py:181
+msgid "Waiting for the model…"
+msgstr "Esperando al modelo…"
+
+#: i18n/translation_chat.py:196
+msgid ""
+"The model gave no usable answer. Try another model or a simpler question."
+msgstr ""
+"El modelo no dio ninguna respuesta utilizable. Pruebe otro modelo o una "
+"pregunta más sencilla."
+
+#: i18n/translation_chat.py:201
+msgid "The model did not finish its answer after {0} queries."
+msgstr "El modelo no terminó sus respuestas después de {0} consultas."
+
+#: i18n/translation_chat.py:256
+msgid "Reading project {0}…"
+msgstr "Leyendo el proyecto {0}…"
+
+#: ui/translation_chat_window.py:87
+msgid "The question could not be answered: {0}"
+msgstr "No se pudo responder a la pregunta: {0}"
+
+#: ui/translation_chat_window.py:100
+msgid "Text in the project"
+msgstr "Texto en el proyecto"
+
+#: ui/translation_chat_window.py:100
+msgid "Text to compare with"
+msgstr "Texto con el que comparar"
+
+#: ui/translation_chat_window.py:135
+msgid "{0}, other context"
+msgstr "{0}, otro contexto"
+
+#: ui/translation_chat_window.py:192
+msgid ""
+"Ask about the translations of your recent projects. The texts needed for an "
+"answer go to the server from LLM Settings, also those of projects that are "
+"not open. The model can be wrong; the table shows what the program found in "
+"the files. The model can propose changes to the open project. Nothing is "
+"changed until you confirm it."
+msgstr ""
+"Pregunte por las traducciones de sus proyectos recientes. Los textos "
+"necesarios para una respuesta se envían al servidor desde la Configuración "
+"del LLM, también los de proyectos que no están abiertos. El modelo puede "
+"equivocarse; la tabla muestra lo que el programa encontró en los archivos. "
+"El modelo puede proponer cambios en el proyecto abierto. No se cambia nada "
+"hasta que lo confirme."
+
+#: ui/translation_chat_window.py:208 ui/translation_chat_window.py:358
+msgid "No comparison yet."
+msgstr "Aún no hay comparación."
+
+#: ui/translation_chat_window.py:221
+msgid "Apply highlighted…"
+msgstr "Aplicar resaltado…"
+
+#: ui/translation_chat_window.py:223
+msgid "Shows a preview for each project before its files are written"
+msgstr ""
+"Muestra una vista previa de cada proyecto antes de que se escriban sus "
+"archivos"
+
+#: ui/translation_chat_window.py:242
+msgid "Enter sends the question, Shift+Enter starts a new line"
+msgstr "Enter envía la pregunta, Shift+Enter inicia una nueva línea"
+
+#: ui/translation_chat_window.py:244
+msgid ""
+"For example: I changed the translation of \"Save\" in project X. Which "
+"projects do not have it yet?"
+msgstr ""
+"Por ejemplo: He cambiado la traducción de \"Save\" en el Proyecto X. ¿Qué "
+"proyectos no la tienen todavía?"
+
+#: ui/translation_chat_window.py:247
+msgid "Send"
+msgstr "Enviar"
+
+#: ui/translation_chat_window.py:251
+msgid "New conversation"
+msgstr "Nueva conversación"
+
+#: ui/translation_chat_window.py:278
+msgid "Review proposed changes ({0})…"
+msgstr "Revisar cambios propuestos ({0})…"
+
+#: ui/translation_chat_window.py:293
+msgid ""
+"The open project is being processed. Send the question again after that."
+msgstr ""
+"El proyecto abierto se está procesando. Vuelva a enviar la pregunta después."
+
+#: ui/translation_chat_window.py:309
+msgid "You"
+msgstr "Usted"
+
+#: ui/translation_chat_window.py:322
+msgid "Answer"
+msgstr "Respuesta"
+
+#: ui/translation_chat_window.py:351
+msgid "Cancelling…"
+msgstr "Cancelando…"
+
+#: ui/translation_chat_window.py:363
+msgid "Compared with {0}: {1} projects, {2} texts that differ or are missing"
+msgstr ""
+"En comparación con {0}: {1} proyectos, {2} textos que difieren o faltan"
+
+#: ui/translation_chat_window.py:366
+msgid "Not read: {0} ({1})"
+msgstr "Sin leer: {0} ({1})"
+
+#: ui/translation_chat_window.py:368
+msgid "Not compared in {0}: {1}"
+msgstr "No comparado en {0}: {1}"
+
+#: ui/translation_chat_window.py:387 ui/translation_chat_window.py:389
+#: ui/translation_chat_window.py:564
+msgid "Could not apply translations to {0}: {1}"
+msgstr "No se pudieron aplicar traducciones a {0}: {1}"
+
+#: ui/translation_chat_window.py:411 ui/translation_chat_window.py:425
+#: ui/translation_chat_window.py:467
+msgid "Proposed changes"
+msgstr "Cambios propuestos"
+
+#: ui/translation_chat_window.py:412
+msgid ""
+"The proposed changes were dropped, because another project or POT file is "
+"open now."
+msgstr ""
+"Se descartaron los cambios propuestos porque ahora hay otro proyecto o "
+"archivo POT abierto."
+
+#: ui/translation_chat_window.py:417 ui/translation_chat_window.py:491
+#: ui/translation_chat_window.py:531
+msgid "The project is not loaded yet or is being processed."
+msgstr "El proyecto aún no está cargado o se está procesando."
+
+#: ui/translation_chat_window.py:426
+msgid ""
+"The model proposes these changes to the project {0}. Only checked rows are "
+"applied."
+msgstr ""
+"El modelo propone estos cambios en el Proyecto {0}. Solo se aplican las "
+"filas marcadas."
+
+#: ui/translation_chat_window.py:443
+msgid ""
+"The Outstanding Items window has unsaved changes or a running translation. "
+"Finish or close it first."
+msgstr ""
+"La ventana de Elementos pendientes tiene cambios sin guardar o una "
+"traducción en curso. Termínela o ciérrela primero."
+
+#: ui/translation_chat_window.py:464 ui/translation_chat_window.py:507
+msgid "Not applied: {0} ({1}): {2}"
+msgstr "No aplicada: {0} ({1}): {2}"
+
+#: ui/translation_chat_window.py:498
+msgid "The message has another context in this project"
+msgstr "El mensaje tiene otro contexto en este proyecto"
+
+#: ui/translation_chat_window.py:500
+msgid "Translations for the project {0}. Only checked rows are applied."
+msgstr ""
+"Traducciones para el proyecto {0}. Solo se aplican las filas comprobadas."
+
+#: ui/translation_chat_window.py:539
+msgid "The translation is being edited in the All Translations window"
+msgstr "La traducción se está editando en la ventana «Todas las traducciones»"
+
+#: ui/translation_chat_window.py:567 ui/translation_chat_window.py:568
+msgid "Applied {0} translations to {1}"
+msgstr "{0} traducciones aplicadas a {1}"
+
+#: ui/translation_chat_window.py:570
+msgid ""
+"The MO files are not updated. Open the project and use Compile Translations "
+"for that."
+msgstr ""
+"Los archivos MO no están actualizados. Abra el proyecto y utilice Compile "
+"Translations para ello."
+
+#: ui/translation_windows/correction_list_export.py:32
+msgid ""
+"Only the \"proposed\" column needs to be filled in; all other columns are "
+"optional or already filled in."
+msgstr ""
+"Solo necesita rellenar la columna \"Propuesto\"; todas las demás columnas "
+"son opcionales o ya están rellenadas."
+
+#: ui/translation_windows/correction_list_import.py:42
+msgid "Correction list: {0}"
+msgstr "Lista de correcciones: {0}"
+
+#: ui/translation_windows/correction_preview.py:347
+msgid "Check all shown"
+msgstr "Comprobar todos los mostrados"
+
+#: ui/translation_windows/correction_preview.py:348
+msgid ""
+"Checks the applicable rows that the filters show. Rows with a failed check "
+"are left out."
+msgstr ""
+"Comprobar las filas aplicables que muestran los filtros. Se excluyen las "
+"filas con una comprobación fallida."
+
+#: ui/translation_windows/correction_preview.py:350
+msgid "Uncheck all shown"
+msgstr "Desmarcar todos los mostrados"
+
+#: ui/translation_windows/correction_preview.py:352
+msgid "Check highlighted"
+msgstr "Comprobar resaltado"
+
+#: ui/translation_windows/correction_preview.py:355
+msgid "Uncheck highlighted"
+msgstr "Desmarcar elemento resaltado"
+
+#: ui/translation_windows/correction_preview.py:388
+msgid "Check and use text"
+msgstr "Comprobar y utilizar el texto"
+
+#: ui/translation_windows/correction_preview.py:388
+msgid "Checks the edited text and puts it into the table"
+msgstr "Comprueba el texto editado y lo coloca en la tabla"
+
+#: ui/translation_windows/correction_preview.py:390
+msgid "Discard edit"
+msgstr "Descartar edición"
+
+#: ui/translation_windows/correction_preview.py:432
+msgid "Click a row to see its texts in full."
+msgstr "Haga clic en una fila para ver sus textos completos."
+
+#: utils/globals.py:336
+msgid ""
+"Starts with a capital letter where the default locale text starts with a "
+"small one, or vice versa."
+msgstr ""
+"Comienza con mayúscula donde el texto de la configuración regional "
+"predeterminada comienza con minúscula, o viceversa."
+
+#: utils/globals.py:365
+msgid "Leading letter case mismatch"
+msgstr "Desajuste de mayúsculas/minúsculas en la letra inicial"
+
+#: app.py:123
 msgid "POT file:"
 msgstr "Archivo POT:"
 
-#: app.py:398 i18n/check.py:53 i18n/python/python_i18n_manager.py:371
+#: app.py:403 cli_commands/project.py:119
+#: i18n/python/python_i18n_manager.py:371
 msgid "POT file not found: {0}"
 msgstr "Archivo POT no encontrado: {0}"
 
-#: app.py:408
+#: app.py:413
 msgid "Loading POT file: {0}"
 msgstr "Cargando archivo POT: {0}"
 
-#: app.py:424
+#: app.py:429
 msgid ""
 "Changes that have not been written to the translation files yet will be "
 "lost. Continue?"
@@ -4305,15 +4906,11 @@ msgstr ""
 "Los cambios que aún no se han escrito en los archivos de traducción se "
 "perderán. ¿Continuar?"
 
-#: i18n/check.py:34
-msgid "POT file to check, without extension, if there are several"
-msgstr "Archivo POT a comprobar, sin extensión, si hay varios"
-
-#: i18n/check.py:47
+#: cli_commands/project.py:114
 msgid "The project has several POT files. Choose one with --pot: {0}"
 msgstr "El proyecto tiene varios archivos POT. Elija uno con --pot: {0}"
 
-#: i18n/python/python_i18n_manager.py:800
+#: i18n/python/python_i18n_manager.py:803
 msgid ""
 "The project has several POT files. {0} can only be generated with a Babel "
 "configuration of its own, {1}; without it, the file would receive the texts "
@@ -4323,11 +4920,11 @@ msgstr ""
 "configuración de babel propia, {1}; sin esta, el archivo recibiría el texto "
 "de todo el proyecto."
 
-#: i18n/python/python_i18n_manager.py:884
+#: i18n/python/python_i18n_manager.py:887
 msgid "Successfully generated {0} with {1}: {2} entries"
 msgstr "¡{0} generado con éxito con {1}: {2} entradas"
 
-#: app.py:621 ui/translation_windows/translation_quality_review_window.py:781
+#: app.py:627 ui/translation_windows/translation_quality_review_window.py:781
 msgid ""
 "The rules file has errors. Only its valid parts were used:\n"
 "{0}"
@@ -4375,7 +4972,7 @@ msgstr "Incompleto o con valores desconocidos"
 msgid "Unknown entry"
 msgstr "Entrada desconocida"
 
-#: i18n/catalog_review_findings.py:197 i18n/correction_list.py:128
+#: i18n/catalog_review_findings.py:197 i18n/correction_list.py:130
 msgid "Unknown locale"
 msgstr "Configuración regional desconocida"
 
@@ -4395,73 +4992,73 @@ msgstr "La propuesta no supera las comprobaciones"
 msgid "More than one proposal for the same translation"
 msgstr "Más de una propuesta para la misma traducción"
 
-#: i18n/check.py:31
+#: cli_commands/parser.py:27
 msgid "Project directory"
 msgstr "Directorio del proyecto"
 
-#: i18n/check.py:32
+#: cli_commands/check.py:20 cli_commands/check_quality.py:21
 msgid "Check only this locale; can be repeated"
 msgstr "Comprobar solo esta configuración regional; se puede repetir"
 
-#: i18n/check.py:33
+#: cli_commands/parser.py:28
 msgid "Locale of the original texts (default: en)"
 msgstr "Configuración regional de los textos originales (predeterminada: en)"
 
-#: i18n/check.py:35
+#: cli_commands/project.py:27
 msgid "Output format"
 msgstr "Formato de salida"
 
-#: i18n/check.py:36
+#: cli_commands/check.py:23 cli_commands/check_quality.py:24
 msgid "Exit with 1 for hints too"
 msgstr "Salir con 1 también para avisos"
 
-#: i18n/check.py:67
+#: cli_commands/project.py:130 i18n/project_comparison.py:95
 msgid "The translations could not be read."
 msgstr "No se pudieron leer las traducciones."
 
-#: i18n/check.py:69
+#: cli_commands/project.py:137 i18n/project_comparison.py:97
 msgid "Files that could not be read: {0}"
 msgstr "Archivos que no se pudieron leer: {0}"
 
-#: i18n/check.py:73
+#: cli_commands/project.py:146
 msgid "The rules file has errors: {0}"
 msgstr "El archivo de reglas contiene errores: {0}"
 
-#: i18n/check.py:87
+#: cli_commands/check.py:30 cli_commands/write_files.py:33
 msgid "No translations found in {0}"
 msgstr "No se encontraron traducciones en {0}"
 
-#: i18n/check.py:92
+#: cli_commands/check.py:35
 msgid "Checked {0} entries in {1} ({2}). Skipped {3} stale entries."
 msgstr ""
 "Se han comprobado {0} entradas en {1} ({2}). Se han omitido {3} entradas "
 "obsoletas."
 
-#: i18n/check.py:103
+#: cli_commands/project.py:59
 msgid "Locales not found in the project: {0}"
 msgstr "Configuraciones regionales no encontradas en el proyecto: {0}"
 
-#: i18n/check.py:150
+#: cli_commands/check.py:79
 msgid "{0} error(s), {1} hint(s)"
 msgstr "{0} errores, {1} pistas"
 
-#: i18n/check.py:202
+#: cli_commands/check.py:16
 msgid "Check the translations of a project. Nothing is written."
 msgstr "Comprobar las traducciones de un proyecto. No se ha escrito nada."
 
-#: i18n/check_quality.py:67
+#: cli_commands/check_quality.py:73
 msgid "(stale: not in the base file)"
 msgstr "(obsoleta: no está en el archivo base)"
 
-#: i18n/check_quality.py:76
+#: cli_commands/check_quality.py:82
 msgid "{0} finding(s), {1} of them in stale entries"
 msgstr "{0} resultado(s), {1} de ellos en entradas obsoletas"
 
-#: i18n/check_quality.py:88
+#: cli_commands/check_quality.py:93
 msgid "Reviewed {0} entries in {1} ({2}), {3} of them stale."
 msgstr "Se revisaron {0} entradas en {1} ({2}), {3} de ellas obsoletas."
 
-#: i18n/check_quality.py:106
+#: cli_commands/check_quality.py:17
 msgid ""
 "Review the quality of a project's translations. Every finding is a hint. "
 "Nothing is written."
@@ -4490,45 +5087,45 @@ msgstr "{0} campos, se esperaba {1}"
 msgid "Unknown escape sequence: {0}"
 msgstr "Secuencia de escape desconocida: {0}"
 
-#: i18n/correction_list.py:122
+#: i18n/correction_list.py:123
 msgid "Applicable"
 msgstr "Aplicable"
 
-#: i18n/correction_list.py:123
+#: i18n/correction_list.py:124
 msgid "Check failed"
 msgstr "La comprobación falló"
 
-#: i18n/correction_list.py:124 tests/test_correction_list.py:185
+#: i18n/correction_list.py:125 tests/test_correction_list.py:185
 msgid "Current text differs"
 msgstr "El texto actual difiere"
 
-#: i18n/correction_list.py:125
+#: i18n/correction_list.py:126
 msgid "Conflicting proposals"
 msgstr "Propuestas contradictorias"
 
-#: i18n/correction_list.py:126
+#: i18n/correction_list.py:127
 msgid "List of values, not supported"
 msgstr "Lista de valores, no admitida"
 
-#: i18n/correction_list.py:127
+#: i18n/correction_list.py:129
 msgid "Unknown message"
 msgstr "Mensaje desconocido"
 
-#: i18n/correction_list.py:129
+#: i18n/correction_list.py:131
 msgid "Already done"
 msgstr "Ya realizado"
 
-#: i18n/correction_list.py:130
+#: i18n/correction_list.py:132
 msgid "No proposal"
 msgstr "Ninguna propuesta"
 
-#: i18n/correction_list.py:203
+#: i18n/correction_list.py:207
 msgid "Quotes around the text, possibly added by a spreadsheet"
 msgstr ""
 "Comillas alrededor del texto, posiblemente añadidas por una hoja de cálculo"
 
-#: i18n/correction_list.py:225 tests/test_correction_list.py:184
-#: ui/translation_windows/correction_list_import.py:60
+#: i18n/correction_list.py:229 tests/test_correction_list.py:184
+#: ui/translation_windows/correction_list_import.py:64
 msgid "Not selected"
 msgstr "No seleccionado"
 
@@ -4546,7 +5143,7 @@ msgstr "El lote {0} no se revisó: {1}"
 msgid "Proposals: {0}"
 msgstr "Propuestas: {0}"
 
-#: i18n/llm_catalog_review.py:141
+#: i18n/llm_catalog_review.py:141 ui/translation_chat_window.py:462
 msgid "Discarded: {0}"
 msgstr "Descartado: {0}"
 
@@ -4624,7 +5221,7 @@ msgstr "{0}: se esperaba una lista"
 msgid "{0}: invalid pattern: {1}"
 msgstr "{0}: patrón no válido: {1}"
 
-#: i18n/translation_checks.py:27 utils/globals.py:352
+#: i18n/translation_checks.py:27 utils/globals.py:355
 msgid "Protected text changed"
 msgstr "Texto protegido cambiado"
 
@@ -4640,25 +5237,25 @@ msgstr "Letras de otra escritura"
 msgid "Not confirmed (fuzzy)"
 msgstr "Sin confirmar (aproximado)"
 
-#: i18n/translation_checks.py:109 utils/globals.py:358
+#: i18n/translation_checks.py:109 utils/globals.py:361
 msgid "Non-breaking hyphen"
 msgstr "Guion irrompible"
 
-#: i18n/translation_checks.py:112 utils/globals.py:360
+#: i18n/translation_checks.py:112 utils/globals.py:363
 msgid "Punctuation style"
 msgstr "Estilo de puntuación"
 
-#: i18n/translation_quality_review.py:235
+#: i18n/translation_quality_review.py:241
 #: tests/test_translation_quality_review.py:1018
 msgid "\"{0}\" is not translated as \"{1}\"."
 msgstr "\"{0}\" no se traduce como \"{1}\"."
 
-#: i18n/translation_quality_review.py:237
+#: i18n/translation_quality_review.py:243
 #: tests/test_translation_quality_review.py:1019
 msgid "\"{0}\" must not be used for \"{1}\"."
 msgstr "\"{0}\" no debe usarse para \"{1}\"."
 
-#: i18n/translation_quality_review.py:682
+#: i18n/translation_quality_review.py:688
 msgid "Rule not met: {0}"
 msgstr "Regla no cumplida: {0}"
 
@@ -4679,7 +5276,7 @@ msgid "Locales with other errors: {0}"
 msgstr "Configuraciones regionales con otros errores: {0}"
 
 #: tests/test_quality_review_window.py:114
-#: ui/translation_windows/translation_quality_review_window.py:1229
+#: ui/translation_windows/translation_quality_review_window.py:1242
 msgid "Stale entry, not in the base file."
 msgstr "Entrada obsoleta, no está en el archivo base."
 
@@ -4707,8 +5304,8 @@ msgstr "Otros errores:"
 
 #: ui/translation_windows/all_translations_window.py:141
 #: ui/translation_windows/correction_list_export.py:22
-#: ui/translation_windows/correction_list_export.py:61
-#: ui/translation_windows/translation_quality_review_window.py:921
+#: ui/translation_windows/correction_list_export.py:64
+#: ui/translation_windows/translation_quality_review_window.py:934
 msgid "Export Correction List"
 msgstr "Exportar lista de correcciones"
 
@@ -4721,7 +5318,7 @@ msgstr ""
 " columna para correcciones"
 
 #: ui/translation_windows/all_translations_window.py:147
-#: ui/translation_windows/all_translations_window.py:870
+#: ui/translation_windows/all_translations_window.py:872
 #: ui/translation_windows/correction_list_import.py:26
 msgid "Import Correction List"
 msgstr "Importar lista de correcciones"
@@ -4731,19 +5328,19 @@ msgid "Preview the corrections in a TSV file and apply the chosen ones"
 msgstr ""
 "Previsualizar las correcciones en un archivo TSV y aplicar las seleccionadas"
 
-#: ui/translation_windows/all_translations_window.py:856
+#: ui/translation_windows/all_translations_window.py:858
 msgid "There are no translations to export."
 msgstr "No hay traducciones para exportar."
 
-#: ui/translation_windows/all_translations_window.py:865
+#: ui/translation_windows/all_translations_window.py:867
 msgid "There are no translations to correct."
 msgstr "No hay traducciones que corregir."
 
-#: ui/translation_windows/all_translations_window.py:870
+#: ui/translation_windows/all_translations_window.py:872
 msgid "Save or revert the changes in the table first."
 msgstr "Primero guarde o deshaga los cambios en la tabla."
 
-#: ui/translation_windows/base_translation_window.py:166
+#: ui/translation_windows/base_translation_window.py:191
 msgid ""
 "Suggestion, not saved: translation of a similar message that was removed. Edit it, or choose \"Confirm Translation\" in the context menu.\n"
 "\n"
@@ -4755,11 +5352,11 @@ msgstr ""
 "Texto anterior: {0}\n"
 "Texto ahora: {1}"
 
-#: ui/translation_windows/base_translation_window.py:191
+#: ui/translation_windows/base_translation_window.py:216
 msgid "Translations With Errors"
 msgstr "Traducciones con errores"
 
-#: ui/translation_windows/base_translation_window.py:192
+#: ui/translation_windows/base_translation_window.py:217
 msgid ""
 "{0} machine translation(s) are marked because of errors; the tooltip of a cell names them.\n"
 "\n"
@@ -4769,7 +5366,7 @@ msgstr ""
 "\n"
 "¿Guardar de todos modos?"
 
-#: ui/translation_windows/base_translation_window.py:229
+#: ui/translation_windows/base_translation_window.py:254
 msgid "Confirmed; applied when you save"
 msgstr "Confirmado; aplicado al guardar"
 
@@ -4785,17 +5382,18 @@ msgstr ""
 "Al abrir el archivo en una hoja de cálculo, importe todas las columnas como "
 "texto."
 
-#: ui/translation_windows/correction_list_export.py:32
+#: ui/translation_windows/correction_list_export.py:35
 msgid "Unsaved changes in the table are not exported."
 msgstr "Los cambios sin guardar de la tabla no se exportarán."
 
-#: ui/translation_windows/correction_list_export.py:74
-#: ui/translation_windows/correction_list_import.py:94
+#: ui/translation_windows/correction_list_export.py:77
+#: ui/translation_windows/correction_list_import.py:98
 msgid "Failed to export the correction list: {0}"
 msgstr "Error al exportar la lista de correcciones: {0}"
 
-#: ui/translation_windows/correction_list_export.py:77
-#: ui/translation_windows/correction_list_export.py:79
+#: cli_commands/export.py:35
+#: ui/translation_windows/correction_list_export.py:80
+#: ui/translation_windows/correction_list_export.py:82
 msgid "Exported {0} translation(s) to {1}"
 msgstr "{0} traducciones exportadas a {1}"
 
@@ -4807,6 +5405,7 @@ msgstr "La lectura de la lista de correcciones {0} falló: {1}"
 msgid "Import Failed"
 msgstr "Error al importar"
 
+#: cli_commands/apply.py:79
 #: ui/translation_windows/correction_list_import.py:35
 msgid ""
 "Could not read the correction list:\n"
@@ -4815,81 +5414,88 @@ msgstr ""
 "No se pudo leer la lista de correcciones:\n"
 "{0}"
 
-#: ui/translation_windows/correction_list_import.py:44
+#: ui/translation_windows/correction_list_import.py:48
 msgid "Applied {0} correction(s) from {1}"
 msgstr "Se aplicaron {0} corrección(es) de {1}"
 
-#: ui/translation_windows/correction_list_import.py:49
+#: ui/translation_windows/correction_list_import.py:53
 msgid "Save Rows Not Applied"
 msgstr "Filas guardadas no aplicadas"
 
-#: ui/translation_windows/correction_list_import.py:57
+#: cli_commands/apply.py:102 ui/translation_chat_window.py:462
+#: ui/translation_windows/correction_list_import.py:61
 msgid "Applied: {0}"
 msgstr "Aplicada: {0}"
 
-#: ui/translation_windows/correction_list_import.py:63
+#: ui/translation_windows/correction_list_import.py:67
 msgid "Unreadable lines: {0}"
 msgstr "Líneas ilegibles: {0}"
 
-#: ui/translation_windows/correction_list_import.py:70
 #: ui/translation_windows/correction_list_import.py:74
+#: ui/translation_windows/correction_list_import.py:78
 msgid "Import Complete"
 msgstr "Importación completa"
 
-#: ui/translation_windows/correction_list_import.py:75
+#: ui/translation_windows/correction_list_import.py:79
 msgid "Save the {0} row(s) not applied, with the reason, as a new list?"
 msgstr ""
 "¿Guardar las {0} fila(s) no aplicadas, con el motivo, como una nueva lista?"
 
-#: ui/translation_windows/correction_preview.py:31
+#: ui/translation_chat_window.py:100
+#: ui/translation_windows/correction_preview.py:38
 msgid "Locale"
 msgstr "Configuración regional"
 
-#: ui/translation_windows/correction_preview.py:31
+#: ui/translation_chat_window.py:100
+#: ui/translation_windows/correction_preview.py:38
+#: ui/translation_windows/correction_preview.py:377
 msgid "Original"
 msgstr "Original"
 
-#: ui/translation_windows/correction_preview.py:31
+#: ui/translation_windows/correction_preview.py:38
+#: ui/translation_windows/correction_preview.py:377
 msgid "Text in the catalog"
 msgstr "Texto en el catálogo"
 
-#: ui/translation_windows/correction_preview.py:32
+#: ui/translation_windows/correction_preview.py:39
+#: ui/translation_windows/correction_preview.py:378
 msgid "Proposed"
 msgstr "Propuesto"
 
-#: ui/translation_windows/correction_preview.py:32
+#: ui/translation_windows/correction_preview.py:39
 msgid "Severity"
 msgstr "Gravedad"
 
-#: ui/translation_windows/correction_preview.py:32
+#: ui/translation_windows/correction_preview.py:39
 msgid "Note"
 msgstr "Nota"
 
-#: ui/translation_windows/correction_preview.py:199
+#: ui/translation_windows/correction_preview.py:248
 msgid "All ({0})"
 msgstr "Todos ({0})"
 
-#: ui/translation_windows/correction_preview.py:202
+#: ui/translation_windows/correction_preview.py:251
 msgid "All severities"
 msgstr "Todos los niveles de gravedad"
 
-#: ui/translation_windows/correction_preview.py:203
+#: ui/translation_windows/correction_preview.py:252
 msgid "All kinds"
 msgstr "Todos los tipos"
 
-#: ui/translation_windows/correction_preview.py:224
+#: ui/translation_chat_window.py:499 ui/translation_chat_window.py:506
+#: ui/translation_windows/correction_preview.py:292
 msgid "Preview of Corrections"
 msgstr "Vista previa de las correcciones"
 
-#: ui/translation_windows/correction_preview.py:232
+#: ui/translation_windows/correction_preview.py:314
 msgid "Lines that could not be read ({0}):"
 msgstr "Líneas que no se pudieron leer ({0}):"
 
-#: ui/translation_windows/correction_preview.py:234
+#: ui/translation_windows/correction_preview.py:316
 msgid "Line {0}: {1}"
 msgstr "Línea {0}: {1}"
 
-#: ui/translation_windows/correction_preview.py:257
+#: ui/translation_windows/correction_preview.py:476
 msgid "Apply and save ({0})"
 msgstr "Aplicar y guardar ({0})"
 
@@ -4995,7 +5601,7 @@ msgstr ""
 msgid "All translations meet the rules."
 msgstr "Todas las traducciones cumplen las reglas."
 
-#: ui/translation_windows/translation_quality_review_window.py:892
+#: ui/translation_windows/translation_quality_review_window.py:905
 msgid ""
 "Applied: {0}\n"
 "Not applied: {1}. The status in the table names the reason."
@@ -5003,7 +5609,7 @@ msgstr ""
 "Aplicada: {0}\n"
 "No aplicada: {1}. El estado en la tabla indica el motivo."
 
-#: ui/translation_windows/outstanding_items/window.py:651
+#: ui/translation_windows/outstanding_items/window.py:655
 msgid ""
 "\n"
 "\n"
@@ -5013,7 +5619,7 @@ msgstr ""
 "\n"
 "Si una respuesta contiene errores, se realiza una solicitud adicional."
 
-#: utils/globals.py:324
+#: utils/globals.py:325
 msgid ""
 "An option, command, file name or environment variable from the default "
 "locale is missing, changed, or used a different number of times."
@@ -5022,17 +5628,17 @@ msgstr ""
 " de la configuración regional predeterminada, se ha cambiado o se ha usado "
 "un número distinto de veces."
 
-#: utils/globals.py:327
+#: utils/globals.py:328
 msgid "A term is not translated as set in the project's rules file."
 msgstr ""
 "Un término no se traduce como se define en el archivo de reglas del "
 "proyecto."
 
-#: utils/globals.py:329
+#: utils/globals.py:330
 msgid "A rule from the project's rules file is not met."
 msgstr "No se cumple una regla del archivo de reglas del proyecto."
 
-#: utils/globals.py:331
+#: utils/globals.py:332
 msgid ""
 "Contains a non-breaking hyphen (U+2011) that the default locale text does "
 "not have."
@@ -5040,7 +5646,7 @@ msgstr ""
 "Contiene un guion inalterable (U+2011) que el texto de la configuración "
 "regional predeterminada no tiene."
 
-#: utils/globals.py:333
+#: utils/globals.py:334
 msgid ""
 "The space before or the width of punctuation differs from the project's "
 "rules file."
@@ -5048,10 +5654,10 @@ msgstr ""
 "El espacio antes o el ancho de la puntuación difiere del archivo de reglas "
 "del proyecto."
 
-#: utils/globals.py:354
+#: utils/globals.py:357
 msgid "Glossary term"
 msgstr "Término del glosario"
 
-#: utils/globals.py:356
+#: utils/globals.py:359
 msgid "Custom rule"
 msgstr "Regla personalizada"

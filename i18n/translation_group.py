@@ -346,6 +346,9 @@ class TranslationGroup():
         # Java and JavaScript managers store the resource bundle in the key's context, where
         # gettext has the msgctxt that tells apart different meanings of one text.
         self.context_is_bundle = context_is_bundle
+        # Whether the message has gettext plural forms. They are not in ``values``, so it looks
+        # untranslated, and a text entered for it is not written.
+        self.has_plural = False
         self.is_in_base = is_in_base
         self.usage_comment = usage_comment
         self.tcomment = tcomment
@@ -367,6 +370,7 @@ class TranslationGroup():
         """
         context = (entry.msgctxt or '').strip() if getattr(entry, 'msgctxt', None) is not None else ''
         group = cls(entry.msgid, is_in_base=is_in_base, context=context or None)
+        group.has_plural = bool(entry.msgid_plural)
         
         # Handle comments
         if entry.comment:

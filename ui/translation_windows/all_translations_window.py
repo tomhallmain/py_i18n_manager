@@ -799,8 +799,16 @@ class AllTranslationsWindow(BaseTranslationWindow):
 
     def _has_unsaved_changes(self) -> bool:
         """Return True if any table cell differs from the underlying translation model value."""
+        return any(True for _cell in self._edited_cells())
+
+    def unsaved_edits(self) -> set:
+        """Key and locale of the translations edited or confirmed here and not saved yet."""
+        return {*self._edited_cells(), *self._confirmations}
+
+    def _edited_cells(self):
+        """Yield key and locale of each cell that differs from the translation model value."""
         if not self.all_translations or not self.all_locales:
-            return False
+            return
         for row in range(self.table.rowCount()):
             key_item = self.table.item(row, 0)
             key = key_item.data(Qt.ItemDataRole.UserRole) if key_item else None
@@ -823,8 +831,7 @@ class AllTranslationsWindow(BaseTranslationWindow):
                     else group.get_translation_unescaped_as_text(locale)
                 )
                 if cell.text() != original:
-                    return True
-        return False
+                    yield group.key, locale
 
     def revert_changes(self):
         """Reload the table from the translation model, discarding any unsaved cell edits."""

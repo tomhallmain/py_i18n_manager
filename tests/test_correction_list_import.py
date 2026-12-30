@@ -12,7 +12,7 @@ pytest.importorskip("PyQt6.QtWidgets")
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QDialog, QHeaderView, QMessageBox, QTableWidget
 
-from i18n.correction_list import compare_rows, read_rows
+from i18n.correction_list import CorrectionStatus, compare_rows, read_rows
 from i18n.translation_checks import AnswerChecker
 from i18n.translation_group import TranslationGroup
 from test_utils import in_own_process, isolated_settings_and_cache_env
@@ -43,10 +43,19 @@ def _translations():
     return translations
 
 
-def _dialog():
+def _dialog(editable=False):
+    translations = _translations()
+
+    def compare(rows):
+        return compare_rows(rows, translations, ["de"], AnswerChecker("en"))
+
     rows, errors = read_rows(_CONTENT)
-    corrections = compare_rows(rows, _translations(), ["de"], AnswerChecker("en"))
-    return CorrectionPreviewDialog(None, corrections, errors)
+    return CorrectionPreviewDialog(None, compare(rows), errors, compare=compare if editable else None)
+
+
+def _edit(dialog, row, text):
+    dialog.table.view.setCurrentIndex(dialog.table.proxy.index(row, 0))
+    dialog.proposed_edit.setPlainText(text)
 
 
 def test_only_applicable_and_failed_rows_can_be_checked():
@@ -73,6 +82,90 @@ def test_status_filter_keeps_the_selection():
     assert proxy.rowCount() == 1
     assert len(dialog.selected()) == 1
     assert "5" in dialog.line_errors.toPlainText()
+
+
+def test_checking_all_shown_rows_leaves_out_failed_ones():
+    dialog = _dialog()
+    dialog.uncheck_shown_button.click()
+    assert dialog.selected() == []
+    dialog.check_shown_button.click()
+    assert [c.row["msgid"] for c in dialog.selected()] == ["Open {0}"]
+
+
+def test_checking_all_shown_rows_leaves_hidden_ones_alone():
+    dialog = _dialog()
+    status_filter = dialog.table.filters["status"]
+    status_filter.setCurrentIndex(status_filter.findData("check_failed"))
+    dialog.uncheck_shown_button.click()
+    assert [c.row["msgid"] for c in dialog.selected()] == ["Open {0}"]
+
+
+def test_highlighted_rows_can_be_checked_with_a_failed_check():
+    dialog = _dialog()
+    dialog.table.view.selectAll()
+    dialog.check_highlighted_button.click()
+    assert [c.row["msgid"] for c in dialog.selected()] == ["Open {0}", "Close {0}"]
+    dialog.uncheck_highlighted_button.click()
+    assert dialog.selected() == []
+
+
+def test_the_current_row_is_shown_in_full():
+    dialog = _dialog()
+    dialog.table.view.setCurrentIndex(dialog.table.proxy.index(1, 0))
+    texts = [edit.toPlainText() for edit in (dialog.source_edit, dialog.current_edit, dialog.proposed_edit)]
+    assert texts == ["Close {0}", "Zu {0}", "Schließen"]
+    assert dialog.proposed_edit.isReadOnly()
+
+
+def test_an_edited_text_is_checked_and_selected():
+    dialog = _dialog(editable=True)
+    # With a non-breaking space, which has to be kept.
+    _edit(dialog, 1, "{0}\u00a0schließen")
+    assert not dialog.apply_button.isEnabled() and not dialog.table.isEnabled()
+    dialog.use_text_button.click()
+    assert dialog.apply_button.isEnabled() and dialog.table.isEnabled()
+    assert [c.row["proposed"] for c in dialog.selected()] == ["{0} öffnen", "{0}\u00a0schließen"]
+    assert dialog.corrections()[1].status == CorrectionStatus.APPLICABLE
+
+
+def test_an_edited_text_that_fails_a_check_is_unchecked():
+    dialog = _dialog(editable=True)
+    _edit(dialog, 0, "öffnen")
+    dialog.use_text_button.click()
+    assert dialog.selected() == []
+    assert dialog.corrections()[0].status == CorrectionStatus.CHECK_FAILED
+
+
+def test_a_discarded_edit_changes_nothing():
+    dialog = _dialog(editable=True)
+    _edit(dialog, 0, "öffnen")
+    dialog.discard_text_button.click()
+    assert dialog.proposed_edit.toPlainText() == "{0} öffnen"
+    assert dialog.apply_button.isEnabled()
+    assert [c.row["proposed"] for c in dialog.selected()] == ["{0} öffnen"]
+
+
+def test_a_row_whose_text_differs_cannot_be_edited():
+    dialog = _dialog(editable=True)
+    dialog.table.view.setCurrentIndex(dialog.table.proxy.index(2, 0))
+    assert dialog.proposed_edit.isReadOnly()
+
+
+def test_an_edit_can_resolve_a_conflict():
+    translations = _translations()
+
+    def compare(rows):
+        return compare_rows(rows, translations, ["de"], AnswerChecker("en"))
+
+    rows = [
+        {"locale": "de", "msgctxt": "", "msgid": "Save", "current": "Speichern", "proposed": text}
+        for text in ("Sichern", "Ablegen")
+    ]
+    dialog = CorrectionPreviewDialog(None, compare(rows), compare=compare)
+    assert {c.status for c in dialog.corrections()} == {CorrectionStatus.CONFLICTING}
+    _edit(dialog, 1, "Sichern")
+    dialog.use_text_button.click()
+    assert {c.status for c in dialog.corrections()} == {CorrectionStatus.APPLICABLE}
 
 
 class TestWindow:
@@ -184,6 +277,11 @@ class TestWindow:
         preview, _critical = self._import(path)
         preview.assert_not_called()
         assert self.window.table.item(2, 1).text() == "Sichern"
+
+    def test_unsaved_edits_are_named_by_key_and_locale(self):
+        assert self.window.unsaved_edits() == set()
+        self.window.table.item(2, 1).setText("Sichern")
+        assert self.window.unsaved_edits() == {(list(self.translations)[2], "de")}
 
     def test_confirmed_translation_is_saved_without_an_edit(self):
         key = list(self.translations)[2]

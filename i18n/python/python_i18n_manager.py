@@ -480,6 +480,9 @@ class PythonI18NManager(I18NManagerBase):
             
             group = TranslationGroup.from_polib_entry(entry, is_in_base=False)
             group = self.translations.setdefault(group.key, group)
+            if entry.msgid_plural and not entry.obsolete:
+                # The POT file can lack the plural that a PO file has.
+                group.has_plural = True
             group.add_translation(locale, entry.msgstr)
             if 'fuzzy' in entry.flags:
                 group.fuzzy_locales.add(locale)

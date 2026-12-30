@@ -10,7 +10,7 @@ each request.
 from __future__ import annotations
 
 import threading
-from typing import Dict, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from lib.llm import (
     PRIORITY_BACKGROUND,
@@ -60,6 +60,7 @@ DEFAULT_SERVER_CONFIG = {
 STATE_TRANSLATION = "translation"
 STATE_TRANSLATION_MULTI_LOCALE = "translation_multi_locale"
 STATE_CATALOG_REVIEW = "catalog_review"
+STATE_CHAT = "chat"
 
 _clients_lock = threading.Lock()
 _clients: Dict[str, Tuple[LLMSettings, LLMClient]] = {}
@@ -158,7 +159,7 @@ def clear_llm_clients() -> None:
 class ConfiguredLLM:
     """One model on the configured server, for one use (*state_key*).
 
-    generate_text() blocks, so callers run it off the UI thread;
+    generate_text() and generate_reply() block, so callers run them off the UI thread;
     cancel_generation() stops the generations running at the time from any
     thread.
     """
@@ -184,6 +185,16 @@ class ConfiguredLLM:
         a batch should stop on) and LLMGenerationCancelled."""
         messages = [Message.system(system_prompt)] if system_prompt else []
         messages.append(Message.user(prompt))
+        return self.generate_reply(messages, timeout=timeout, priority=priority)
+
+    def generate_reply(
+        self,
+        messages: List[Message],
+        *,
+        timeout: Optional[float] = None,
+        priority: int = PRIORITY_BACKGROUND,
+    ) -> str:
+        """The next answer in a conversation; otherwise like generate_text()."""
         req = GenerationRequest(messages, model=self.model_name, timeout=timeout)
         token = CancelToken()
         with self._lock:

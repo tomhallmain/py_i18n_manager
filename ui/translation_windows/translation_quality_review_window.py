@@ -849,6 +849,19 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         self._proposal_table.set_corrections(self._compare_proposals(rows))
         self._update_proposal_buttons()
 
+    def is_reading_catalog(self) -> bool:
+        """Whether the heuristic analysis is running, which reads the catalog in memory again."""
+        return self._heuristic_worker is not None
+
+    def open_proposals(self) -> list[dict[str, str]]:
+        """The proposals of the last real review that are neither rejected nor in the catalog yet."""
+        if self._simulated:
+            return []
+        return [
+            dict(correction.row) for correction in self._compare_proposals(self._proposals)
+            if correction.is_selectable
+        ]
+
     def _compare_proposals(self, rows: list[dict[str, str]]) -> list:
         """The proposals compared with the texts that the catalog has now."""
         manager = self._i18n_manager
