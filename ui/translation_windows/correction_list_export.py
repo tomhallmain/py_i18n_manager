@@ -28,6 +28,9 @@ class ExportLocalesDialog(QDialog):
         self.locale_list.selectAll()
         layout.addWidget(self.locale_list)
         hint = _("When you open the file in a spreadsheet, import all columns as text.")
+        hint += "\n" + _(
+            "Only the \"proposed\" column needs to be filled in; all other columns are optional or already filled in."
+        )
         if has_unsaved_changes:
             hint += "\n" + _("Unsaved changes in the table are not exported.")
         hint_label = QLabel(hint)

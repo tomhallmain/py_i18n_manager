@@ -400,16 +400,11 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             )
             return
 
-        updated_count = 0
-        for col in range(1, self.table.columnCount()):
-            current_item = self.table.item(row, col)
-            current_text = self._cell_text(current_item).strip()
-            if current_text:
-                continue
-            self.table.setItem(row, col, QTableWidgetItem(default_text))
-            updated_count += 1
-
-        if updated_count == 0:
+        empty_cols = [
+            col for col in range(1, self.table.columnCount())
+            if not self._cell_text(self.table.item(row, col)).strip()
+        ]
+        if not empty_cols:
             QMessageBox.information(
                 self,
                 _("No Missing Values"),
@@ -417,6 +412,11 @@ class OutstandingItemsWindow(BaseTranslationWindow):
             )
             return
 
+        def _fill_cells() -> None:
+            for col in empty_cols:
+                self.table.setItem(row, col, QTableWidgetItem(default_text))
+
+        self._with_table_updates_blocked(_fill_cells)
         QTimer.singleShot(0, lambda: self.table.viewport().update())
 
     def delete_translation_group_for_row(self, row: int):
@@ -1103,6 +1103,23 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         self._current_invalid_groups = all_invalid_groups
         self._key_to_row = {}
 
+        # Not around the whole method, which can ask the user something first.
+        self._with_table_updates_blocked(lambda: self._fill_table(all_invalid_groups, display_locales))
+
+        # Start every column at its minimum width; user can resize to make them wider
+        self.table.setColumnWidth(0, KEY_COLUMN_MIN_WIDTH)
+        for col in range(1, self.table.columnCount()):
+            self.table.setColumnWidth(col, OTHER_COLUMN_MIN_WIDTH)
+        self._min_key_column_width = KEY_COLUMN_MIN_WIDTH
+        self._mark_clean()
+
+        # Return True only when there are rows to display.
+        has_items = len(all_invalid_groups) > 0
+        if not has_items:
+            logger.debug("No outstanding items found after load_data")
+        return has_items
+
+    def _fill_table(self, all_invalid_groups, display_locales) -> None:
         AppStyle.sync_theme_from_widget(self)
         highlight_colors = AppStyle.get_translation_highlight_colors()
         missing_color = highlight_colors["missing"]
@@ -1179,19 +1196,6 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     item.setToolTip("\n".join(tooltip_parts))
 
                 self.table.setItem(row, col, item)
-
-        # Start every column at its minimum width; user can resize to make them wider
-        self.table.setColumnWidth(0, KEY_COLUMN_MIN_WIDTH)
-        for col in range(1, self.table.columnCount()):
-            self.table.setColumnWidth(col, OTHER_COLUMN_MIN_WIDTH)
-        self._min_key_column_width = KEY_COLUMN_MIN_WIDTH
-        self._mark_clean()
-
-        # Return True only when there are rows to display.
-        has_items = len(all_invalid_groups) > 0
-        if not has_items:
-            logger.debug("No outstanding items found after load_data")
-        return has_items
 
     def save_changes(self):
         """Save changes to the translations."""
@@ -1309,7 +1313,9 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         """Update the table display based on current Unicode display mode."""
         if not hasattr(self, 'translations'):
             return
+        self._with_table_updates_blocked(self._refresh_cell_texts)
 
+    def _refresh_cell_texts(self) -> None:
         for row in range(self.table.rowCount()):
             key = self._get_key_from_row(row)
             for col in range(1, self.table.columnCount()):
@@ -1343,7 +1349,11 @@ class OutstandingItemsWindow(BaseTranslationWindow):
         """
         if not hasattr(self, 'table') or self.table.rowCount() == 0:
             return
+        self._with_table_updates_blocked(self._set_random_strings)
+        # Force UI update
+        QTimer.singleShot(0, lambda: self.table.viewport().update())
 
+    def _set_random_strings(self) -> None:
         def generate_random_string(length=6):
             """Generate a random string of given length (default 6 chars)."""
             # Use letters and digits only for the random part
@@ -1369,5 +1379,3 @@ class OutstandingItemsWindow(BaseTranslationWindow):
                     filled_count += 1
 
         logger.debug(f"Filled {filled_count} cells with random strings (F5 pressed)")
-        # Force UI update
-        QTimer.singleShot(0, lambda: self.table.viewport().update())

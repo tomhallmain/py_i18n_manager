@@ -24,7 +24,7 @@ except Exception:
     QApplication = None
     _HAS_PYQT6 = False
 
-from test_utils import isolated_settings_and_cache_env
+from test_utils import in_own_process, isolated_settings_and_cache_env
 from i18n.project_rules import CustomRule, ProjectRules
 from utils.globals import QualityHeuristicKind
 from utils.translations import _
@@ -128,6 +128,54 @@ class TestTranslationQualityReviewWindow:
 
         assert [(r["key_msgid"], r["locales"]) for r in self.window._heuristic_rows] == [("File > Save", "de")]
         assert "Menu paths" in self.window._heuristic_rows[0]["detail"]
+
+    @in_own_process
+    def test_visible_table_does_not_measure_all_rows_for_each_cell(self):
+        from PyQt6.QtWidgets import QHeaderView, QTableWidget
+        from ui.frozen_table_widget import FrozenTableWidget
+        from ui.translation_windows.translation_quality_review_window import TranslationQualityReviewWindow
+
+        row_count = 60
+
+        def rows(text):
+            return [
+                {"key_msgid": f"{text} {number:02}", "key_obj": None, "locales": "de", "default_text": text,
+                 "locale_text": text, "signal_name": "signal", "detail": text}
+                for number in range(row_count)
+            ]
+
+        measured = []
+
+        def size_hint_for_row(table, row):
+            measured.append(row)
+            return QTableWidget.sizeHintForRow(table, row)
+
+        # Before the window is created, so that Qt finds the override.
+        with patch.object(FrozenTableWidget, "sizeHintForRow", size_hint_for_row):
+            window = TranslationQualityReviewWindow(
+                parent=None, project_path=None, settings_manager=None, i18n_manager=None
+            )
+            table = window._heuristic_table
+            try:
+                window._render_heuristic_rows(rows("before"))
+                window.show()
+                QApplication.processEvents()
+                assert table.isVisible() and measured
+
+                measured.clear()
+                window._render_heuristic_rows(rows("after"))
+                QApplication.processEvents()
+
+                assert {table.item(row, 0).text() for row in range(table.rowCount())} == {
+                    row["key_msgid"] for row in rows("after")
+                }
+                # Several passes over the rows are fine, one per changed cell is not.
+                assert len(measured) < 10 * row_count
+                mode = table.verticalHeader().sectionResizeMode(0)
+                assert mode == QHeaderView.ResizeMode.ResizeToContents
+            finally:
+                window.close()
+                window.deleteLater()
 
     def test_grouped_latin_in_cjk_finding_renders_one_row_with_locales_listed(self):
         group = self._make_group(

@@ -25,7 +25,7 @@ except Exception:
 
 from unittest.mock import MagicMock, patch
 
-from test_utils import isolated_settings_and_cache_env
+from test_utils import in_own_process, isolated_settings_and_cache_env
 from utils.globals import LLMTranslationMode
 from utils.translations import _
 
@@ -88,6 +88,53 @@ class TestLoadData(_OutstandingItemsWindowTestBase):
 
         assert has_items is False
         assert self.window.table.rowCount() == 0
+
+    @in_own_process
+    def test_visible_table_does_not_measure_all_rows_for_each_cell(self):
+        from PyQt6.QtWidgets import QHeaderView, QTableWidget
+        from ui.frozen_table_widget import FrozenTableWidget
+        from ui.translation_windows.outstanding_items.window import OutstandingItemsWindow
+
+        row_count = 60
+        groups = [
+            # Outstanding because of "fr"; "es" has a character that the escaped display changes.
+            _make_group(f"key.{number}", {"en": f"Text {number}", "es": f"Año {number}", "fr": ""})
+            for number in range(row_count)
+        ]
+        translations = {group.key: group for group in groups}
+        measured = []
+
+        def size_hint_for_row(table, row):
+            measured.append(row)
+            return QTableWidget.sizeHintForRow(table, row)
+
+        # Before the window is created, so that Qt finds the override.
+        with patch.object(FrozenTableWidget, "sizeHintForRow", size_hint_for_row):
+            window = OutstandingItemsWindow(parent=None, project_path=None)
+            try:
+                assert window.load_data(translations, ["en", "es", "fr"], skip_duplicate_prompt=True)
+                window.show()
+                QApplication.processEvents()
+                assert window.table.isVisible() and window.table.rowCount() == row_count and measured
+
+                window.show_escaped = not window.show_escaped
+                for action in (
+                    window.update_table_display,
+                    window.fill_all_cells_with_random_strings,
+                    lambda: window.load_data(translations, ["en", "es", "fr"], skip_duplicate_prompt=True),
+                ):
+                    before = window.table.item(0, 1).text()
+                    measured.clear()
+                    action()
+                    QApplication.processEvents()
+                    assert window.table.item(0, 1).text() != before
+                    # Several passes over the rows are fine, one per changed cell is not.
+                    assert len(measured) < 10 * row_count
+                mode = window.table.verticalHeader().sectionResizeMode(0)
+                assert mode == QHeaderView.ResizeMode.ResizeToContents
+            finally:
+                window._close_without_prompt()
+                window.deleteLater()
 
     def test_populates_one_row_per_outstanding_key(self):
         complete = _make_group("greeting", {"en": "Hello", "es": "Hola"})

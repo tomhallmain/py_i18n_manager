@@ -1246,6 +1246,9 @@ class TranslationQualityReviewWindow(BaseTranslationWindow):
         return out
 
     def _render_heuristic_rows(self, rows: list[dict[str, Any]]) -> None:
+        self._with_table_updates_blocked(lambda: self._fill_heuristic_table(rows), self._heuristic_table)
+
+    def _fill_heuristic_table(self, rows: list[dict[str, Any]]) -> None:
         hdr = self._heuristic_table.horizontalHeader()
         sort_col = hdr.sortIndicatorSection()
         sort_order = hdr.sortIndicatorOrder()

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import functools
 import os
+import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,6 +15,33 @@ from utils.settings_manager import SettingsManager
 def get_default_script_ignore_patterns() -> tuple[str, ...]:
     """Canonical default ignore-pattern set used by script checks."""
     return tuple(SettingsManager.get_default_quality_review_script_ignore_patterns())
+
+
+_OWN_PROCESS_ENV_VAR = "PY_I18N_MANAGER_TEST_IN_OWN_PROCESS"
+
+
+def in_own_process(test):
+    """Decorator: run the test in a pytest process of its own.
+
+    For tests that show a window and process events. In the shared process that also runs events
+    left by windows and threads of other tests, and a native crash ends the whole test run; here
+    it fails the one test, with the output of its process.
+    """
+    @functools.wraps(test)
+    def wrapper(*args, **kwargs):
+        if os.environ.get(_OWN_PROCESS_ENV_VAR):
+            return test(*args, **kwargs)
+        node_id = os.environ["PYTEST_CURRENT_TEST"].rsplit(" ", 1)[0]
+        result = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", node_id],
+            cwd=Path(__file__).parent.parent,
+            env={**os.environ, _OWN_PROCESS_ENV_VAR: "1", "PYTHONIOENCODING": "utf-8"},
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace", timeout=120,
+        )
+        assert result.returncode == 0, f"exit code {result.returncode:#x}\n{result.stdout}"
+
+    return wrapper
 
 
 _ISOLATED_ENV_VARS = (

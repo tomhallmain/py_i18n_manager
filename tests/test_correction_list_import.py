@@ -10,12 +10,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PyQt6.QtWidgets")
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
+from PyQt6.QtWidgets import QApplication, QDialog, QHeaderView, QMessageBox, QTableWidget
 
 from i18n.correction_list import compare_rows, read_rows
 from i18n.translation_checks import AnswerChecker
 from i18n.translation_group import TranslationGroup
-from test_utils import isolated_settings_and_cache_env
+from test_utils import in_own_process, isolated_settings_and_cache_env
+from ui.frozen_table_widget import FrozenTableWidget
 from ui.translation_windows.correction_preview import CorrectionPreviewDialog
 
 _MODULE = "ui.translation_windows.correction_list_import"
@@ -114,6 +115,54 @@ class TestWindow:
         assert locale == "de" and changes == [(list(self.translations)[0], "{0} öffnen")]
         rows, errors = read_rows(rest.read_bytes())
         assert [row["msgid"] for row in rows] == ["Close {0}", "Save"] and errors == []
+
+    @in_own_process
+    def test_visible_table_does_not_measure_all_rows_for_each_cell(self):
+        from ui.translation_windows.all_translations_window import AllTranslationsWindow
+
+        row_count = 60
+        translations = {}
+        for number in range(row_count):
+            group = TranslationGroup(f"Text {number}", is_in_base=True)
+            group.add_translation("de", f"alt {number}")
+            translations[group.key] = group
+        measured = []
+
+        def size_hint_for_row(table, row):
+            measured.append(row)
+            return QTableWidget.sizeHintForRow(table, row)
+
+        # Before the window is created, so that Qt finds the override.
+        with patch.object(FrozenTableWidget, "sizeHintForRow", size_hint_for_row):
+            window = AllTranslationsWindow(parent=None, project_path=None)
+            try:
+                window.load_data(translations, ["de"])
+                window.show()
+                QApplication.processEvents()
+                assert window.table.isVisible() and measured
+
+                rows = [
+                    {"locale": "de", "msgctxt": "", "msgid": key.msgid, "current": f"alt {number}",
+                     "proposed": f"neu {number}"}
+                    for number, key in enumerate(translations)
+                ]
+                corrections = compare_rows(rows, translations, ["de"], AnswerChecker("en"))
+                actions = (
+                    lambda: window._apply_corrections(corrections),
+                    lambda: window.show_updated_texts("de", [(key, "anders") for key in translations]),
+                )
+                for action, text in zip(actions, ("neu 0", "anders")):
+                    measured.clear()
+                    action()
+                    QApplication.processEvents()
+                    assert window.table.item(0, 1).text() == text
+                    # Several passes over the rows are fine, one per changed cell is not.
+                    assert len(measured) < 10 * row_count
+                mode = window.table.verticalHeader().sectionResizeMode(0)
+                assert mode == QHeaderView.ResizeMode.ResizeToContents
+            finally:
+                window.close()
+                window.deleteLater()
 
     def test_cancelled_preview_changes_nothing(self, tmp_path):
         path = tmp_path / "list.tsv"

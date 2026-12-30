@@ -104,6 +104,31 @@ class BaseTranslationWindow(SmartWindow):
         """
         configure_translation_table_column_widths(self.table, num_locales)
 
+    def _with_table_updates_blocked(self, action, table: Optional[QTableWidget] = None) -> None:
+        """Run ``action``, which changes many cells or rows, without repaints and row height updates.
+
+        With ``ResizeToContents``, Qt measures every row again for each cell changed in a visible
+        table, which blocks the window on a large catalog; suspending repaints does not prevent
+        that. Setting the mode again at the end measures the rows once.
+
+        ``table`` is one made by :func:`create_frozen_translation_table`; the default is ``self.table``.
+        """
+        if table is None:
+            table = self.table
+        frozen = getattr(table, "_frozen_table", None)
+        row_header = table.verticalHeader()
+        row_header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        table.setUpdatesEnabled(False)
+        if frozen is not None:
+            frozen.setUpdatesEnabled(False)
+        try:
+            action()
+        finally:
+            row_header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+            if frozen is not None:
+                frozen.setUpdatesEnabled(True)
+            table.setUpdatesEnabled(True)
+
     def get_key_from_row(self, row):
         """Get translation key object from first-column UserRole (fallback to text)."""
         item = self.table.item(row, 0)

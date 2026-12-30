@@ -187,6 +187,9 @@ class AllTranslationsWindow(BaseTranslationWindow):
 
     def load_data(self, translations, locales):
         """Load translation data into the table."""
+        self._with_table_updates_blocked(lambda: self._fill_table(translations, locales))
+
+    def _fill_table(self, translations, locales) -> None:
         # Store original data for filtering
         self.all_translations = translations
         self.all_locales = locales
@@ -454,20 +457,6 @@ class AllTranslationsWindow(BaseTranslationWindow):
             if self.table.isRowHidden(row) != hide:
                 self.table.setRowHidden(row, hide)
 
-    def _with_table_updates_blocked(self, action) -> None:
-        """Run ``action`` with main + frozen table repaints suspended."""
-        table = self.table
-        frozen = getattr(table, "_frozen_table", None)
-        table.setUpdatesEnabled(False)
-        if frozen is not None:
-            frozen.setUpdatesEnabled(False)
-        try:
-            action()
-        finally:
-            if frozen is not None:
-                frozen.setUpdatesEnabled(True)
-            table.setUpdatesEnabled(True)
-
     def show_context_menu(self, position):
         """Show context menu for copy/delete actions."""
         item = self.table.itemAt(position)
@@ -671,7 +660,9 @@ class AllTranslationsWindow(BaseTranslationWindow):
         """Update the table display based on current Unicode display mode."""
         if not self.all_translations or not self.all_locales:
             return
-            
+        self._with_table_updates_blocked(self._refresh_cell_texts)
+
+    def _refresh_cell_texts(self) -> None:
         for row in range(self.table.rowCount()):
             if self.table.isRowHidden(row):
                 continue
@@ -705,12 +696,16 @@ class AllTranslationsWindow(BaseTranslationWindow):
         convert = escape_unicode if self.show_escaped else unescape_unicode
         texts = dict(changes)
         col = 1 + self.all_locales.index(locale)
-        for row in range(self.table.rowCount()):
-            key = self.get_key_from_row(row)
-            group, item = self.all_translations.get(key), self.table.item(row, col)
-            if key in texts and group and item:
-                if item.text() == convert(group.get_translation_as_text(locale)):
-                    item.setText(convert(texts[key]))
+
+        def _set_texts() -> None:
+            for row in range(self.table.rowCount()):
+                key = self.get_key_from_row(row)
+                group, item = self.all_translations.get(key), self.table.item(row, col)
+                if key in texts and group and item:
+                    if item.text() == convert(group.get_translation_as_text(locale)):
+                        item.setText(convert(texts[key]))
+
+        self._with_table_updates_blocked(_set_texts)
 
     def clear_search(self):
         """Clear the search box and reset visibility (status filter still applies)."""
@@ -949,10 +944,13 @@ class AllTranslationsWindow(BaseTranslationWindow):
 
     def apply_replace_targets(self, targets: list) -> int:
         """Write new_text into each targeted table cell and trigger a repaint."""
-        for row, col, _old, new_text in targets:
-            item = self.table.item(row, col)
-            if item is not None:
-                item.setText(new_text)
+        def _set_texts() -> None:
+            for row, col, _old, new_text in targets:
+                item = self.table.item(row, col)
+                if item is not None:
+                    item.setText(new_text)
+
+        self._with_table_updates_blocked(_set_texts)
         QTimer.singleShot(0, lambda: self.table.viewport().update())
         return len(targets)
 
